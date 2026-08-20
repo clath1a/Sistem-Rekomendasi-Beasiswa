@@ -11,7 +11,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->alias([
+            'has_filled_questionnaire' => \App\Http\Middleware\CheckQuestionnaire::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
