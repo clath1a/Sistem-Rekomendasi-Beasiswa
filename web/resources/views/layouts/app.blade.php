@@ -3,18 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Sistem Rekomendasi Beasiswa')</title>
+    <title>@yield('title', 'Bertsi - Sistem Rekomendasi Beasiswa')</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/mascot/Hat.png') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-cream min-h-screen font-sans text-gray-800 antialiased selection:bg-primary selection:text-white flex flex-col">
     <!-- Navbar -->
-    <nav class="bg-white shadow-sm border-b border-gray-100">
+    <nav class="bg-white shadow-sm border-b border-gray-100 sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between h-16">
                 <div class="flex items-center">
-                    <a href="/" class="flex-shrink-0 flex items-center gap-2">
-                        <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white font-bold text-xl">B</div>
-                        <span class="font-bold text-xl text-primary tracking-tight">Beasiswa<span class="text-secondary">Ku</span></span>
+                    <a href="/" class="flex-shrink-0 flex items-center gap-2.5 group">
+                        <img src="{{ asset('images/logo.png') }}" alt="Logo Bertsi" class="h-8 w-auto object-contain transition-transform group-hover:scale-105">
+                        <span class="font-bold text-xl text-primary tracking-tight hidden sm:inline">Bert<span class="text-secondary">si</span></span>
                     </a>
                 </div>
                 <div class="flex items-center gap-4">
@@ -57,7 +61,7 @@
     <!-- Footer -->
     <footer class="bg-white border-t border-gray-100 mt-auto">
         <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-            <p class="text-center text-sm text-gray-500">&copy; {{ date('Y') }} Sistem Rekomendasi Beasiswa. All rights reserved.</p>
+            <p class="text-center text-sm text-gray-500">&copy; {{ date('Y') }} Bertsi. All rights reserved.</p>
         </div>
     </footer>
 </body>

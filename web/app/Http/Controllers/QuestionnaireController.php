@@ -16,8 +16,8 @@ class QuestionnaireController extends Controller
     {
         $request->validate([
             'tanggal_lahir' => 'required|date',
-            'pendidikan_terakhir' => 'required|string|max:45',
-            'asal_pendidikan' => 'required|string|max:45',
+            'pendidikan_terakhir' => 'required|string|max:255',
+            'asal_pendidikan' => 'required|string|max:255',
             'prestasi_diraih' => 'nullable|string',
             'pengalaman_organisasi' => 'nullable|string',
             'peminatan' => 'required|string',

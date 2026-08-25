@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Detail Beasiswa - ' . $beasiswa->nama_beasiswa)
+@section('title', 'Detail Beasiswa - ' . $beasiswa->nama_beasiswa . ' | Bertsi')
 
 @section('content')
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -13,6 +13,10 @@
         @if($beasiswa->poster_url)
             <div class="h-64 w-full bg-gray-100">
                 <img src="{{ $beasiswa->poster_url }}" alt="{{ $beasiswa->nama_beasiswa }}" class="w-full h-full object-cover">
+            </div>
+        @else
+            <div class="h-36 w-full bg-gradient-to-r from-primary/10 via-accent/20 to-secondary/10 flex items-center justify-center">
+                <img src="{{ asset('images/mascot/Hat.png') }}" alt="Beasiswa" class="h-16 w-auto drop-shadow-sm select-none">
             </div>
         @endif
 

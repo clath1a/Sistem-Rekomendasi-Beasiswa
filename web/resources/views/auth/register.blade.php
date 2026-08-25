@@ -1,17 +1,20 @@
 @extends('layouts.app')
 
-@section('title', 'Daftar - Sistem Rekomendasi Beasiswa')
+@section('title', 'Daftar - Bertsi')
 
 @section('content')
 <div class="min-h-[80vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-    <div class="max-w-md w-full space-y-8 bg-white p-10 rounded-2xl shadow-sm border border-gray-100">
-        <div>
-            <h2 class="text-center text-3xl font-extrabold text-gray-900">
+    <div class="max-w-md w-full bg-white p-8 sm:p-10 rounded-2xl shadow-sm border border-gray-100 relative">
+        <div class="text-center mb-6">
+            <div class="flex justify-center mb-2">
+                <img src="{{ asset('images/mascot/Basic.png') }}" alt="Maskot Bertsi" class="h-14 w-auto object-contain drop-shadow-sm select-none">
+            </div>
+            <h2 class="text-2xl font-extrabold text-gray-900 tracking-tight">
                 Buat Akun Baru
             </h2>
-            <p class="mt-2 text-center text-sm text-gray-600">
+            <p class="mt-1.5 text-sm text-gray-500">
                 Sudah punya akun?
-                <a href="{{ route('login') }}" class="font-medium text-primary hover:text-secondary">
+                <a href="{{ route('login') }}" class="font-semibold text-primary hover:text-secondary transition-colors">
                     Masuk di sini
                 </a>
             </p>

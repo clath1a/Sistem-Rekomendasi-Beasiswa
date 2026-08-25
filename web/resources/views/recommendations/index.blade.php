@@ -1,12 +1,20 @@
 @extends('layouts.app')
 
-@section('title', 'Rekomendasi Beasiswa')
+@section('title', 'Rekomendasi Beasiswa - Bertsi')
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-    <div class="mb-10">
-        <h1 class="text-3xl font-bold text-gray-900 mb-2">Rekomendasi Beasiswa Anda</h1>
-        <p class="text-gray-600 text-lg">Berdasarkan profil Anda, berikut adalah beasiswa yang paling sesuai.</p>
+    <div class="bg-white rounded-2xl border border-gray-100 p-6 md:p-8 shadow-sm mb-10 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider mb-3">
+                <span>🎯 Hasil Analisis Cerdas</span>
+            </div>
+            <h1 class="text-2xl md:text-3xl font-extrabold text-gray-900 mb-2">Rekomendasi Beasiswa Anda</h1>
+            <p class="text-gray-600 text-sm md:text-base max-w-2xl leading-relaxed">Berdasarkan profil yang telah Anda isi, berikut daftar beasiswa dengan kecocokan tertinggi untuk Anda.</p>
+        </div>
+        <div class="flex-shrink-0 flex items-center justify-center">
+            <img src="{{ asset('images/mascot/Matched.png') }}" alt="Maskot Cocok" class="h-16 md:h-20 w-auto object-contain drop-shadow-sm select-none">
+        </div>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -57,13 +65,11 @@
                 </div>
             </div>
         @empty
-            <div class="col-span-full py-16 text-center bg-white rounded-2xl border border-gray-100 shadow-sm">
-                <div class="w-20 h-20 bg-accent/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <svg class="w-10 h-10 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                </div>
-                <h3 class="text-xl font-bold text-gray-900 mb-2">Belum Ada Rekomendasi</h3>
-                <p class="text-gray-500 mb-6">Kami belum menemukan beasiswa yang cocok dengan profil Anda saat ini.</p>
-                <a href="{{ route('questionnaire.index') }}" class="inline-block bg-primary text-white font-medium py-2 px-6 rounded-full hover:bg-opacity-90 transition-colors">
+            <div class="col-span-full py-12 text-center bg-white rounded-2xl border border-gray-100 shadow-sm">
+                <img src="{{ asset('images/mascot/Sad.png') }}" alt="Belum ada beasiswa" class="mx-auto h-16 w-auto mb-3 drop-shadow-sm">
+                <h3 class="text-lg font-bold text-gray-900 mb-1.5">Belum Ada Rekomendasi</h3>
+                <p class="text-gray-500 text-sm mb-5">Kami belum menemukan beasiswa yang cocok dengan profil Anda saat ini.</p>
+                <a href="{{ route('questionnaire.index') }}" class="inline-block bg-primary text-white text-sm font-medium py-2 px-5 rounded-full hover:bg-opacity-90 shadow-sm transition-colors">
                     Perbarui Profil
                 </a>
             </div>

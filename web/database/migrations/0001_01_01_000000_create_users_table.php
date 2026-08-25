@@ -13,16 +13,16 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id('idusers');
-            $table->string('nama_lengkap', 45);
-            $table->string('email', 45)->unique();
+            $table->string('nama_lengkap', 255);
+            $table->string('email', 255)->unique();
             $table->string('password');
             $table->date('tanggal_lahir')->nullable();
-            $table->string('pendidikan_terakhir', 45)->nullable();
-            $table->string('asal_pendidikan', 45)->nullable();
-            $table->text('prestasi_diraih')->nullable();
-            $table->text('pengalaman_organisasi')->nullable();
-            $table->text('peminatan')->nullable();
-            $table->text('text_profile_combined')->nullable();
+            $table->string('pendidikan_terakhir', 255)->nullable();
+            $table->string('asal_pendidikan', 255)->nullable();
+            $table->longText('prestasi_diraih')->nullable();
+            $table->longText('pengalaman_organisasi')->nullable();
+            $table->longText('peminatan')->nullable();
+            $table->longText('text_profile_combined')->nullable();
             $table->timestamps();
         });
 

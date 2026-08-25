@@ -1,13 +1,18 @@
 @extends('layouts.app')
 
-@section('title', 'Lengkapi Profil - Sistem Rekomendasi Beasiswa')
+@section('title', 'Lengkapi Profil - Bertsi')
 
 @section('content')
 <div class="max-w-3xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-        <div class="bg-primary/10 border-b border-gray-100 p-8 text-center">
-            <h2 class="text-2xl font-bold text-primary">Lengkapi Profil Anda</h2>
-            <p class="mt-2 text-gray-600">Bantu kami mencarikan beasiswa yang paling cocok untuk Anda dengan melengkapi kuisioner berikut.</p>
+        <div class="bg-gradient-to-r from-primary/10 via-accent/20 to-primary/10 border-b border-gray-100 p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
+            <div class="flex-shrink-0 flex items-center justify-center">
+                <img src="{{ asset('images/mascot/Thinking.png') }}" alt="Maskot Mengisi Profil" class="h-14 sm:h-16 w-auto object-contain drop-shadow-sm select-none">
+            </div>
+            <div>
+                <h2 class="text-2xl font-bold text-primary">Lengkapi Profil Anda</h2>
+                <p class="mt-1 text-gray-600 text-sm md:text-base leading-relaxed">Bantu kami mencarikan beasiswa yang paling cocok untuk Anda dengan melengkapi kuisioner berikut.</p>
+            </div>
         </div>
         
         <div class="p-8">
