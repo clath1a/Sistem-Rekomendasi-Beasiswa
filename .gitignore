@@ -1,0 +1,29 @@
+# Environment Files
+.env
+.env.backup
+.env.production
+
+# Python Cache & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+venv/
+.venv/
+env/
+
+# Deep Learning Large Model Weights (> 100MB tidak bisa di-push ke GitHub standar)
+recsys/models/**/*.safetensors
+recsys/models/**/*.bin
+recsys/models/**/*.pt
+recsys/models/**/*.pth
+*.npy
+
+# Temporary & Log files
+*.log
+.temp/
+.cache/
+
+# OS specific files
+.DS_Store
+Thumbs.db

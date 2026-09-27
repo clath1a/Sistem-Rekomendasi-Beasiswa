@@ -2,11 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\RecommendationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class QuestionnaireController extends Controller
 {
+    protected $recommendationService;
+
+    public function __construct(RecommendationService $recommendationService)
+    {
+        $this->recommendationService = $recommendationService;
+    }
+
     public function index()
     {
         return view('questionnaire.index');
@@ -25,14 +33,14 @@ class QuestionnaireController extends Controller
 
         $user = Auth::user();
         
-        // Combine all text for ML recommendation
-        $combinedText = implode(' ', [
+        // Combine all text for Deep Learning recommendation
+        $combinedText = implode(' ', array_filter([
             $request->pendidikan_terakhir,
             $request->asal_pendidikan,
             $request->prestasi_diraih,
             $request->pengalaman_organisasi,
             $request->peminatan,
-        ]);
+        ]));
 
         $user->update([
             'tanggal_lahir' => $request->tanggal_lahir,
@@ -44,6 +52,9 @@ class QuestionnaireController extends Controller
             'text_profile_combined' => $combinedText,
         ]);
 
-        return redirect('/rekomendasi')->with('success', 'Profil berhasil diperbarui. Berikut rekomendasi untuk Anda.');
+        // Generate and record deep learning recommendations immediately
+        $this->recommendationService->generateRecommendationsForUser($user);
+
+        return redirect()->route('recommendation.index')->with('success', 'Profil berhasil diperbarui. Rekomendasi beasiswa telah dihitung ulang.');
     }
 }

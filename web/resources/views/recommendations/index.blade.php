@@ -4,74 +4,68 @@
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-    <div class="bg-white rounded-2xl border border-gray-100 p-6 md:p-8 shadow-sm mb-10 flex flex-col md:flex-row items-center justify-between gap-6">
-        <div>
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider mb-3">
-                <span>🎯 Hasil Analisis Cerdas</span>
+    <!-- Header Banner Card -->
+    <div class="bg-gradient-to-r from-primary-subtle via-white to-secondary-subtle rounded-3xl border border-primary/20 p-6 sm:p-8 md:p-10 shadow-xs mb-10 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
+        <!-- Ambient background circle -->
+        <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-accent/20 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-2xl">
+            <x-badge variant="primary" size="sm" class="mb-3">
+                🎯 Hasil Pencocokan Cerdas
+            </x-badge>
+            <h1 class="font-heading text-2xl sm:text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight mb-3">
+                Rekomendasi Beasiswa Untuk Anda
+            </h1>
+            <p class="text-gray-600 text-xs sm:text-sm md:text-base leading-relaxed mb-4">
+                Berdasarkan data profil akademik, jenjang pendidikan, serta peminatan yang Anda simpan, berikut daftar program beasiswa yang memiliki tingkat kecocokan tertinggi.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3">
+                <a href="{{ route('recommendation.index', ['refresh' => 1]) }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-white text-xs sm:text-sm font-semibold shadow-xs hover:bg-primary-dark transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    Hitung Ulang Rekomendasi (Deep Learning)
+                </a>
+                <a href="{{ route('questionnaire.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white text-gray-700 border border-gray-200 text-xs sm:text-sm font-medium hover:bg-gray-50 transition-colors">
+                    <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                    </svg>
+                    Edit Data Profil
+                </a>
             </div>
-            <h1 class="text-2xl md:text-3xl font-extrabold text-gray-900 mb-2">Rekomendasi Beasiswa Anda</h1>
-            <p class="text-gray-600 text-sm md:text-base max-w-2xl leading-relaxed">Berdasarkan profil yang telah Anda isi, berikut daftar beasiswa dengan kecocokan tertinggi untuk Anda.</p>
         </div>
-        <div class="flex-shrink-0 flex items-center justify-center">
-            <img src="{{ asset('images/mascot/Matched.png') }}" alt="Maskot Cocok" class="h-16 md:h-20 w-auto object-contain drop-shadow-sm select-none">
+
+        <div class="shrink-0 relative z-10">
+            <div class="relative">
+                <div class="absolute inset-0 bg-primary/20 rounded-full blur-xl transform scale-90"></div>
+                <img 
+                    src="{{ asset('images/mascot/Matched.png') }}" 
+                    alt="Maskot Cocok" 
+                    class="relative z-10 h-20 sm:h-24 md:h-28 w-auto object-contain drop-shadow-md select-none transform hover:scale-105 transition-transform duration-300"
+                >
+            </div>
         </div>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+    <!-- Recommendations Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
         @forelse ($recommendations as $index => $beasiswa)
-            <div class="bg-white border border-gray-100 rounded-2xl overflow-hidden hover:shadow-lg transition-all group flex flex-col h-full transform hover:-translate-y-1 relative">
-                
-                <!-- Rank Badge -->
-                <div class="absolute -top-3 -left-3 w-10 h-10 bg-secondary rounded-full flex items-center justify-center text-white font-bold text-lg shadow-md z-10 border-4 border-cream">
-                    #{{ $index + 1 }}
-                </div>
-
-                <div class="h-48 bg-accent/20 flex items-center justify-center relative overflow-hidden">
-                    @if($beasiswa->poster_url)
-                        <img src="{{ $beasiswa->poster_url }}" alt="{{ $beasiswa->nama_beasiswa }}" class="w-full h-full object-cover">
-                    @else
-                        <div class="w-20 h-20 bg-white/50 rounded-full flex items-center justify-center text-primary font-bold text-3xl">
-                            {{ substr($beasiswa->nama_beasiswa, 0, 1) }}
-                        </div>
-                    @endif
-                    
-                    <!-- Match Score Badge -->
-                    <div class="absolute bottom-4 right-4 bg-white/95 backdrop-blur-sm px-4 py-2 rounded-lg shadow-sm border border-gray-100 flex items-center gap-2">
-                        <div class="w-8 h-8 rounded-full border-4 border-green-400 border-t-transparent flex items-center justify-center animate-spin" style="animation-duration: 3s; border-color: #9B8EC7 transparent #9B8EC7 #9B8EC7;"></div>
-                        <div>
-                            <p class="text-xs text-gray-500 font-medium">Tingkat Kecocokan</p>
-                            <p class="font-bold text-primary">{{ number_format($beasiswa->similarity_score, 1) }}%</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="p-6 flex-grow flex flex-col">
-                    <div class="text-xs font-semibold text-secondary mb-2 uppercase tracking-wider">{{ $beasiswa->kategori ?? 'Umum' }}</div>
-                    <h3 class="font-bold text-xl text-gray-900 mb-2 leading-tight group-hover:text-primary transition-colors">{{ $beasiswa->nama_beasiswa }}</h3>
-                    <p class="text-sm text-gray-500 font-medium mb-4 flex items-center gap-2">
-                        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
-                        {{ $beasiswa->penyelenggara_beasiswa }}
-                    </p>
-                    
-                    <p class="text-gray-600 text-sm mb-6 line-clamp-3">
-                        {{ $beasiswa->deskripsi_beasiswa ?? 'Tidak ada deskripsi tersedia.' }}
-                    </p>
-                    
-                    <div class="mt-auto">
-                        <a href="{{ route('scholarship.show', $beasiswa->idbeasiswa) }}" class="block w-full py-2.5 px-4 bg-primary/10 hover:bg-primary text-primary hover:text-white border border-primary/20 text-center rounded-lg font-medium transition-colors">
-                            Lihat Detail Beasiswa
-                        </a>
-                    </div>
-                </div>
-            </div>
+            <x-scholarship-card 
+                :beasiswa="$beasiswa" 
+                :rank="$index + 1" 
+                :showSimilarity="true" 
+            />
         @empty
-            <div class="col-span-full py-12 text-center bg-white rounded-2xl border border-gray-100 shadow-sm">
-                <img src="{{ asset('images/mascot/Sad.png') }}" alt="Belum ada beasiswa" class="mx-auto h-16 w-auto mb-3 drop-shadow-sm">
-                <h3 class="text-lg font-bold text-gray-900 mb-1.5">Belum Ada Rekomendasi</h3>
-                <p class="text-gray-500 text-sm mb-5">Kami belum menemukan beasiswa yang cocok dengan profil Anda saat ini.</p>
-                <a href="{{ route('questionnaire.index') }}" class="inline-block bg-primary text-white text-sm font-medium py-2 px-5 rounded-full hover:bg-opacity-90 shadow-sm transition-colors">
-                    Perbarui Profil
-                </a>
+            <div class="col-span-full">
+                <x-empty-state 
+                    mascot="Sad.png"
+                    title="Belum Ada Rekomendasi yang Cocok"
+                    description="Kami belum menemukan beasiswa yang sesuai dengan profil saat ini. Coba perbarui data profil atau jenjang pendidikan Anda."
+                    :actionHref="route('questionnaire.index')"
+                    actionText="Perbarui Data Profil &rarr;"
+                    actionVariant="primary"
+                />
             </div>
         @endforelse
     </div>

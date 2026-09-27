@@ -21,14 +21,20 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
-        if (Auth::attempt($credentials)) {
+        // 1. Coba autentikasi sebagai Admin
+        if (Auth::guard('admin')->attempt($credentials)) {
             $request->session()->regenerate();
+            return redirect()->intended('/rekomendasi')->with('success', 'Selamat datang kembali, Administrator!');
+        }
 
+        // 2. Coba autentikasi sebagai User / Siswa
+        if (Auth::guard('web')->attempt($credentials)) {
+            $request->session()->regenerate();
             return redirect()->intended('/rekomendasi');
         }
 
         return back()->withErrors([
-            'email' => 'The provided credentials do not match our records.',
+            'email' => 'Kombinasi email dan password yang Anda masukkan tidak sesuai.',
         ])->onlyInput('email');
     }
 
@@ -40,8 +46,8 @@ class AuthController extends Controller
     public function register(Request $request)
     {
         $request->validate([
-            'nama_lengkap' => ['required', 'string', 'max:45'],
-            'email' => ['required', 'string', 'email', 'max:45', 'unique:users'],
+            'nama_lengkap' => ['required', 'string', 'max:250'],
+            'email' => ['required', 'string', 'email', 'max:250', 'unique:users'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
@@ -51,14 +57,19 @@ class AuthController extends Controller
             'password' => Hash::make($request->password),
         ]);
 
-        Auth::login($user);
+        Auth::guard('web')->login($user);
 
-        return redirect('/rekomendasi');
+        return redirect('/kuisioner')->with('success', 'Akun berhasil dibuat. Silakan lengkapi profil kuesioner Anda untuk melihat rekomendasi beasiswa.');
     }
 
     public function logout(Request $request)
     {
-        Auth::logout();
+        if (Auth::guard('admin')->check()) {
+            Auth::guard('admin')->logout();
+        }
+        if (Auth::guard('web')->check()) {
+            Auth::guard('web')->logout();
+        }
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

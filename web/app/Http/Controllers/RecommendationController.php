@@ -2,19 +2,30 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Beasiswa;
+use App\Services\RecommendationService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class RecommendationController extends Controller
 {
-    public function index()
+    protected $recommendationService;
+
+    public function __construct(RecommendationService $recommendationService)
     {
-        // For now, we use dummy recommendations
-        // We will fetch 6 random scholarships and assign a fake similarity score
-        $recommendations = Beasiswa::where('status_aktif', 1)->inRandomOrder()->limit(6)->get()->map(function($beasiswa) {
-            $beasiswa->similarity_score = rand(70, 98) + (rand(0, 99) / 100); // e.g. 85.45
-            return $beasiswa;
-        })->sortByDesc('similarity_score');
+        $this->recommendationService = $recommendationService;
+    }
+
+    public function index(Request $request)
+    {
+        $user = Auth::user();
+
+        // Cek apakah user sudah memiliki catatan rekomendasi di MySQL
+        $recommendations = $this->recommendationService->getUserRecommendations($user);
+
+        // Jika belum ada rekomendasi yang tercatat atau ada request refresh, hitung ulang via FastAPI
+        if ($recommendations->isEmpty() || $request->has('refresh')) {
+            $recommendations = $this->recommendationService->generateRecommendationsForUser($user);
+        }
 
         return view('recommendations.index', compact('recommendations'));
     }

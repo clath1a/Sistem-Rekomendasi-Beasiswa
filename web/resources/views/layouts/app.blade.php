@@ -12,46 +12,84 @@
 </head>
 <body class="bg-cream min-h-screen font-sans text-gray-800 antialiased selection:bg-primary selection:text-white flex flex-col">
     <!-- Navbar -->
-    <nav class="bg-white shadow-sm border-b border-gray-100 sticky top-0 z-50">
+    <header class="glass-nav border-b border-gray-100/90 sticky top-0 z-50 shadow-xs">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16">
-                <div class="flex items-center">
-                    <a href="/" class="flex-shrink-0 flex items-center gap-2.5 group">
-                        <img src="{{ asset('images/logo.png') }}" alt="Logo Bertsi" class="h-8 w-auto object-contain transition-transform group-hover:scale-105">
-                        <span class="font-bold text-xl text-primary tracking-tight hidden sm:inline">Bert<span class="text-secondary">si</span></span>
+            <div class="flex justify-between items-center h-16">
+                <!-- Brand / Logo -->
+                <div class="flex items-center gap-3">
+                    <a href="{{ route('home') }}" class="flex-shrink-0 flex items-center gap-2.5 group">
+                        <div class="w-9 h-9 rounded-xl bg-primary/15 border border-primary/25 flex items-center justify-center transition-transform group-hover:scale-105">
+                            <img src="{{ asset('images/mascot/Hat.png') }}" alt="Logo Bertsi" class="h-6 w-auto object-contain">
+                        </div>
+                        <span class="font-heading font-extrabold text-xl text-primary-dark tracking-tight">
+                            Bert<span class="text-secondary-dark">si</span>
+                        </span>
                     </a>
                 </div>
-                <div class="flex items-center gap-4">
+
+                <!-- Navigation Links -->
+                <nav class="flex items-center gap-2 sm:gap-4">
                     @auth
-                        <a href="{{ route('recommendation.index') }}" class="text-sm font-medium text-gray-600 hover:text-primary transition-colors">Rekomendasi</a>
-                        <a href="{{ route('questionnaire.index') }}" class="text-sm font-medium text-gray-600 hover:text-primary transition-colors">Profil Saya</a>
-                        <form method="POST" action="{{ route('logout') }}" class="inline">
+                        <a 
+                            href="{{ route('recommendation.index') }}" 
+                            class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('recommendation.*') ? 'bg-primary/15 text-primary-dark font-bold' : 'text-gray-600 hover:text-primary hover:bg-primary/5' }}"
+                        >
+                            Rekomendasi
+                        </a>
+                        <a 
+                            href="{{ route('questionnaire.index') }}" 
+                            class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('questionnaire.*') ? 'bg-primary/15 text-primary-dark font-bold' : 'text-gray-600 hover:text-primary hover:bg-primary/5' }}"
+                        >
+                            Profil Saya
+                        </a>
+                        <form method="POST" action="{{ route('logout') }}" class="inline-block ml-1">
                             @csrf
-                            <button type="submit" class="text-sm font-medium text-gray-600 hover:text-red-500 transition-colors">Logout</button>
+                            <x-button type="submit" variant="ghost" size="sm" class="text-rose-600 hover:text-rose-700 hover:bg-rose-50">
+                                Keluar
+                            </x-button>
                         </form>
                     @else
-                        <a href="{{ route('login') }}" class="text-sm font-medium text-gray-600 hover:text-primary transition-colors">Masuk</a>
-                        <a href="{{ route('register') }}" class="bg-primary hover:bg-opacity-90 text-white text-sm font-medium py-2 px-4 rounded-full transition-all shadow-sm">Daftar</a>
+                        <a 
+                            href="{{ route('home') }}" 
+                            class="hidden sm:inline-block px-3.5 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('home') ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary hover:bg-primary/5' }}"
+                        >
+                            Beranda
+                        </a>
+                        <x-button href="{{ route('login') }}" variant="ghost" size="sm" class="font-semibold">
+                            Masuk
+                        </x-button>
+                        <x-button href="{{ route('register') }}" variant="primary" size="sm" class="font-bold">
+                            Daftar Sekarang
+                        </x-button>
                     @endauth
-                </div>
+                </nav>
             </div>
         </div>
-    </nav>
+    </header>
 
     <!-- Main Content -->
     <main class="flex-grow">
         @if (session('success'))
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
-                <div class="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg relative" role="alert">
-                    <span class="block sm:inline">{{ session('success') }}</span>
-                </div>
+                <x-alert type="success">
+                    {{ session('success') }}
+                </x-alert>
             </div>
         @endif
+
         @if (session('warning'))
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
-                <div class="bg-yellow-50 border border-yellow-200 text-yellow-700 px-4 py-3 rounded-lg relative" role="alert">
-                    <span class="block sm:inline">{{ session('warning') }}</span>
-                </div>
+                <x-alert type="warning">
+                    {{ session('warning') }}
+                </x-alert>
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
+                <x-alert type="danger">
+                    {{ session('error') }}
+                </x-alert>
             </div>
         @endif
 
@@ -59,9 +97,46 @@
     </main>
 
     <!-- Footer -->
-    <footer class="bg-white border-t border-gray-100 mt-auto">
-        <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-            <p class="text-center text-sm text-gray-500">&copy; {{ date('Y') }} Bertsi. All rights reserved.</p>
+    <footer class="bg-white border-t border-gray-100/90 mt-auto">
+        <div class="max-w-7xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-center pb-8 border-b border-gray-100">
+                <!-- Brand Description -->
+                <div>
+                    <div class="flex items-center gap-2 mb-2">
+                        <div class="w-7 h-7 rounded-lg bg-primary/15 flex items-center justify-center">
+                            <img src="{{ asset('images/mascot/Hat.png') }}" alt="Logo" class="h-4.5 w-auto">
+                        </div>
+                        <span class="font-heading font-extrabold text-lg text-primary-dark">Bert<span class="text-secondary-dark">si</span></span>
+                    </div>
+                    <p class="text-xs text-gray-500 max-w-sm leading-relaxed">
+                        Sistem rekomendasi beasiswa cerdas untuk membantu generasi muda menemukan peluang pendidikan terbaik.
+                    </p>
+                </div>
+
+                <!-- Quick Nav -->
+                <div class="flex flex-wrap gap-4 text-xs font-semibold text-gray-600 justify-start md:justify-center">
+                    <a href="{{ route('home') }}" class="hover:text-primary transition-colors">Beranda</a>
+                    @auth
+                        <a href="{{ route('recommendation.index') }}" class="hover:text-primary transition-colors">Rekomendasi</a>
+                        <a href="{{ route('questionnaire.index') }}" class="hover:text-primary transition-colors">Profil Saya</a>
+                    @else
+                        <a href="{{ route('login') }}" class="hover:text-primary transition-colors">Masuk</a>
+                        <a href="{{ route('register') }}" class="hover:text-primary transition-colors">Daftar</a>
+                    @endauth
+                </div>
+
+                <!-- Palette Accents / Badge -->
+                <div class="text-left md:text-right">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cream border border-cream-dark text-[11px] font-semibold text-gray-600">
+                        <span class="w-2 h-2 rounded-full bg-primary"></span>
+                        Cerdas &bull; Terkurasi &bull; Tepat
+                    </span>
+                </div>
+            </div>
+
+            <div class="pt-6 text-center text-xs text-gray-400">
+                &copy; {{ date('Y') }} <span class="text-gray-600 font-semibold">Bertsi</span>. All rights reserved.
+            </div>
         </div>
     </footer>
 </body>

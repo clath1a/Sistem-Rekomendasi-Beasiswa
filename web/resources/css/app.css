@@ -6,18 +6,55 @@
 @source '../**/*.js';
 
 @theme {
-    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --font-heading: 'Outfit', sans-serif;
 
-    /* Custom Color Palette */
+    /* Custom Harmonious Color Palette */
     --color-primary: #9B8EC7;
+    --color-primary-dark: #7E6EB2;
+    --color-primary-light: #B4A9D6;
+    --color-primary-subtle: #F3F1F9;
+
     --color-secondary: #BDA6CE;
+    --color-secondary-dark: #A58BBA;
+    --color-secondary-light: #D4C3E2;
+    --color-secondary-subtle: #F7F3FA;
+
     --color-accent: #B4D3D9;
+    --color-accent-dark: #8BBAC2;
+    --color-accent-light: #DCECF0;
+    --color-accent-subtle: #F0F7F9;
+
     --color-cream: #F8F5F0;
+    --color-cream-dark: #EFE9DE;
+    --color-cream-light: #FCFAF7;
 }
 
 .bg-grid-pattern {
-    background-image: radial-gradient(rgba(255, 255, 255, 0.18) 1.5px, transparent 1.5px);
+    background-image: radial-gradient(rgba(155, 142, 199, 0.15) 1.5px, transparent 1.5px);
     background-size: 24px 24px;
+}
+
+.bg-grid-white {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.2) 1.5px, transparent 1.5px);
+    background-size: 24px 24px;
+}
+
+/* Glassmorphism utilities */
+.glass-card {
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.glass-nav {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+/* Smooth transition defaults */
+* {
+    scroll-behavior: smooth;
 }
 
