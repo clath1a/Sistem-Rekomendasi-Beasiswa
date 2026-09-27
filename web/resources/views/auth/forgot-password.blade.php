@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Lupa Password - Bertsi')
+@section('title', 'Ganti / Reset Password - Bertsi')
 
 @section('content')
     <div class="min-h-[82vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 relative">
@@ -19,10 +19,10 @@
                     </div>
 
                     <h2 class="font-heading text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
-                        Lupa Password?
+                        Reset / Ganti Password
                     </h2>
                     <p class="mt-2 text-xs sm:text-sm text-gray-500 leading-relaxed">
-                        Masukkan alamat email akun Anda. Kami akan membantu Anda mengatur ulang password dengan aman.
+                        Masukkan email akun Anda dan tentukan password baru yang ingin digunakan.
                     </p>
                 </div>
 
@@ -42,17 +42,42 @@
                     </x-alert>
                 @endif
 
-                <form class="space-y-5" action="{{ route('password.email') }}" method="POST">
+                <form class="space-y-5" action="{{ route('password.update') }}" method="POST">
                     @csrf
 
                     <div class="space-y-4">
-                        <x-input label="Alamat Email Terdaftar" name="email" type="email" value="{{ old('email') }}"
-                            autocomplete="email" placeholder="contoh: nama@email.com" required />
+                        <x-input 
+                            label="Alamat Email Terdaftar" 
+                            name="email" 
+                            type="email" 
+                            value="{{ old('email') }}"
+                            autocomplete="email" 
+                            placeholder="contoh: nama@email.com" 
+                            required 
+                        />
+
+                        <x-input 
+                            label="Password Baru" 
+                            name="password" 
+                            type="password" 
+                            autocomplete="new-password" 
+                            placeholder="Minimal 8 karakter" 
+                            required 
+                        />
+
+                        <x-input 
+                            label="Konfirmasi Password Baru" 
+                            name="password_confirmation" 
+                            type="password" 
+                            autocomplete="new-password" 
+                            placeholder="Ketik ulang password baru" 
+                            required 
+                        />
                     </div>
 
                     <div class="pt-2 space-y-3">
                         <x-button type="submit" variant="primary" size="lg" block class="shadow-md font-bold">
-                            Kirim Link / Reset Password &rarr;
+                            Perbarui Password &rarr;
                         </x-button>
 
                         <a href="{{ route('login') }}"
