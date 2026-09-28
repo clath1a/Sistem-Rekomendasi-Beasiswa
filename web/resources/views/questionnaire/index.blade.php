@@ -250,38 +250,45 @@
                 </div>
             </div>
 
-            <!-- Navigation Buttons (Integrated inside the card flow) -->
+            <!-- Navigation Buttons (Using standard project button component) -->
             <div class="mt-8 pt-6 border-t border-gray-100 flex items-center justify-between gap-4">
                 <div>
-                    <button 
+                    <x-button 
                         type="button" 
                         id="btnPrev" 
                         onclick="prevStep()" 
-                        style="display: none;"
-                        class="px-5 py-3 rounded-2xl border-2 border-gray-200 bg-white text-gray-700 font-bold text-sm hover:bg-gray-100 hover:border-gray-300 transition-all cursor-pointer whitespace-nowrap shadow-xs"
+                        variant="outline" 
+                        size="md"
+                        class="hidden font-semibold"
                     >
-                        &larr; Sebelumnya
-                    </button>
+                        <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                        Sebelumnya
+                    </x-button>
                 </div>
 
                 <div class="ml-auto flex items-center gap-3">
-                    <button 
+                    <x-button 
                         type="button" 
                         id="btnNext" 
                         onclick="nextStep()" 
-                        class="px-8 py-3 rounded-2xl bg-primary hover:bg-primary-dark text-white font-bold text-sm shadow-md hover:shadow-lg transition-all cursor-pointer whitespace-nowrap"
+                        variant="primary" 
+                        size="md" 
+                        class="font-bold shadow-sm"
                     >
-                        Selanjutnya &rarr;
-                    </button>
+                        Selanjutnya
+                        <svg class="w-4 h-4 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    </x-button>
 
-                    <button 
+                    <x-button 
                         type="submit" 
                         id="btnSubmit" 
-                        style="display: none;"
-                        class="px-8 py-3 rounded-2xl bg-primary hover:bg-primary-dark text-white font-extrabold text-sm shadow-md hover:shadow-lg transition-all cursor-pointer whitespace-nowrap"
+                        variant="primary" 
+                        size="md" 
+                        class="hidden font-bold shadow-md"
                     >
-                        Selesai & Lihat Rekomendasi 🚀
-                    </button>
+                        Selesai & Lihat Rekomendasi
+                        <svg class="w-4 h-4 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                    </x-button>
                 </div>
             </div>
         </form>
@@ -303,27 +310,42 @@ function updateWizardUI() {
 
     // Update Progress Indicator
     const progressPercent = Math.round((currentStep / totalSteps) * 100);
-    document.getElementById('progressBar').style.width = progressPercent + '%';
-    document.getElementById('stepCounterText').innerText = `Langkah ${currentStep} dari ${totalSteps}`;
-    document.getElementById('stepPercentText').innerText = `${progressPercent}%`;
+    const progressBar = document.getElementById('progressBar');
+    if (progressBar) progressBar.style.width = progressPercent + '%';
+    
+    const stepCounterText = document.getElementById('stepCounterText');
+    if (stepCounterText) stepCounterText.innerText = `Langkah ${currentStep} dari ${totalSteps}`;
+    
+    const stepPercentText = document.getElementById('stepPercentText');
+    if (stepPercentText) stepPercentText.innerText = `${progressPercent}%`;
 
     // Toggle Navigation Buttons
     const btnPrev = document.getElementById('btnPrev');
     const btnNext = document.getElementById('btnNext');
     const btnSubmit = document.getElementById('btnSubmit');
 
-    if (currentStep === 1) {
-        btnPrev.style.display = 'none';
-    } else {
-        btnPrev.style.display = 'inline-block';
+    if (btnPrev) {
+        if (currentStep === 1) {
+            btnPrev.classList.add('hidden');
+        } else {
+            btnPrev.classList.remove('hidden');
+        }
     }
 
-    if (currentStep === totalSteps) {
-        btnNext.style.display = 'none';
-        btnSubmit.style.display = 'inline-block';
-    } else {
-        btnNext.style.display = 'inline-block';
-        btnSubmit.style.display = 'none';
+    if (btnNext) {
+        if (currentStep === totalSteps) {
+            btnNext.classList.add('hidden');
+        } else {
+            btnNext.classList.remove('hidden');
+        }
+    }
+
+    if (btnSubmit) {
+        if (currentStep === totalSteps) {
+            btnSubmit.classList.remove('hidden');
+        } else {
+            btnSubmit.classList.add('hidden');
+        }
     }
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
