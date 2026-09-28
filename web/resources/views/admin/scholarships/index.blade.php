@@ -16,7 +16,7 @@
                 Manajemen Data Beasiswa
             </h1>
             <p class="text-xs sm:text-sm text-gray-500 mt-1">
-                Tambah, ubah kriteria, aktifkan/nonaktifkan, dan hapus program beasiswa.
+                Tambah, ubah kriteria, aktifkan/nonaktifkan, dan kelola seluruh program beasiswa.
             </p>
         </div>
 
@@ -34,86 +34,127 @@
         </x-alert>
     @endif
 
-    <!-- Filter & Search Bar -->
-    <x-card class="mb-6 border-gray-100 p-5 shadow-xs">
-        <form action="{{ route('admin.scholarships.index') }}" method="GET" class="space-y-3">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <!-- 1. Search Keyword -->
-                <div class="relative">
-                    <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Cari Beasiswa</label>
-                    <div class="relative">
-                        <input 
-                            type="text" 
-                            name="search" 
-                            value="{{ request('search') }}" 
-                            placeholder="Judul, kata kunci, syarat..." 
-                            class="w-full pl-9 pr-3 py-2 rounded-xl border border-gray-200 text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary bg-white"
-                        >
-                        <svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                        </svg>
-                    </div>
+    <!-- Interactive Filter & Search Section -->
+    <div class="bg-white rounded-3xl border border-gray-100 p-6 shadow-xs mb-8 space-y-5">
+        <form id="filterForm" action="{{ route('admin.scholarships.index') }}" method="GET" class="space-y-5">
+            <!-- Hidden inputs for active pill filters -->
+            <input type="hidden" name="kategori" id="inputKategori" value="{{ request('kategori') }}">
+            <input type="hidden" name="deadline" id="inputDeadline" value="{{ request('deadline') }}">
+
+            <!-- Row 1: Search Bar & Penyelenggara Dropdown -->
+            <div class="flex flex-col md:flex-row gap-3 items-stretch">
+                <!-- Search Input -->
+                <div class="relative flex-1">
+                    <input 
+                        type="text" 
+                        name="search" 
+                        value="{{ request('search') }}" 
+                        placeholder="Cari berdasarkan judul beasiswa atau persyaratan..." 
+                        class="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-gray-200 text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary bg-gray-50/50"
+                    >
+                    <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
                 </div>
 
-                <!-- 2. Filter Penyelenggara / Universitas -->
-                <div>
-                    <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Penyelenggara / Universitas</label>
-                    <div class="relative">
-                        <input 
-                            type="text" 
-                            name="penyelenggara" 
-                            value="{{ request('penyelenggara') }}" 
-                            placeholder="Contoh: UNAIR, Djarum, Kemendikbud..." 
-                            class="w-full pl-9 pr-3 py-2 rounded-xl border border-gray-200 text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary bg-white"
-                        >
-                        <svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-                        </svg>
-                    </div>
-                </div>
-
-                <!-- 3. Filter Kategori -->
-                <div>
-                    <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Kategori</label>
-                    <select name="kategori" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary bg-white">
-                        <option value="">Semua Kategori</option>
-                        @foreach($categories as $cat)
-                            <option value="{{ $cat }}" {{ request('kategori') == $cat ? 'selected' : '' }}>{{ $cat }}</option>
+                <!-- Penyelenggara / Universitas Dropdown (Auto-populated from DB) -->
+                <div class="w-full md:w-72">
+                    <select 
+                        name="penyelenggara" 
+                        onchange="document.getElementById('filterForm').submit()" 
+                        class="w-full px-3.5 py-2.5 rounded-2xl border border-gray-200 text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary bg-gray-50/50 cursor-pointer font-medium text-gray-700"
+                    >
+                        <option value="">🏛️ Semua Penyelenggara / Kampus</option>
+                        @foreach($organizers as $org)
+                            <option value="{{ $org }}" {{ request('penyelenggara') === $org ? 'selected' : '' }}>
+                                {{ $org }}
+                            </option>
                         @endforeach
                     </select>
                 </div>
 
-                <!-- 4. Filter Status Deadline -->
-                <div>
-                    <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Status Deadline</label>
-                    <select name="deadline" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary bg-white">
-                        <option value="">Semua Deadline</option>
-                        <option value="open" {{ request('deadline') == 'open' ? 'selected' : '' }}>Masih Dibuka / Aktif</option>
-                        <option value="upcoming" {{ request('deadline') == 'upcoming' ? 'selected' : '' }}>Deadline Terdekat (Segera Ditutup)</option>
-                        <option value="closed" {{ request('deadline') == 'closed' ? 'selected' : '' }}>Sudah Ditutup / Berakhir</option>
-                    </select>
+                <!-- Submit Button -->
+                <button type="submit" class="px-5 py-2.5 rounded-2xl bg-primary text-white font-bold text-xs sm:text-sm hover:bg-primary-dark transition-colors shadow-xs whitespace-nowrap cursor-pointer">
+                    Cari Beasiswa
+                </button>
+            </div>
+
+            <!-- Row 2: Kategori Button Pills -->
+            <div class="pt-3 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+                <span class="text-xs font-bold text-gray-500 uppercase tracking-wider shrink-0">Kategori:</span>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button 
+                        type="button" 
+                        onclick="setKategori('')" 
+                        class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer {{ !request('kategori') ? 'bg-primary text-white shadow-xs font-bold' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}"
+                    >
+                        Semua Kategori
+                    </button>
+                    @foreach($categories as $cat)
+                        <button 
+                            type="button" 
+                            onclick="setKategori('{{ $cat }}')" 
+                            class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer {{ request('kategori') === $cat ? 'bg-primary text-white shadow-xs font-bold' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}"
+                        >
+                            {{ $cat }}
+                        </button>
+                    @endforeach
                 </div>
             </div>
 
-            <!-- Action Buttons -->
-            <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
+            <!-- Row 3: Deadline Status Button Pills -->
+            <div class="pt-3 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+                    <span class="text-xs font-bold text-gray-500 uppercase tracking-wider shrink-0">Status Deadline:</span>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button 
+                            type="button" 
+                            onclick="setDeadline('')" 
+                            class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer {{ !request('deadline') ? 'bg-primary text-white shadow-xs font-bold' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}"
+                        >
+                            Semua
+                        </button>
+                        <button 
+                            type="button" 
+                            onclick="setDeadline('open')" 
+                            class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 {{ request('deadline') === 'open' ? 'bg-emerald-600 text-white shadow-xs font-bold' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}"
+                        >
+                            <span class="w-1.5 h-1.5 rounded-full {{ request('deadline') === 'open' ? 'bg-white' : 'bg-emerald-500' }}"></span>
+                            Masih Dibuka
+                        </button>
+                        <button 
+                            type="button" 
+                            onclick="setDeadline('upcoming')" 
+                            class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 {{ request('deadline') === 'upcoming' ? 'bg-amber-600 text-white shadow-xs font-bold' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}"
+                        >
+                            <span class="w-1.5 h-1.5 rounded-full {{ request('deadline') === 'upcoming' ? 'bg-white' : 'bg-amber-500' }}"></span>
+                            Deadline Terdekat
+                        </button>
+                        <button 
+                            type="button" 
+                            onclick="setDeadline('closed')" 
+                            class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 {{ request('deadline') === 'closed' ? 'bg-rose-600 text-white shadow-xs font-bold' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}"
+                        >
+                            <span class="w-1.5 h-1.5 rounded-full {{ request('deadline') === 'closed' ? 'bg-white' : 'bg-rose-500' }}"></span>
+                            Sudah Ditutup
+                        </button>
+                    </div>
+                </div>
+
                 @if(request('search') || request('kategori') || request('penyelenggara') || request('deadline'))
-                    <a href="{{ route('admin.scholarships.index') }}" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-600 text-xs font-semibold hover:bg-gray-200 transition-colors">
-                        Reset Filter
+                    <a href="{{ route('admin.scholarships.index') }}" class="inline-flex items-center gap-1 text-xs font-bold text-rose-600 hover:text-rose-700 transition-colors">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                        Reset Semua Filter
                     </a>
                 @endif
-                <button type="submit" class="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-primary text-white font-bold text-xs sm:text-sm hover:bg-primary-dark transition-colors shadow-xs">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
-                    </svg>
-                    Terapkan Filter
-                </button>
             </div>
         </form>
-    </x-card>
+    </div>
 
     <!-- Table Card -->
-    <div class="bg-white rounded-2xl border border-gray-100 shadow-xs overflow-hidden">
+    <div class="bg-white rounded-3xl border border-gray-100 shadow-xs overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead>
@@ -130,10 +171,10 @@
                 <tbody class="divide-y divide-gray-100 text-gray-700">
                     @forelse($scholarships as $index => $b)
                         <tr class="hover:bg-primary-subtle/20 transition-colors">
-                            <td class="py-3 px-4 font-medium text-gray-500">
+                            <td class="py-3.5 px-4 font-medium text-gray-500">
                                 {{ $scholarships->firstItem() + $index }}
                             </td>
-                            <td class="py-3 px-4">
+                            <td class="py-3.5 px-4">
                                 <span class="font-bold text-gray-900 block max-w-xs truncate" title="{{ $b->nama_beasiswa }}">
                                     {{ $b->nama_beasiswa }}
                                 </span>
@@ -143,15 +184,15 @@
                                     </a>
                                 @endif
                             </td>
-                            <td class="py-3 px-4 text-gray-600">
+                            <td class="py-3.5 px-4 text-gray-600">
                                 {{ $b->penyelenggara_beasiswa ?? '-' }}
                             </td>
-                            <td class="py-3 px-4">
+                            <td class="py-3.5 px-4">
                                 <x-badge variant="{{ str_contains(strtolower($b->kategori), 'ekonomi') ? 'warning' : 'primary' }}" size="sm">
                                     {{ $b->kategori }}
                                 </x-badge>
                             </td>
-                            <td class="py-3 px-4">
+                            <td class="py-3.5 px-4">
                                 @if($b->deadline_pendaftaran)
                                     @php
                                         $isPast = strtotime($b->deadline_pendaftaran) < strtotime(date('Y-m-d'));
@@ -166,20 +207,20 @@
                                     <span class="text-gray-500">Terbuka / Tetap</span>
                                 @endif
                             </td>
-                            <td class="py-3 px-4">
+                            <td class="py-3.5 px-4">
                                 @if($b->status_aktif)
-                                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                         Aktif
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gray-100 text-gray-600 border border-gray-200">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-600 border border-gray-200">
                                         <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
                                         Nonaktif
                                     </span>
                                 @endif
                             </td>
-                            <td class="py-3 px-4 text-center whitespace-nowrap">
+                            <td class="py-3.5 px-4 text-center whitespace-nowrap">
                                 <div class="inline-flex items-center gap-1.5">
                                     <a href="{{ route('admin.scholarships.edit', $b->idbeasiswa) }}" class="p-1.5 rounded-lg text-primary hover:bg-primary/10 transition-colors" title="Edit Beasiswa">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -217,4 +258,16 @@
         @endif
     </div>
 </div>
+
+<script>
+function setKategori(value) {
+    document.getElementById('inputKategori').value = value;
+    document.getElementById('filterForm').submit();
+}
+
+function setDeadline(value) {
+    document.getElementById('inputDeadline').value = value;
+    document.getElementById('filterForm').submit();
+}
+</script>
 @endsection
