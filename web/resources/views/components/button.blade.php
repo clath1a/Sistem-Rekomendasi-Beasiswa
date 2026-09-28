@@ -10,7 +10,7 @@
 ])
 
 @php
-    $baseClasses = "inline-flex items-center justify-center font-semibold rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 select-none cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed disabled:pointer-events-none active:scale-[0.98]";
+    $baseClasses = "inline-flex items-center justify-center font-semibold rounded-xl whitespace-nowrap transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 select-none cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed disabled:pointer-events-none active:scale-[0.98]";
 
     $variantClasses = match($variant) {
         'primary' => 'bg-primary hover:bg-primary-dark text-white shadow-sm hover:shadow-md focus:ring-primary',
@@ -39,7 +39,7 @@
         @if($iconLeading)
             <span class="inline-flex shrink-0">{!! $iconLeading !!}</span>
         @endif
-        <span>{{ $slot }}</span>
+        <span class="inline-flex items-center gap-1.5 whitespace-nowrap">{{ $slot }}</span>
         @if($iconTrailing)
             <span class="inline-flex shrink-0">{!! $iconTrailing !!}</span>
         @endif
@@ -49,7 +49,7 @@
         @if($iconLeading)
             <span class="inline-flex shrink-0">{!! $iconLeading !!}</span>
         @endif
-        <span>{{ $slot }}</span>
+        <span class="inline-flex items-center gap-1.5 whitespace-nowrap">{{ $slot }}</span>
         @if($iconTrailing)
             <span class="inline-flex shrink-0">{!! $iconTrailing !!}</span>
         @endif

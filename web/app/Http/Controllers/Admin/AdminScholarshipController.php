@@ -16,6 +16,8 @@ class AdminScholarshipController extends Controller
     {
         $search = $request->input('search');
         $kategori = $request->input('kategori');
+        $penyelenggara = $request->input('penyelenggara');
+        $deadline = $request->input('deadline'); // 'open', 'closed', 'upcoming'
 
         $query = Beasiswa::query();
 
@@ -23,7 +25,8 @@ class AdminScholarshipController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('nama_beasiswa', 'like', "%{$search}%")
                   ->orWhere('penyelenggara_beasiswa', 'like', "%{$search}%")
-                  ->orWhere('deskripsi_beasiswa', 'like', "%{$search}%");
+                  ->orWhere('deskripsi_beasiswa', 'like', "%{$search}%")
+                  ->orWhere('kriteria_persyaratan', 'like', "%{$search}%");
             });
         }
 
@@ -31,10 +34,40 @@ class AdminScholarshipController extends Controller
             $query->where('kategori', $kategori);
         }
 
-        $scholarships = $query->orderBy('idbeasiswa', 'desc')->paginate(15)->withQueryString();
+        if ($penyelenggara) {
+            $query->where('penyelenggara_beasiswa', 'like', "%{$penyelenggara}%");
+        }
+
+        $today = date('Y-m-d');
+        if ($deadline === 'open') {
+            $query->where(function ($q) use ($today) {
+                $q->whereNull('deadline_pendaftaran')
+                  ->orWhere('deadline_pendaftaran', '>=', $today);
+            });
+        } elseif ($deadline === 'closed') {
+            $query->whereNotNull('deadline_pendaftaran')
+                  ->where('deadline_pendaftaran', '<', $today);
+        } elseif ($deadline === 'upcoming') {
+            $query->whereNotNull('deadline_pendaftaran')
+                  ->where('deadline_pendaftaran', '>=', $today)
+                  ->orderBy('deadline_pendaftaran', 'asc');
+        }
+
+        if ($deadline !== 'upcoming') {
+            $query->orderBy('idbeasiswa', 'desc');
+        }
+
+        $scholarships = $query->paginate(15)->withQueryString();
         $categories = Beasiswa::select('kategori')->whereNotNull('kategori')->distinct()->pluck('kategori');
 
-        return view('admin.scholarships.index', compact('scholarships', 'search', 'kategori', 'categories'));
+        return view('admin.scholarships.index', compact(
+            'scholarships', 
+            'search', 
+            'kategori', 
+            'penyelenggara', 
+            'deadline', 
+            'categories'
+        ));
     }
 
     /**

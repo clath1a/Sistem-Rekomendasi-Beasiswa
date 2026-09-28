@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
             <div class="flex items-center gap-2 mb-1">
                 <a href="{{ route('admin.dashboard') }}" class="text-xs font-semibold text-gray-500 hover:text-primary">&larr; Kembali ke Dashboard</a>
@@ -17,14 +17,12 @@
             </p>
         </div>
 
-        <div class="flex items-center gap-3">
-            <x-button href="{{ route('admin.users.create') }}" variant="primary" size="md" class="font-bold shadow-sm">
-                <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                </svg>
-                Tambah Akun Baru
-            </x-button>
-        </div>
+        <a href="{{ route('admin.users.create') }}" class="inline-flex items-center gap-2 px-4.5 py-2.5 rounded-xl bg-primary text-white font-bold text-xs sm:text-sm shadow-sm hover:bg-primary-dark transition-all whitespace-nowrap self-start sm:self-auto">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Tambah Akun Baru</span>
+        </a>
     </div>
 
     @if (session('success'))
