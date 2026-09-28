@@ -30,34 +30,55 @@
         <form action="{{ route('admin.users.store') }}" method="POST" class="space-y-6">
             @csrf
 
-            <!-- Role Selector Card -->
-            <div>
-                <label class="block text-xs sm:text-sm font-bold text-gray-700 mb-2">Tipe / Role Akun *</label>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <!-- Option 1: Siswa -->
-                    <label id="label_siswa" class="relative flex items-center p-4 border-2 rounded-2xl cursor-pointer transition-all duration-200 border-primary bg-primary/5 text-primary shadow-xs">
-                        <input type="radio" name="role" id="radio_siswa" value="siswa" onchange="toggleRole('siswa')" class="w-4 h-4 text-primary accent-primary focus:ring-primary mr-3" {{ old('role', 'siswa') === 'siswa' ? 'checked' : '' }}>
-                        <div>
-                            <span class="block text-sm font-bold text-gray-900">Siswa / User</span>
-                            <span class="block text-xs text-gray-500">Pencari beasiswa dengan profil & rekomendasi</span>
-                        </div>
-                    </label>
+            <!-- Hidden input for role -->
+            <input type="hidden" name="role" id="role_input" value="{{ old('role', 'siswa') }}">
 
-                    <!-- Option 2: Admin -->
-                    <label id="label_admin" class="relative flex items-center p-4 border-2 rounded-2xl cursor-pointer transition-all duration-200 border-gray-200 text-gray-700 hover:bg-gray-50">
-                        <input type="radio" name="role" id="radio_admin" value="admin" onchange="toggleRole('admin')" class="w-4 h-4 text-primary accent-primary focus:ring-primary mr-3" {{ old('role') === 'admin' ? 'checked' : '' }}>
-                        <div>
-                            <span class="block text-sm font-bold text-gray-900">Administrator</span>
-                            <span class="block text-xs text-gray-500">Akses penuh ke dashboard & pengelolaan data</span>
+            <!-- Role Selector Cards -->
+            <div>
+                <label class="block text-xs sm:text-sm font-bold text-gray-700 mb-2.5">Pilih Tipe / Role Akun *</label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Option 1: Siswa / User Card -->
+                    <div id="card_siswa" onclick="selectRole('siswa')" class="p-4 rounded-2xl border-2 cursor-pointer transition-all duration-200 border-primary bg-primary/5 shadow-xs flex items-center justify-between select-none">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-primary/15 text-primary-dark flex items-center justify-center font-bold text-lg shrink-0">
+                                🎓
+                            </div>
+                            <div>
+                                <span class="block text-sm font-bold text-gray-900">Siswa / User</span>
+                                <span class="block text-xs text-gray-500">Pencari beasiswa & rekomendasi AI</span>
+                            </div>
                         </div>
-                    </label>
+                        <div id="check_siswa" class="w-5 h-5 rounded-full bg-primary text-white flex items-center justify-center shrink-0">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Option 2: Admin Card -->
+                    <div id="card_admin" onclick="selectRole('admin')" class="p-4 rounded-2xl border-2 cursor-pointer transition-all duration-200 border-gray-200 bg-white hover:bg-gray-50/80 flex items-center justify-between select-none">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-secondary/15 text-secondary-dark flex items-center justify-center font-bold text-lg shrink-0">
+                                🛡️
+                            </div>
+                            <div>
+                                <span class="block text-sm font-bold text-gray-900">Administrator</span>
+                                <span class="block text-xs text-gray-500">Akses penuh kelola data & sistem</span>
+                            </div>
+                        </div>
+                        <div id="check_admin" class="w-5 h-5 rounded-full border-2 border-gray-300 flex items-center justify-center shrink-0">
+                        </div>
+                    </div>
                 </div>
             </div>
 
             <!-- Fields for Admin Section -->
             <div id="section_admin" class="space-y-4 pt-2 hidden">
-                <div class="p-3 bg-purple-50 rounded-xl text-xs text-purple-800 font-medium border border-purple-100">
-                    Akun Administrator memiliki hak akses untuk mengelola data beasiswa dan akun pengguna.
+                <div class="p-3 bg-purple-50 rounded-xl text-xs text-purple-800 font-medium border border-purple-100 flex items-center gap-2">
+                    <svg class="w-4 h-4 shrink-0 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span>Akun Administrator memiliki hak akses penuh ke dashboard dan manajemen data.</span>
                 </div>
                 <div>
                     <x-input 
@@ -172,31 +193,49 @@
 </div>
 
 <script>
-function toggleRole(selected) {
+function selectRole(selected) {
+    document.getElementById('role_input').value = selected;
+
     const secSiswa = document.getElementById('section_siswa');
     const secAdmin = document.getElementById('section_admin');
-    const lblSiswa = document.getElementById('label_siswa');
-    const lblAdmin = document.getElementById('label_admin');
+    const cardSiswa = document.getElementById('card_siswa');
+    const cardAdmin = document.getElementById('card_admin');
+    const checkSiswa = document.getElementById('check_siswa');
+    const checkAdmin = document.getElementById('check_admin');
+
+    const checkSvg = `<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>`;
 
     if (selected === 'admin') {
         secAdmin.classList.remove('hidden');
         secSiswa.classList.add('hidden');
         
-        lblAdmin.className = "relative flex items-center p-4 border-2 rounded-2xl cursor-pointer transition-all duration-200 border-primary bg-primary/5 text-primary shadow-xs";
-        lblSiswa.className = "relative flex items-center p-4 border-2 rounded-2xl cursor-pointer transition-all duration-200 border-gray-200 text-gray-700 hover:bg-gray-50";
+        cardAdmin.className = "p-4 rounded-2xl border-2 cursor-pointer transition-all duration-200 border-primary bg-primary/5 shadow-xs flex items-center justify-between select-none";
+        cardSiswa.className = "p-4 rounded-2xl border-2 cursor-pointer transition-all duration-200 border-gray-200 bg-white hover:bg-gray-50/80 flex items-center justify-between select-none";
+        
+        checkAdmin.className = "w-5 h-5 rounded-full bg-primary text-white flex items-center justify-center shrink-0";
+        checkAdmin.innerHTML = checkSvg;
+
+        checkSiswa.className = "w-5 h-5 rounded-full border-2 border-gray-300 flex items-center justify-center shrink-0";
+        checkSiswa.innerHTML = "";
     } else {
         secSiswa.classList.remove('hidden');
         secAdmin.classList.add('hidden');
         
-        lblSiswa.className = "relative flex items-center p-4 border-2 rounded-2xl cursor-pointer transition-all duration-200 border-primary bg-primary/5 text-primary shadow-xs";
-        lblAdmin.className = "relative flex items-center p-4 border-2 rounded-2xl cursor-pointer transition-all duration-200 border-gray-200 text-gray-700 hover:bg-gray-50";
+        cardSiswa.className = "p-4 rounded-2xl border-2 cursor-pointer transition-all duration-200 border-primary bg-primary/5 shadow-xs flex items-center justify-between select-none";
+        cardAdmin.className = "p-4 rounded-2xl border-2 cursor-pointer transition-all duration-200 border-gray-200 bg-white hover:bg-gray-50/80 flex items-center justify-between select-none";
+        
+        checkSiswa.className = "w-5 h-5 rounded-full bg-primary text-white flex items-center justify-center shrink-0";
+        checkSiswa.innerHTML = checkSvg;
+
+        checkAdmin.className = "w-5 h-5 rounded-full border-2 border-gray-300 flex items-center justify-center shrink-0";
+        checkAdmin.innerHTML = "";
     }
 }
 
-// Initial trigger on page load
+// Initial trigger on load
 document.addEventListener('DOMContentLoaded', function() {
-    const initialRole = document.querySelector('input[name="role"]:checked')?.value || 'siswa';
-    toggleRole(initialRole);
+    const initialRole = document.getElementById('role_input').value || 'siswa';
+    selectRole(initialRole);
 });
 </script>
 @endsection
