@@ -253,32 +253,39 @@
             </div>
 
             <!-- Wizard Navigation Footer -->
-            <div class="px-6 sm:px-10 py-5 bg-gray-50/70 border-t border-gray-100 flex items-center justify-between gap-4">
-                <button 
-                    type="button" 
-                    id="btnPrev" 
-                    onclick="prevStep()" 
-                    class="px-5 py-2.5 rounded-xl border border-gray-200 bg-white text-gray-700 font-bold text-xs sm:text-sm hover:bg-gray-100 transition-colors hidden cursor-pointer"
-                >
-                    &larr; Sebelumnya
-                </button>
+            <div class="px-6 sm:px-10 py-6 bg-gray-50/90 border-t border-gray-100 flex items-center justify-between gap-4">
+                <div>
+                    <button 
+                        type="button" 
+                        id="btnPrev" 
+                        onclick="prevStep()" 
+                        style="display: none;"
+                        class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl border-2 border-gray-200 bg-white text-gray-700 font-bold text-sm hover:bg-gray-100 hover:border-gray-300 transition-all cursor-pointer whitespace-nowrap shadow-xs"
+                    >
+                        <span>&larr;</span>
+                        <span>Sebelumnya</span>
+                    </button>
+                </div>
 
                 <div class="ml-auto flex items-center gap-3">
                     <button 
                         type="button" 
                         id="btnNext" 
                         onclick="nextStep()" 
-                        class="px-6 py-2.5 rounded-xl bg-primary text-white font-bold text-xs sm:text-sm shadow-md hover:bg-primary-dark transition-all cursor-pointer"
+                        class="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-2xl bg-primary text-white font-bold text-sm shadow-md hover:bg-primary-dark hover:shadow-lg transition-all cursor-pointer whitespace-nowrap"
                     >
-                        Selanjutnya &rarr;
+                        <span>Selanjutnya</span>
+                        <span>&rarr;</span>
                     </button>
 
                     <button 
                         type="submit" 
                         id="btnSubmit" 
-                        class="px-7 py-2.5 rounded-xl bg-primary text-white font-bold text-xs sm:text-sm shadow-lg hover:bg-primary-dark transition-all hidden cursor-pointer"
+                        style="display: none;"
+                        class="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-2xl bg-primary text-white font-extrabold text-sm shadow-md hover:bg-primary-dark hover:shadow-lg transition-all cursor-pointer whitespace-nowrap"
                     >
-                        Selesai & Lihat Rekomendasi 🚀
+                        <span>Selesai & Lihat Rekomendasi</span>
+                        <span>🚀</span>
                     </button>
                 </div>
             </div>
@@ -311,17 +318,17 @@ function updateWizardUI() {
     const btnSubmit = document.getElementById('btnSubmit');
 
     if (currentStep === 1) {
-        btnPrev.classList.add('hidden');
+        btnPrev.style.display = 'none';
     } else {
-        btnPrev.classList.remove('hidden');
+        btnPrev.style.display = 'inline-flex';
     }
 
     if (currentStep === totalSteps) {
-        btnNext.classList.add('hidden');
-        btnSubmit.classList.remove('hidden');
+        btnNext.style.display = 'none';
+        btnSubmit.style.display = 'inline-flex';
     } else {
-        btnNext.classList.remove('hidden');
-        btnSubmit.classList.add('hidden');
+        btnNext.style.display = 'inline-flex';
+        btnSubmit.style.display = 'none';
     }
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
