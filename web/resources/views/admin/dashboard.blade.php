@@ -5,30 +5,30 @@
 @section('content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
     <!-- Header Banner -->
-    <div class="bg-[#725C9E] bg-linear-to-r from-[#634E8F] via-[#7861A7] to-[#634E8F] rounded-3xl p-6 sm:p-8 md:p-10 text-white shadow-lg mb-8 relative overflow-hidden">
+    <div class="rounded-3xl p-6 sm:p-8 md:p-10 text-white shadow-xl mb-8 relative overflow-hidden" style="background: linear-gradient(135deg, #7E6EB2 0%, #5E4B8B 100%);">
         <div class="absolute -right-10 -bottom-10 w-72 h-72 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
 
         <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div>
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-xs font-semibold backdrop-blur-md mb-3 border border-white/25">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-xs font-semibold backdrop-blur-md mb-3 border border-white/25 text-white">
                     ⚙️ Panel Administrator
                 </div>
                 <h1 class="font-heading text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight mb-2 text-white">
                     Selamat Datang, {{ Auth::guard('admin')->user()->nama }}
                 </h1>
-                <p class="text-white/90 text-xs sm:text-sm md:text-base max-w-2xl leading-relaxed">
+                <p class="text-white/95 text-xs sm:text-sm md:text-base max-w-2xl leading-relaxed">
                     Kelola data program beasiswa, pantau akun siswa, dan tinjau aktivitas inferensi rekomendasi AI di seluruh sistem.
                 </p>
             </div>
 
             <div class="flex flex-wrap items-center gap-3 shrink-0">
-                <a href="{{ route('admin.scholarships.create') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-accent text-gray-900 font-bold text-xs sm:text-sm shadow-md hover:bg-accent-dark transition-all duration-200 whitespace-nowrap">
+                <a href="{{ route('admin.scholarships.create') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-[#5E4B8B] font-extrabold text-xs sm:text-sm shadow-md hover:bg-gray-50 transition-all duration-200 whitespace-nowrap">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
                     </svg>
                     <span>Tambah Beasiswa</span>
                 </a>
-                <a href="{{ route('admin.users.create') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/20 border border-white/40 text-white font-semibold text-xs sm:text-sm hover:bg-white/30 transition-all duration-200 whitespace-nowrap">
+                <a href="{{ route('admin.users.create') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/20 border border-white/40 text-white font-bold text-xs sm:text-sm hover:bg-white/30 transition-all duration-200 whitespace-nowrap backdrop-blur-xs">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
                     </svg>

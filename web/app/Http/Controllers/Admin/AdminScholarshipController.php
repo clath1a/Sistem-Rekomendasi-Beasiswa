@@ -24,9 +24,9 @@ class AdminScholarshipController extends Controller
         if ($search) {
             $query->where(function ($q) use ($search) {
                 $q->where('nama_beasiswa', 'like', "%{$search}%")
-                  ->orWhere('penyelenggara_beasiswa', 'like', "%{$search}%")
-                  ->orWhere('deskripsi_beasiswa', 'like', "%{$search}%")
-                  ->orWhere('kriteria_persyaratan', 'like', "%{$search}%");
+                    ->orWhere('penyelenggara_beasiswa', 'like', "%{$search}%")
+                    ->orWhere('deskripsi_beasiswa', 'like', "%{$search}%")
+                    ->orWhere('kriteria_persyaratan', 'like', "%{$search}%");
             });
         }
 
@@ -42,21 +42,20 @@ class AdminScholarshipController extends Controller
         if ($deadline === 'open') {
             $query->where(function ($q) use ($today) {
                 $q->whereNull('deadline_pendaftaran')
-                  ->orWhere('deadline_pendaftaran', '>=', $today);
+                    ->orWhere('deadline_pendaftaran', '>=', $today);
             });
         } elseif ($deadline === 'closed') {
             $query->whereNotNull('deadline_pendaftaran')
-                  ->where('deadline_pendaftaran', '<', $today);
+                ->where('deadline_pendaftaran', '<', $today);
         } elseif ($deadline === 'upcoming') {
             $query->whereNotNull('deadline_pendaftaran')
-                  ->where('deadline_pendaftaran', '>=', $today)
-                  ->orderBy('deadline_pendaftaran', 'asc');
+                ->where('deadline_pendaftaran', '>=', $today)
+                ->orderBy('deadline_pendaftaran', 'asc');
         }
 
         if ($deadline !== 'upcoming') {
             $query->orderBy('idbeasiswa', 'desc');
         }
-
         $scholarships = $query->paginate(15)->withQueryString();
         $categories = Beasiswa::select('kategori')->whereNotNull('kategori')->distinct()->orderBy('kategori', 'asc')->pluck('kategori');
         $organizers = Beasiswa::select('penyelenggara_beasiswa')
@@ -67,11 +66,11 @@ class AdminScholarshipController extends Controller
             ->pluck('penyelenggara_beasiswa');
 
         return view('admin.scholarships.index', compact(
-            'scholarships', 
-            'search', 
-            'kategori', 
-            'penyelenggara', 
-            'deadline', 
+            'scholarships',
+            'search',
+            'kategori',
+            'penyelenggara',
+            'deadline',
             'categories',
             'organizers'
         ));
@@ -168,10 +167,10 @@ class AdminScholarshipController extends Controller
     public function destroy($id)
     {
         $beasiswa = Beasiswa::findOrFail($id);
-        
+
         // Hapus juga riwayat rekomendasi terkait beasiswa ini
         Rekomendasi::where('beasiswa_id', $id)->delete();
-        
+
         $beasiswa->delete();
 
         return redirect()->route('admin.scholarships.index')->with('success', 'Program beasiswa berhasil dihapus dari database.');

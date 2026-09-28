@@ -43,19 +43,6 @@
 
             <!-- Row 1: Search Bar & Penyelenggara Dropdown -->
             <div class="flex flex-col md:flex-row gap-3 items-stretch">
-                <!-- Search Input -->
-                <div class="relative flex-1">
-                    <input 
-                        type="text" 
-                        name="search" 
-                        value="{{ request('search') }}" 
-                        placeholder="Cari berdasarkan judul beasiswa atau persyaratan..." 
-                        class="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-gray-200 text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary bg-gray-50/50"
-                    >
-                    <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                    </svg>
-                </div>
 
                 <!-- Penyelenggara / Universitas Dropdown (Auto-populated from DB) -->
                 <div class="w-full md:w-72">
