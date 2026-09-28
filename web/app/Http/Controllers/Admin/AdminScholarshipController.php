@@ -57,6 +57,7 @@ class AdminScholarshipController extends Controller
             $query->orderBy('idbeasiswa', 'desc');
         }
 
+        $scholarships = $query->paginate(15)->withQueryString();
         $categories = Beasiswa::select('kategori')->whereNotNull('kategori')->distinct()->orderBy('kategori', 'asc')->pluck('kategori');
         $organizers = Beasiswa::select('penyelenggara_beasiswa')
             ->whereNotNull('penyelenggara_beasiswa')
