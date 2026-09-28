@@ -12,7 +12,7 @@ use App\Http\Controllers\ScholarshipController;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // Auth Routes (Guest only)
-Route::middleware('guest')->group(function () {
+Route::middleware('guest:web,admin')->group(function () {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);
     Route::get('/register', [AuthController::class, 'showRegistrationForm'])->name('register');
@@ -23,15 +23,15 @@ Route::middleware('guest')->group(function () {
     Route::post('/forgot-password', [ForgotPasswordController::class, 'resetPassword'])->name('password.update');
 });
 
-// Protected Routes (Auth only)
-Route::middleware('auth')->group(function () {
+// Protected Routes (Auth for both web and admin)
+Route::middleware('auth:web,admin')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     
     // Questionnaire
     Route::get('/kuisioner', [QuestionnaireController::class, 'index'])->name('questionnaire.index');
     Route::post('/kuisioner', [QuestionnaireController::class, 'store'])->name('questionnaire.store');
 
-    // Requires questionnaire to be filled
+    // Requires questionnaire to be filled (for students)
     Route::middleware('has_filled_questionnaire')->group(function () {
         Route::get('/rekomendasi', [RecommendationController::class, 'index'])->name('recommendation.index');
         Route::get('/beasiswa/{id}', [ScholarshipController::class, 'show'])->name('scholarship.show');

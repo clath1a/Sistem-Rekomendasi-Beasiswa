@@ -16,12 +16,18 @@ class CheckQuestionnaire
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (Auth::check()) {
-            $user = Auth::user();
+        // Admin tidak perlu kuesioner profil
+        if (Auth::guard('admin')->check()) {
+            return $next($request);
+        }
+
+        // Cek user siswa
+        if (Auth::guard('web')->check()) {
+            $user = Auth::guard('web')->user();
             
-            // If the user hasn't filled out their education background, force them to questionnaire
+            // Jika siswa belum melengkapi jenjang pendidikan, arahkan ke kuesioner
             if (empty($user->pendidikan_terakhir)) {
-                return redirect('/kuisioner')->with('warning', 'Harap lengkapi profil kuisioner Anda terlebih dahulu.');
+                return redirect('/kuisioner')->with('warning', 'Harap lengkapi data kuisioner profil Anda terlebih dahulu.');
             }
         }
 

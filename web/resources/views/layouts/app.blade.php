@@ -17,7 +17,7 @@
             <div class="flex justify-between items-center h-16">
                 <!-- Brand / Logo -->
                 <div class="flex items-center gap-3">
-                    <a href="{{ route('home') }}" class="flex-shrink-0 flex items-center gap-2.5 group">
+                    <a href="{{ route('home') }}" class="shrink-0 flex items-center gap-2.5 group">
                         <div class="w-9 h-9 rounded-xl bg-primary/15 border border-primary/25 flex items-center justify-center transition-transform group-hover:scale-105">
                             <img src="{{ asset('images/mascot/Hat.png') }}" alt="Logo Bertsi" class="h-6 w-auto object-contain">
                         </div>
@@ -29,23 +29,25 @@
 
                 <!-- Navigation Links -->
                 <nav class="flex items-center gap-2 sm:gap-4">
-                    @auth
+                    @if(Auth::guard('web')->check() || Auth::guard('admin')->check())
                         <a 
                             href="{{ route('recommendation.index') }}" 
                             class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('recommendation.*') ? 'bg-primary/15 text-primary-dark font-bold' : 'text-gray-600 hover:text-primary hover:bg-primary/5' }}"
                         >
-                            Rekomendasi
+                            {{ Auth::guard('admin')->check() ? 'Daftar Beasiswa' : 'Rekomendasi' }}
                         </a>
-                        <a 
-                            href="{{ route('questionnaire.index') }}" 
-                            class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('questionnaire.*') ? 'bg-primary/15 text-primary-dark font-bold' : 'text-gray-600 hover:text-primary hover:bg-primary/5' }}"
-                        >
-                            Profil Saya
-                        </a>
+                        @if(Auth::guard('web')->check())
+                            <a 
+                                href="{{ route('questionnaire.index') }}" 
+                                class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('questionnaire.*') ? 'bg-primary/15 text-primary-dark font-bold' : 'text-gray-600 hover:text-primary hover:bg-primary/5' }}"
+                            >
+                                Profil Saya
+                            </a>
+                        @endif
                         <form method="POST" action="{{ route('logout') }}" class="inline-block ml-1">
                             @csrf
                             <x-button type="submit" variant="ghost" size="sm" class="text-rose-600 hover:text-rose-700 hover:bg-rose-50">
-                                Keluar
+                                Keluar ({{ Auth::guard('admin')->check() ? 'Admin' : (explode(' ', Auth::guard('web')->user()->nama_lengkap ?? 'Akun')[0]) }})
                             </x-button>
                         </form>
                     @else
@@ -61,14 +63,14 @@
                         <x-button href="{{ route('register') }}" variant="primary" size="sm" class="font-bold">
                             Daftar Sekarang
                         </x-button>
-                    @endauth
+                    @endif
                 </nav>
             </div>
         </div>
     </header>
 
     <!-- Main Content -->
-    <main class="flex-grow">
+    <main class="grow">
         @if (session('success'))
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
                 <x-alert type="success">
