@@ -8,6 +8,10 @@ use App\Http\Controllers\QuestionnaireController;
 use App\Http\Controllers\RecommendationController;
 use App\Http\Controllers\ScholarshipController;
 
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminScholarshipController;
+use App\Http\Controllers\Admin\AdminUserController;
+
 // Public Routes
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
@@ -37,3 +41,13 @@ Route::middleware('auth:web,admin')->group(function () {
         Route::get('/beasiswa/{id}', [ScholarshipController::class, 'show'])->name('scholarship.show');
     });
 });
+
+// Admin Panel Protected Routes
+Route::middleware('auth:admin')->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::resource('scholarships', AdminScholarshipController::class)->names('scholarships');
+    Route::resource('users', AdminUserController::class)->except(['update'])->names('users');
+    Route::put('users/student/{id}', [AdminUserController::class, 'updateUser'])->name('users.update-student');
+    Route::put('users/admin/{id}', [AdminUserController::class, 'updateAdmin'])->name('users.update-admin');
+});
+
