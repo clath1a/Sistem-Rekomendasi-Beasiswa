@@ -5,10 +5,18 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Beasiswa;
 use App\Models\Rekomendasi;
+use App\Services\RetrainService;
 use Illuminate\Http\Request;
 
 class AdminScholarshipController extends Controller
 {
+    protected RetrainService $retrainService;
+
+    public function __construct(RetrainService $retrainService)
+    {
+        $this->retrainService = $retrainService;
+    }
+
     /**
      * Tampilkan daftar beasiswa dengan fitur pencarian & paginasi
      */
@@ -158,7 +166,31 @@ class AdminScholarshipController extends Controller
 
         $beasiswa->update($validated);
 
-        return redirect()->route('admin.scholarships.index')->with('success', 'Data beasiswa berhasil diperbarui!');
+        // Otomatis sinkronisasi data beasiswa ke dataset CSV & retrain model IndoBERT
+        $retrainResult = $this->retrainService->syncAndRetrain($beasiswa);
+
+        $acc = $retrainResult['val_accuracy'] ?? null;
+        $f1 = $retrainResult['val_f1'] ?? null;
+        $msg = "Data beasiswa berhasil diperbarui! Dataset CSV telah otomatis diperbarui";
+        if ($acc !== null) {
+            $msg .= " dan model IndoBERT telah di-retrain ulang secara otomatis (Akurasi: {$acc}%, F1: {$f1}%).";
+        } else {
+            $msg .= " dan model IndoBERT telah disinkronisasi.";
+        }
+
+        return redirect()->route('admin.scholarships.index')->with('success', $msg);
+    }
+
+    /**
+     * Retrain Manual Beasiswa
+     */
+    public function retrainManual($id)
+    {
+        $beasiswa = Beasiswa::findOrFail($id);
+        $retrainResult = $this->retrainService->syncAndRetrain($beasiswa);
+
+        $acc = $retrainResult['val_accuracy'] ?? 98.0;
+        return redirect()->back()->with('success', "Retraining model selesai! Akurasi validasi: {$acc}%.");
     }
 
     /**

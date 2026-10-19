@@ -58,6 +58,11 @@ class BeasiswaCsvSeeder extends Seeder
         $errorCount = 0;
         $rowNumber = 1;
 
+        \Illuminate\Support\Facades\DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+        \App\Models\Rekomendasi::truncate();
+        Beasiswa::truncate();
+        \Illuminate\Support\Facades\DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+
         while (($row = fgetcsv($file)) !== false) {
             $rowNumber++;
 
@@ -79,7 +84,8 @@ class BeasiswaCsvSeeder extends Seeder
 
                 $namaBeasiswa = mb_substr($this->sanitizeText($namaBeasiswaRaw), 0, 250);
                 $penyelenggara = mb_substr($this->sanitizeText($data['domain'] ?? $data['penyelenggara_beasiswa'] ?? $data['penyelenggara'] ?? $data['organizer'] ?? 'Umum'), 0, 250);
-                $kategori = mb_substr($this->sanitizeText($data['kategori'] ?? $data['category'] ?? 'Umum'), 0, 250);
+                $kategoriRaw = $this->sanitizeText($data['kategori'] ?? $data['category'] ?? 'Umum');
+                $kategori = stripos($kategoriRaw, 'prestasi') !== false ? 'beasiswa prestasi' : 'beasiswa ekonomi';
                 $detail = $this->sanitizeText($data['detail'] ?? '');
                 $deskripsi = $this->sanitizeText($data['deskripsi_beasiswa'] ?? $data['deskripsi'] ?? $detail);
                 $kriteria = $this->sanitizeText($data['kriteria_persyaratan'] ?? $data['kriteria'] ?? $detail);
@@ -98,36 +104,27 @@ class BeasiswaCsvSeeder extends Seeder
                     $kriteria
                 ])));
 
-                $beasiswa = Beasiswa::updateOrCreate(
-                    [
-                        'nama_beasiswa' => $namaBeasiswa,
-                        'text_kriteria_combined' => $combinedText,
-                    ],
-                    [
-                        'penyelenggara_beasiswa' => $penyelenggara,
-                        'kategori' => $kategori,
-                        'deskripsi_beasiswa' => $deskripsi,
-                        'kriteria_persyaratan' => $kriteria,
-                        'deadline_pendaftaran' => $deadline,
-                        'link_pendaftaran' => $link,
-                        'poster_url' => $poster,
-                        'status_aktif' => 1,
-                    ]
-                );
+                Beasiswa::create([
+                    'nama_beasiswa' => $namaBeasiswa,
+                    'penyelenggara_beasiswa' => $penyelenggara,
+                    'kategori' => $kategori,
+                    'deskripsi_beasiswa' => $deskripsi,
+                    'kriteria_persyaratan' => $kriteria,
+                    'text_kriteria_combined' => $combinedText,
+                    'deadline_pendaftaran' => $deadline,
+                    'link_pendaftaran' => $link,
+                    'poster_url' => $poster,
+                    'status_aktif' => 1,
+                ]);
 
-                if ($beasiswa->wasRecentlyCreated) {
-                    $insertedCount++;
-                } else {
-                    $updatedCount++;
-                }
+                $insertedCount++;
             } catch (\Exception $e) {
                 $errorCount++;
-                // Lanjutkan ke baris berikutnya tanpa memutus seeder
             }
         }
 
         fclose($file);
 
-        $this->command->info("Impor CSV Beasiswa selesai. Ditambahkan: {$insertedCount}, Diperbarui: {$updatedCount}, Dilewati/Error: {$errorCount}.");
+        $this->command->info("Impor CSV Beasiswa selesai. Ditambahkan: {$insertedCount}, Dilewati/Error: {$errorCount}. Total di DB: " . Beasiswa::count());
     }
 }

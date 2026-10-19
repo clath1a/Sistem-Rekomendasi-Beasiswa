@@ -38,6 +38,6 @@ class RecommendationController extends Controller
             $recommendations = $this->recommendationService->generateRecommendationsForUser($user);
         }
 
-        return view('recommendations.index', compact('recommendations'));
+        return view('recommendations.index', compact('recommendations', 'user'));
     }
 }

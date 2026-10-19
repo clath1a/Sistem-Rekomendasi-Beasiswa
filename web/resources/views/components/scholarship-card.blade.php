@@ -9,7 +9,13 @@
     $score = $hasScore ? (float)$beasiswa->similarity_score : null;
 @endphp
 
-<div class="group relative bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-xs hover:shadow-xl hover:border-primary/30 transition-all duration-300 flex flex-col h-full transform hover:-translate-y-1">
+<div 
+    class="scholarship-item-card group relative bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-xs hover:shadow-xl hover:border-primary/30 transition-all duration-300 flex flex-col h-full transform hover:-translate-y-1"
+    data-pemda="{{ !empty($beasiswa->is_pemda_asal) ? '1' : '0' }}"
+    data-target="{{ !empty($beasiswa->is_target_daerah) ? '1' : '0' }}"
+    data-ekonomi="{{ !empty($beasiswa->is_bantuan_ekonomi) ? '1' : '0' }}"
+    data-prestasi="{{ !empty($beasiswa->is_prestasi) ? '1' : '0' }}"
+>
     
     @if($rank)
         <!-- Ranking Ribbon/Badge -->
@@ -61,12 +67,23 @@
                 {{ $beasiswa->nama_beasiswa }}
             </h3>
             
-            <p class="text-xs sm:text-sm text-gray-500 font-medium mb-3 flex items-center gap-1.5">
+            <p class="text-xs sm:text-sm text-gray-500 font-medium mb-2.5 flex items-center gap-1.5">
                 <svg class="w-4 h-4 shrink-0 text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                 </svg>
                 <span class="truncate">{{ $beasiswa->penyelenggara_beasiswa }}</span>
             </p>
+
+            @if(!empty($beasiswa->match_reasons) && count($beasiswa->match_reasons) > 0)
+                <!-- Match Reason Tags -->
+                <div class="flex flex-wrap items-center gap-1.5 mb-3">
+                    @foreach($beasiswa->match_reasons as $reason)
+                        <span class="inline-flex items-center text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-md bg-purple-50 text-primary-dark border border-purple-200/80">
+                            {{ $reason }}
+                        </span>
+                    @endforeach
+                </div>
+            @endif
 
             @if(!empty($beasiswa->deskripsi_beasiswa))
                 <p class="text-xs sm:text-sm text-gray-600 line-clamp-2 leading-relaxed mb-4">

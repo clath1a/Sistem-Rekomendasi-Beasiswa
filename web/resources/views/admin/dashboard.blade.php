@@ -26,6 +26,10 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-3 shrink-0">
+                    <a href="{{ route('admin.crawler.index') }}"
+                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-400 text-gray-900 font-extrabold text-xs sm:text-sm shadow-md hover:bg-amber-300 transition-all duration-200 whitespace-nowrap">
+                        <span>Crawling Beasiswa</span>
+                    </a>
                     <a href="{{ route('admin.scholarships.create') }}"
                         class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-[#5E4B8B] font-extrabold text-xs sm:text-sm shadow-md hover:bg-gray-50 transition-all duration-200 whitespace-nowrap">
                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">

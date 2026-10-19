@@ -11,6 +11,7 @@ use App\Http\Controllers\ScholarshipController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminScholarshipController;
 use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\Admin\AdminCrawlerController;
 
 // Public Routes
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -46,6 +47,12 @@ Route::middleware('auth:web,admin')->group(function () {
 Route::middleware('auth:admin')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
     Route::resource('scholarships', AdminScholarshipController::class)->names('scholarships');
+    Route::post('scholarships/{id}/retrain', [AdminScholarshipController::class, 'retrainManual'])->name('scholarships.retrain');
+    
+    // Fitur Crawling Beasiswa (Manual & Pilihan Domain/Instansi Kampus)
+    Route::get('crawler', [AdminCrawlerController::class, 'index'])->name('crawler.index');
+    Route::post('crawler', [AdminCrawlerController::class, 'crawl'])->name('crawler.crawl');
+
     Route::resource('users', AdminUserController::class)->except(['update'])->names('users');
     Route::put('users/student/{id}', [AdminUserController::class, 'updateUser'])->name('users.update-student');
     Route::put('users/admin/{id}', [AdminUserController::class, 'updateAdmin'])->name('users.update-admin');

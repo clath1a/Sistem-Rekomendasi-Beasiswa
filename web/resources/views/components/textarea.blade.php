@@ -37,7 +37,7 @@
                 ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-200' 
                 : 'border-gray-200 hover:border-primary/50 focus:border-primary focus:ring-primary/20')
         ]) }}
-    >{{ old($name, $value) }}</textarea>
+    >{{ old($name, $value ?? ($slot->isNotEmpty() ? $slot->__toString() : null)) }}</textarea>
 
     @if($hasError)
         <p class="text-xs font-medium text-rose-600 mt-1 flex items-center gap-1">

@@ -51,12 +51,15 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs sm:text-sm font-semibold text-gray-700 mb-1.5">Kategori Beasiswa *</label>
-                    <select name="kategori" required class="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary bg-white">
+                    <x-select 
+                        label="Kategori Beasiswa" 
+                        name="kategori" 
+                        required
+                    >
                         <option value="Beasiswa Prestasi" {{ old('kategori') == 'Beasiswa Prestasi' ? 'selected' : '' }}>Beasiswa Prestasi</option>
                         <option value="Beasiswa Ekonomi" {{ old('kategori') == 'Beasiswa Ekonomi' ? 'selected' : '' }}>Beasiswa Ekonomi</option>
                         <option value="Umum" {{ old('kategori') == 'Umum' ? 'selected' : '' }}>Umum / Campuran</option>
-                    </select>
+                    </x-select>
                 </div>
 
                 <div>
@@ -69,11 +72,14 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs sm:text-sm font-semibold text-gray-700 mb-1.5">Status Aktif *</label>
-                    <select name="status_aktif" required class="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary bg-white">
+                    <x-select 
+                        label="Status Aktif" 
+                        name="status_aktif" 
+                        required
+                    >
                         <option value="1" {{ old('status_aktif', '1') == '1' ? 'selected' : '' }}>Aktif (Tampil & Direkomendasikan AI)</option>
                         <option value="0" {{ old('status_aktif') == '0' ? 'selected' : '' }}>Nonaktif (Arsip / Ditutup)</option>
-                    </select>
+                    </x-select>
                 </div>
 
                 <div class="sm:col-span-2">
@@ -117,9 +123,9 @@
             </div>
 
             <div class="pt-4 border-t border-gray-100 flex items-center justify-end gap-3">
-                <a href="{{ route('admin.scholarships.index') }}" class="px-5 py-2.5 rounded-xl bg-gray-100 text-gray-700 font-semibold text-xs sm:text-sm hover:bg-gray-200 transition-colors">
+                <x-button href="{{ route('admin.scholarships.index') }}" variant="outline" size="md">
                     Batal
-                </a>
+                </x-button>
                 <x-button type="submit" variant="primary" size="md" class="font-bold">
                     Simpan Beasiswa &rarr;
                 </x-button>

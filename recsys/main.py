@@ -238,6 +238,56 @@ def recommend(data: RecommendationRequest):
 
     return final_ranked
 
+class CrawlRequest(BaseModel):
+    mode: str = "manual"
+    url: Optional[str] = ""
+    domain: Optional[str] = ""
+    nama_kampus: Optional[str] = ""
+    judul: Optional[str] = ""
+    detail: Optional[str] = ""
+    kategori: Optional[str] = ""
+
+class RetrainRequest(BaseModel):
+    id: Optional[int] = None
+    nama_beasiswa: Optional[str] = ""
+    penyelenggara_beasiswa: Optional[str] = ""
+    kategori: Optional[str] = ""
+    deskripsi_beasiswa: Optional[str] = ""
+    kriteria_persyaratan: Optional[str] = ""
+    link_pendaftaran: Optional[str] = ""
+
+@app.get("/domains")
+def domains():
+    try:
+        from pipeline_manager import get_registered_domains
+        return get_registered_domains()
+    except Exception as e:
+        logger.error(f"Error fetching domains: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/crawl")
+def crawl(req: CrawlRequest):
+    try:
+        from pipeline_manager import process_crawling
+        res = process_crawling(req.dict())
+        return res
+    except Exception as e:
+        logger.error(f"Error during crawl pipeline: {e}")
+        raise HTTPException(status_code=400, detail=str(e))
+
+@app.post("/retrain")
+def retrain(req: RetrainRequest):
+    try:
+        from pipeline_manager import retrain_and_evaluate
+        res = retrain_and_evaluate(req.dict())
+        # Reload model manager with new weights
+        model_manager.load_model()
+        return res
+    except Exception as e:
+        logger.error(f"Error during retraining: {e}")
+        raise HTTPException(status_code=400, detail=str(e))
+
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+    uvicorn.run(app, host="127.0.0.1", port=8001)
+

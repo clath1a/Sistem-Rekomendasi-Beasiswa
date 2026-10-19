@@ -17,19 +17,13 @@
             </p>
         </div>
 
-        <a href="{{ route('admin.users.create') }}" class="inline-flex items-center gap-2 px-4.5 py-2.5 rounded-xl bg-primary text-white font-bold text-xs sm:text-sm shadow-sm hover:bg-primary-dark transition-all whitespace-nowrap self-start sm:self-auto">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <x-button href="{{ route('admin.users.create') }}" variant="primary" size="md" class="font-bold shadow-sm whitespace-nowrap self-start sm:self-auto">
+            <svg class="w-4 h-4 shrink-0 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
             </svg>
             <span>Tambah Akun Baru</span>
-        </a>
+        </x-button>
     </div>
-
-    @if (session('success'))
-        <x-alert type="success" class="mb-6">
-            {{ session('success') }}
-        </x-alert>
-    @endif
 
     @if ($errors->any())
         <x-alert type="danger" class="mb-6">

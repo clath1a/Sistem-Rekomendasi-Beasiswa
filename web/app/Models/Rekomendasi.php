@@ -18,6 +18,11 @@ class Rekomendasi extends Model
         'users_id',
         'similarity_score',
         'ranking',
+        'match_reasons',
+    ];
+
+    protected $casts = [
+        'match_reasons' => 'array',
     ];
 
     public function beasiswa()

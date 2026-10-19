@@ -27,6 +27,14 @@
             </x-alert>
         @endif
 
+        <div class="mb-6 p-4 rounded-2xl bg-purple-50/70 border border-primary/20 flex items-start gap-3">
+            <span class="text-xl shrink-0">⚡</span>
+            <div class="text-xs text-purple-900 leading-relaxed">
+                <span class="font-bold block mb-0.5">Otomatisasi Dataset & Retrain Model IndoBERT</span>
+                Menyimpan perubahan pada beasiswa ini secara otomatis akan menambahkan/menyinkronkan data terbaru ke dataset CSV (<code class="bg-white/80 px-1 py-0.5 rounded font-mono text-[11px]">data_beasiswa_clean.csv</code>), meregenerasi vektor semantik [CLS] 768-D, dan melatih ulang (<i>retrain</i>) model klasifikasi secara backend.
+            </div>
+        </div>
+
         <form action="{{ route('admin.scholarships.update', $beasiswa->idbeasiswa) }}" method="POST" class="space-y-6">
             @csrf
             @method('PUT')
@@ -52,12 +60,15 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs sm:text-sm font-semibold text-gray-700 mb-1.5">Kategori Beasiswa *</label>
-                    <select name="kategori" required class="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary bg-white">
-                        <option value="Beasiswa Prestasi" {{ old('kategori', $beasiswa->kategori) == 'Beasiswa Prestasi' ? 'selected' : '' }}>Beasiswa Prestasi</option>
-                        <option value="Beasiswa Ekonomi" {{ old('kategori', $beasiswa->kategori) == 'Beasiswa Ekonomi' ? 'selected' : '' }}>Beasiswa Ekonomi</option>
-                        <option value="Umum" {{ old('kategori', $beasiswa->kategori) == 'Umum' ? 'selected' : '' }}>Umum / Campuran</option>
-                    </select>
+                    <x-select 
+                        label="Kategori Beasiswa" 
+                        name="kategori" 
+                        required
+                    >
+                        <option value="Beasiswa Prestasi" {{ strtolower(old('kategori', $beasiswa->kategori)) === 'beasiswa prestasi' ? 'selected' : '' }}>Beasiswa Prestasi</option>
+                        <option value="Beasiswa Ekonomi" {{ strtolower(old('kategori', $beasiswa->kategori)) === 'beasiswa ekonomi' ? 'selected' : '' }}>Beasiswa Ekonomi</option>
+                        <option value="Umum" {{ strtolower(old('kategori', $beasiswa->kategori)) === 'umum' ? 'selected' : '' }}>Umum / Campuran</option>
+                    </x-select>
                 </div>
 
                 <div>
@@ -70,11 +81,14 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs sm:text-sm font-semibold text-gray-700 mb-1.5">Status Aktif *</label>
-                    <select name="status_aktif" required class="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary bg-white">
+                    <x-select 
+                        label="Status Aktif" 
+                        name="status_aktif" 
+                        required
+                    >
                         <option value="1" {{ old('status_aktif', (string)$beasiswa->status_aktif) === '1' ? 'selected' : '' }}>Aktif (Tampil & Direkomendasikan AI)</option>
                         <option value="0" {{ old('status_aktif', (string)$beasiswa->status_aktif) === '0' ? 'selected' : '' }}>Nonaktif (Arsip / Ditutup)</option>
-                    </select>
+                    </x-select>
                 </div>
 
                 <div class="sm:col-span-2">
@@ -101,6 +115,7 @@
                     <x-textarea 
                         label="Deskripsi Program Beasiswa" 
                         name="deskripsi_beasiswa" 
+                        :value="old('deskripsi_beasiswa', $beasiswa->deskripsi_beasiswa)"
                         rows="3" 
                         placeholder="Jelaskan mengenai tujuan beasiswa, cakupan bantuan dana/fasilitas..."
                     >{{ old('deskripsi_beasiswa', $beasiswa->deskripsi_beasiswa) }}</x-textarea>
@@ -110,6 +125,7 @@
                     <x-textarea 
                         label="Kriteria & Persyaratan Lengkap *" 
                         name="kriteria_persyaratan" 
+                        :value="old('kriteria_persyaratan', $beasiswa->kriteria_persyaratan)"
                         rows="4" 
                         placeholder="Sebutkan syarat IPK, jurusan prioritas, berkas dokumen, prestasi yang disyaratkan..."
                         required
@@ -118,11 +134,11 @@
             </div>
 
             <div class="pt-4 border-t border-gray-100 flex items-center justify-end gap-3">
-                <a href="{{ route('admin.scholarships.index') }}" class="px-5 py-2.5 rounded-xl bg-gray-100 text-gray-700 font-semibold text-xs sm:text-sm hover:bg-gray-200 transition-colors">
+                <x-button href="{{ route('admin.scholarships.index') }}" variant="outline" size="md">
                     Batal
-                </a>
+                </x-button>
                 <x-button type="submit" variant="primary" size="md" class="font-bold">
-                    Perbarui Beasiswa &rarr;
+                    Simpan Perubahan & Retrain Model &rarr;
                 </x-button>
             </div>
         </form>

@@ -78,6 +78,64 @@
 
                 <div>
                     <x-input 
+                        label="Kota / Asal Kelahiran" 
+                        name="kota_asal" 
+                        value="{{ old('kota_asal', $account->kota_asal) }}" 
+                        placeholder="Contoh: Surabaya / Malang" 
+                    />
+                </div>
+
+                <div>
+                    <x-input 
+                        label="Kota Tujuan Studi Lanjut" 
+                        name="kota_tujuan_studi" 
+                        value="{{ old('kota_tujuan_studi', $account->kota_tujuan_studi) }}" 
+                        placeholder="Contoh: Bandung / Yogyakarta" 
+                    />
+                </div>
+
+                <div>
+                    <x-input 
+                        label="Kampus / Perguruan Tinggi Tujuan" 
+                        name="kampus_tujuan" 
+                        value="{{ old('kampus_tujuan', $account->kampus_tujuan) }}" 
+                        placeholder="Contoh: ITB / UNAIR" 
+                    />
+                </div>
+
+                <div>
+                    <x-select 
+                        label="Ada Keluarga di Kota Tujuan?" 
+                        name="ada_keluarga_di_tujuan"
+                    >
+                        <option value="tidak" {{ old('ada_keluarga_di_tujuan', $account->ada_keluarga_di_tujuan) === 'tidak' ? 'selected' : '' }}>Tidak (Merantau Mandiri)</option>
+                        <option value="ya" {{ old('ada_keluarga_di_tujuan', $account->ada_keluarga_di_tujuan) === 'ya' ? 'selected' : '' }}>Ya (Ada Keluarga)</option>
+                    </x-select>
+                </div>
+
+                <div>
+                    <x-select 
+                        label="Kekurangan Ekonomi?" 
+                        name="kekurangan_ekonomi"
+                    >
+                        <option value="tidak" {{ old('kekurangan_ekonomi', $account->kekurangan_ekonomi) === 'tidak' ? 'selected' : '' }}>Tidak (Mampu / Mandiri)</option>
+                        <option value="ya" {{ old('kekurangan_ekonomi', $account->kekurangan_ekonomi) === 'ya' ? 'selected' : '' }}>Ya (Mengalami Kendala Ekonomi)</option>
+                    </x-select>
+                </div>
+
+                <div>
+                    <x-select 
+                        label="Penyebab Kendala Ekonomi" 
+                        name="penyebab_ekonomi"
+                    >
+                        <option value="tidak_ada" {{ old('penyebab_ekonomi', $account->penyebab_ekonomi) === 'tidak_ada' ? 'selected' : '' }}>Tidak Ada / Umum</option>
+                        <option value="kurang_mampu" {{ old('penyebab_ekonomi', $account->penyebab_ekonomi) === 'kurang_mampu' ? 'selected' : '' }}>Keluarga Kurang Mampu / Prasejahtera</option>
+                        <option value="bencana_alam" {{ old('penyebab_ekonomi', $account->penyebab_ekonomi) === 'bencana_alam' ? 'selected' : '' }}>Terdampak Bencana Alam</option>
+                    </x-select>
+                </div>
+
+                <div>
+                    <x-input 
                         label="Bidang Peminatan / Jurusan" 
                         name="peminatan" 
                         value="{{ old('peminatan', $account->peminatan) }}" 
@@ -102,9 +160,9 @@
             </div>
 
             <div class="pt-4 border-t border-gray-100 flex items-center justify-end gap-3">
-                <a href="{{ route('admin.users.index', ['role' => 'siswa']) }}" class="px-5 py-2.5 rounded-xl bg-gray-100 text-gray-700 font-semibold text-xs sm:text-sm hover:bg-gray-200 transition-colors">
+                <x-button href="{{ route('admin.users.index', ['role' => 'siswa']) }}" variant="outline" size="md">
                     Batal
-                </a>
+                </x-button>
                 <x-button type="submit" variant="primary" size="md" class="font-bold">
                     Perbarui Akun Siswa &rarr;
                 </x-button>

@@ -35,12 +35,6 @@
             <form class="space-y-5" action="{{ route('login') }}" method="POST">
                 @csrf
                 
-                @if (session('success'))
-                    <x-alert type="success">
-                        {{ session('success') }}
-                    </x-alert>
-                @endif
-
                 @if ($errors->any())
                     <x-alert type="danger">
                         <ul class="list-disc pl-4 space-y-1">
