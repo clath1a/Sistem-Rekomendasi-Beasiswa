@@ -21,15 +21,13 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
-        // 1. Coba autentikasi sebagai Admin
-        if (Auth::guard('admin')->attempt($credentials)) {
+        if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
-            return redirect()->intended('/rekomendasi')->with('success', 'Selamat datang kembali, Administrator!');
-        }
 
-        // 2. Coba autentikasi sebagai User / Siswa
-        if (Auth::guard('web')->attempt($credentials)) {
-            $request->session()->regenerate();
+            if (Auth::user()->isAdmin()) {
+                return redirect()->intended('/admin')->with('success', 'Selamat datang kembali, Administrator!');
+            }
+
             return redirect()->intended('/rekomendasi');
         }
 
@@ -55,21 +53,17 @@ class AuthController extends Controller
             'nama_lengkap' => $request->nama_lengkap,
             'email' => $request->email,
             'password' => Hash::make($request->password),
+            'role' => 'siswa',
         ]);
 
-        Auth::guard('web')->login($user);
+        Auth::login($user);
 
         return redirect('/kuisioner')->with('success', 'Akun berhasil dibuat. Silakan lengkapi profil kuesioner Anda untuk melihat rekomendasi beasiswa.');
     }
 
     public function logout(Request $request)
     {
-        if (Auth::guard('admin')->check()) {
-            Auth::guard('admin')->logout();
-        }
-        if (Auth::guard('web')->check()) {
-            Auth::guard('web')->logout();
-        }
+        Auth::logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

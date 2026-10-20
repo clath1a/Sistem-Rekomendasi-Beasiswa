@@ -1,9 +1,34 @@
 import os
+
+if "USERNAME" not in os.environ:
+    os.environ["USERNAME"] = os.environ.get("USER") or "admin"
+if "USER" not in os.environ:
+    os.environ["USER"] = os.environ["USERNAME"]
+if "LOGNAME" not in os.environ:
+    os.environ["LOGNAME"] = os.environ["USERNAME"]
+
 import re
+import os
+import json
 import logging
+from datetime import datetime
 from typing import List, Optional
 import numpy as np
 import torch
+
+# Patch PyTorch 2.5+ / 2.11+ mega-cache artifact factory re-registration issue
+try:
+    import torch.compiler._cache as _torch_cache
+    _orig_register = _torch_cache.CacheArtifactFactory.register
+    @classmethod
+    def _safe_register(cls, artifact_cls):
+        if artifact_cls.type() in cls._artifact_types:
+            return artifact_cls
+        return _orig_register(artifact_cls)
+    _torch_cache.CacheArtifactFactory.register = _safe_register
+except Exception:
+    pass
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -28,10 +53,46 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Direktori Model Fine-Tuning Lokal
+# Direktori Model Fine-Tuning Lokal & State Aktif
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
-DEFAULT_MODEL_DIR = os.path.join(CURRENT_DIR, "models", "best_indobert_scholarship")
-MODEL_PATH = os.getenv("MODEL_PATH", DEFAULT_MODEL_DIR)
+MODELS_DIR = os.path.join(CURRENT_DIR, "models")
+ACTIVE_MODEL_FILE = os.path.join(CURRENT_DIR, "active_model.json")
+DEFAULT_MODEL_NAME = "best_indobert_scholarship"
+
+def get_persisted_active_model() -> str:
+    """Membaca model aktif dari active_model.json atau fallback ke default"""
+    if os.path.exists(ACTIVE_MODEL_FILE):
+        try:
+            with open(ACTIVE_MODEL_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                name = data.get("active_model")
+                if name and os.path.isdir(os.path.join(MODELS_DIR, name)):
+                    return name
+        except Exception as e:
+            logger.warning(f"Gagal membaca {ACTIVE_MODEL_FILE}: {e}")
+    
+    # Cek apakah default model ada
+    if os.path.isdir(os.path.join(MODELS_DIR, DEFAULT_MODEL_NAME)):
+        return DEFAULT_MODEL_NAME
+        
+    # Jika tidak ada, ambil folder pertama yang valid di models/
+    if os.path.exists(MODELS_DIR):
+        dirs = [d for d in os.listdir(MODELS_DIR) if os.path.isdir(os.path.join(MODELS_DIR, d))]
+        if dirs:
+            return dirs[0]
+            
+    return DEFAULT_MODEL_NAME
+
+def save_persisted_active_model(model_name: str):
+    """Menyimpan model aktif ke file JSON lokal agar persisten saat server restart"""
+    try:
+        with open(ACTIVE_MODEL_FILE, "w", encoding="utf-8") as f:
+            json.dump({
+                "active_model": model_name,
+                "updated_at": datetime.now().isoformat()
+            }, f, indent=2)
+    except Exception as e:
+        logger.error(f"Gagal menyimpan {ACTIVE_MODEL_FILE}: {e}")
 
 # Preprocessing Text Sesuai Metodologi Skripsi / Colab
 def clean_text(text: str) -> str:
@@ -43,16 +104,78 @@ def clean_text(text: str) -> str:
     text = re.sub(r'\s+', ' ', text).strip()
     return text
 
+def inspect_model_dir(dir_name: str, active_name: str) -> Optional[dict]:
+    """Memeriksa integritas file model (config, weights, tokenizer) dan ukuran disk"""
+    folder_path = os.path.join(MODELS_DIR, dir_name)
+    if not os.path.isdir(folder_path):
+        return None
+        
+    files = os.listdir(folder_path)
+    has_config = "config.json" in files
+    has_weights = any(f.endswith(".safetensors") or f.endswith(".bin") for f in files)
+    has_tokenizer = any("tokenizer" in f or "vocab" in f for f in files)
+    
+    total_size = sum(
+        os.path.getsize(os.path.join(folder_path, f))
+        for f in files if os.path.isfile(os.path.join(folder_path, f))
+    )
+    size_mb = round(total_size / (1024 * 1024), 2)
+    
+    architectures = []
+    hidden_size = 768
+    config_path = os.path.join(folder_path, "config.json")
+    if has_config and os.path.isfile(config_path):
+        try:
+            with open(config_path, "r", encoding="utf-8") as cf:
+                cdata = json.load(cf)
+                architectures = cdata.get("architectures", [])
+                hidden_size = cdata.get("hidden_size", 768)
+        except Exception:
+            pass
+
+    is_valid = has_config and has_weights
+    
+    return {
+        "name": dir_name,
+        "folder_path": folder_path,
+        "has_config": has_config,
+        "has_weights": has_weights,
+        "has_tokenizer": has_tokenizer,
+        "is_valid": is_valid,
+        "size_mb": size_mb,
+        "architectures": architectures,
+        "hidden_size": hidden_size,
+        "files_count": len(files),
+        "is_active": (dir_name == active_name)
+    }
+
 class IndoBERTModelManager:
-    """Manajer Model IndoBERT Hasil Fine-Tuning"""
-    def __init__(self, model_path: str):
-        self.model_path = model_path
+    """Manajer Model IndoBERT Fine-Tuned dengan Dukungan Dynamic Hot-Switching"""
+    def __init__(self, initial_model_name: str):
+        self.model_name = initial_model_name
+        self.model_path = os.path.join(MODELS_DIR, initial_model_name)
         self.tokenizer = None
         self.base_model = None
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.is_loaded = False
+        self.loaded_at = None
 
-    def load_model(self):
+    def load_model(self, model_name: Optional[str] = None):
+        if model_name:
+            self.model_name = model_name
+            self.model_path = os.path.join(MODELS_DIR, model_name)
+
+        # Bebaskan memori model sebelumnya
+        if self.base_model is not None or self.tokenizer is not None:
+            del self.base_model
+            del self.tokenizer
+            self.base_model = None
+            self.tokenizer = None
+            import gc
+            gc.collect()
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+
         try:
             logger.info(f"Memuat tokenizer dan model dari: {self.model_path} pada device {self.device}")
             self.tokenizer = AutoTokenizer.from_pretrained(self.model_path)
@@ -68,7 +191,10 @@ class IndoBERTModelManager:
             self.base_model.to(self.device)
             self.base_model.eval()
             self.is_loaded = True
-            logger.info("Model Fine-Tuned IndoBERT BERHASIL dimuat.")
+            self.loaded_at = datetime.now().isoformat()
+            logger.info(f"Model [{self.model_name}] BERHASIL dimuat.")
+            save_persisted_active_model(self.model_name)
+            return True, f"Model '{self.model_name}' berhasil dimuat."
         except Exception as e:
             logger.error(f"Gagal memuat model dari {self.model_path}: {e}")
             logger.warning("Mencoba memuat base model default HuggingFace 'indobenchmark/indobert-base-p1'...")
@@ -78,10 +204,13 @@ class IndoBERTModelManager:
                 self.base_model.to(self.device)
                 self.base_model.eval()
                 self.is_loaded = True
+                self.loaded_at = datetime.now().isoformat()
                 logger.info("Base IndoBERT berhasil dimuat sebagai fallback.")
+                return False, f"Gagal memuat {self.model_name}: {e}. Menggunakan fallback base IndoBERT."
             except Exception as e2:
                 logger.critical(f"Gagal memuat fallback model: {e2}")
                 self.is_loaded = False
+                return False, f"Gagal memuat model: {e2}"
 
     def extract_cls_embedding(self, text: str) -> np.ndarray:
         """
@@ -144,7 +273,8 @@ class IndoBERTModelManager:
 
         return np.vstack(all_embeddings)
 
-model_manager = IndoBERTModelManager(MODEL_PATH)
+INITIAL_MODEL_NAME = get_persisted_active_model()
+model_manager = IndoBERTModelManager(INITIAL_MODEL_NAME)
 
 @app.on_event("startup")
 async def on_startup():
@@ -166,20 +296,93 @@ class RecommendationResult(BaseModel):
     score: float = Field(..., description="Skor persentase kecocokan (0.0% - 100.0%)")
     rank: int
 
+class SwitchModelRequest(BaseModel):
+    model_name: str
+
+class TestModelRequest(BaseModel):
+    text: Optional[str] = "Mahasiswa berprestasi bidang teknologi dan sains komputer dengan IPK tinggi"
+
 class HealthResponse(BaseModel):
     status: str
+    active_model: str
     model_path: str
     is_model_loaded: bool
     device: str
+    loaded_at: Optional[str] = None
 
 @app.get("/", response_model=HealthResponse)
 def root():
     return HealthResponse(
         status="running",
-        model_path=MODEL_PATH,
+        active_model=model_manager.model_name,
+        model_path=model_manager.model_path,
         is_model_loaded=model_manager.is_loaded,
-        device=str(model_manager.device)
+        device=str(model_manager.device),
+        loaded_at=model_manager.loaded_at
     )
+
+@app.get("/models")
+def list_models():
+    """Mengembalikan daftar semua folder model dalam recsys/models dan status model aktif"""
+    if not os.path.exists(MODELS_DIR):
+        os.makedirs(MODELS_DIR, exist_ok=True)
+    
+    model_dirs = sorted([d for d in os.listdir(MODELS_DIR) if os.path.isdir(os.path.join(MODELS_DIR, d))])
+    models_info = []
+    for d in model_dirs:
+        info = inspect_model_dir(d, model_manager.model_name)
+        if info:
+            models_info.append(info)
+            
+    return {
+        "status": "success",
+        "active_model": model_manager.model_name,
+        "is_model_loaded": model_manager.is_loaded,
+        "device": str(model_manager.device),
+        "total_models": len(models_info),
+        "models": models_info
+    }
+
+@app.post("/models/switch")
+def switch_model(req: SwitchModelRequest):
+    """Mengganti model aktif ke model yang dipilih secara instan (hot-switching)"""
+    target_dir = os.path.join(MODELS_DIR, req.model_name)
+    if not os.path.isdir(target_dir):
+        raise HTTPException(status_code=404, detail=f"Folder model '{req.model_name}' tidak ditemukan di {MODELS_DIR}")
+    
+    success, msg = model_manager.load_model(req.model_name)
+    if not success:
+        raise HTTPException(status_code=500, detail=msg)
+        
+    return {
+        "success": True,
+        "message": f"Model berhasil diganti menjadi '{req.model_name}'.",
+        "active_model": model_manager.model_name,
+        "is_model_loaded": model_manager.is_loaded,
+        "device": str(model_manager.device),
+        "loaded_at": model_manager.loaded_at
+    }
+
+@app.post("/models/test")
+def test_model(req: TestModelRequest):
+    """Menguji inferensi embedding teks dengan model aktif saat ini"""
+    if not model_manager.is_loaded:
+        raise HTTPException(status_code=503, detail="Model belum siap atau sedang dimuat.")
+    
+    import time
+    start = time.time()
+    vector = model_manager.extract_cls_embedding(req.text)
+    latency_ms = round((time.time() - start) * 1000, 2)
+    
+    return {
+        "status": "success",
+        "model_name": model_manager.model_name,
+        "input_text": req.text,
+        "vector_dimension": int(len(vector)),
+        "vector_norm": float(np.linalg.norm(vector)),
+        "sample_values": [float(round(v, 4)) for v in vector[:5]],
+        "latency_ms": latency_ms
+    }
 
 @app.post("/recommend", response_model=List[RecommendationResult])
 def recommend(data: RecommendationRequest):

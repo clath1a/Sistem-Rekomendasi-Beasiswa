@@ -13,7 +13,7 @@
         'success'   => 'bg-emerald-50 text-emerald-700 border border-emerald-200',
         'warning'   => 'bg-amber-50 text-amber-700 border border-amber-200',
         'danger'    => 'bg-rose-50 text-rose-700 border border-rose-200',
-        'white'     => 'bg-white/90 text-primary-dark border border-white/40 shadow-xs',
+        'white'     => 'bg-white text-gray-800 border border-gray-200',
         default     => 'bg-gray-100 text-gray-700 border border-gray-200',
     };
 

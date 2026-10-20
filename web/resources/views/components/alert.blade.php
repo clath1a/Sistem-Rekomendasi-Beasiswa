@@ -19,7 +19,7 @@
     };
 @endphp
 
-<div {{ $attributes->merge(['class' => "p-4 rounded-xl border flex items-start gap-3.5 shadow-xs transition-all {$typeClasses}"]) }} role="alert">
+<div {{ $attributes->merge(['class' => "p-4 rounded-xl border flex items-start gap-3.5 transition-colors {$typeClasses}"]) }} role="alert">
     <div class="shrink-0 mt-0.5 {{ $iconColor }}">
         @if($type === 'success')
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

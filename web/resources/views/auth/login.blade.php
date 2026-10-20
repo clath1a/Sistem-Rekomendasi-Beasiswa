@@ -3,21 +3,16 @@
 @section('title', 'Masuk - Bertsi')
 
 @section('content')
-<div class="min-h-[82vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 relative">
-    <!-- Ambient glowing backdrop -->
-    <div class="absolute -top-10 right-1/4 w-72 h-72 bg-primary/10 rounded-full blur-3xl pointer-events-none"></div>
-    <div class="absolute -bottom-10 left-1/4 w-72 h-72 bg-accent/20 rounded-full blur-3xl pointer-events-none"></div>
-
-    <div class="max-w-md w-full relative z-10">
-        <x-card padding="lg" class="shadow-md border-primary/20">
+<div class="min-h-[82vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full">
+        <x-card padding="lg" class="border-gray-200/90">
             <!-- Header with Mascot -->
             <div class="text-center mb-8">
-                <div class="relative inline-block mb-3">
-                    <div class="absolute inset-0 bg-primary/15 rounded-full blur-lg transform scale-90"></div>
+                <div class="inline-block mb-3">
                     <img 
                         src="{{ asset('images/mascot/Sitting.png') }}" 
                         alt="Maskot Bertsi" 
-                        class="relative z-10 h-16 w-auto object-contain drop-shadow-sm select-none mx-auto transition-transform hover:scale-105 duration-200"
+                        class="h-16 w-auto object-contain select-none mx-auto"
                     >
                 </div>
                 

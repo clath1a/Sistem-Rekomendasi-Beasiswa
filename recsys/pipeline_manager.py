@@ -14,9 +14,21 @@ import warnings
 from datetime import datetime
 from urllib.parse import urlparse
 
+# Pastikan variabel lingkungan Windows USERNAME dan USER selalu terdefinisi
+# Mencegah getpass.getuser() memanggil `import pwd` yang tidak ada di Windows
+if "USERNAME" not in os.environ:
+    os.environ["USERNAME"] = os.environ.get("USER") or "admin"
+if "USER" not in os.environ:
+    os.environ["USER"] = os.environ["USERNAME"]
+if "LOGNAME" not in os.environ:
+    os.environ["LOGNAME"] = os.environ["USERNAME"]
+
 # Nonaktifkan warning symlink HuggingFace dan tokenizer parallelism pada Windows
 os.environ["HF_HUB_DISABLE_SYMLINKS_WARNING"] = "1"
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
+os.environ["TORCH_COMPILE_DISABLE"] = "1"
+os.environ["TORCHINDUCTOR_FX_GRAPH_CACHE"] = "0"
+os.environ["TORCHINDUCTOR_AUTOTUNE_LOCAL_CACHE"] = "0"
 warnings.filterwarnings("ignore")
 
 # Direktori Utama
@@ -27,41 +39,241 @@ if not os.path.exists(DATA_DIR):
     DATA_DIR = os.path.join(CURRENT_DIR, "data")
 os.makedirs(DATA_DIR, exist_ok=True)
 
+# Tentukan direktori cache PyTorch Inductor eksplisit agar tidak memanggil getpass.getuser()
+torch_cache_dir = os.path.join(DATA_DIR, "torch_cache")
+os.makedirs(torch_cache_dir, exist_ok=True)
+os.environ["TORCHINDUCTOR_CACHE_DIR"] = torch_cache_dir
+os.environ["TORCH_EXTENSIONS_DIR"] = torch_cache_dir
+
 MODEL_DIR = os.path.join(CURRENT_DIR, "models", "best_indobert_scholarship")
 CSV_CLEAN_PATH = os.path.join(DATA_DIR, "data_beasiswa_clean.csv")
 CSV_SCRAPED_PATH = os.path.join(DATA_DIR, "hasil_scraping_beasiswa.csv")
 CSV_EMBEDDED_PATH = os.path.join(DATA_DIR, "data_beasiswa_indobert_embedded.csv")
 NPY_MATRIX_PATH = os.path.join(DATA_DIR, "matriks_vektor_beasiswa.npy")
 
-# Import KAMPUS_CONFIG dari domainBeasiswa.py
+# Import KAMPUS_CONFIG dan helper dinamis dari domainBeasiswa.py
 sys.path.append(os.path.join(CURRENT_DIR, "scriptBeasiswa"))
 try:
-    from domainBeasiswa import KAMPUS_CONFIG
+    from domainBeasiswa import KAMPUS_CONFIG, get_all_kampus_config, save_custom_domain, delete_custom_domain
 except ImportError:
     KAMPUS_CONFIG = {}
+    def get_all_kampus_config():
+        return KAMPUS_CONFIG
+    def save_custom_domain(d):
+        return d
+    def delete_custom_domain(d):
+        return False
 
-# Fast-path untuk CLI 'domains' tanpa memuat PyTorch/Transformers (kecepatan respon < 50ms)
-if len(sys.argv) > 1 and sys.argv[1] == "domains":
-    domains = []
-    for domain, conf in KAMPUS_CONFIG.items():
-        domains.append({
-            "domain": domain,
-            "nama_kampus": conf.get("nama_kampus", domain),
-            "title_tag": conf.get("title_tag"),
-            "content_tag": conf.get("content_tag")
-        })
-    domains.sort(key=lambda x: x["nama_kampus"].lower())
-    print(json.dumps(domains, ensure_ascii=False))
-    sys.exit(0)
+def _parse_cli_payload():
+    """Helper membaca payload --json atau base64 untuk fast-path tanpa PyTorch"""
+    for i, arg in enumerate(sys.argv):
+        if arg == "--json" and i + 1 < len(sys.argv):
+            val = sys.argv[i + 1].strip()
+            if not val.startswith("{"):
+                try:
+                    import base64
+                    val = base64.b64decode(val).decode("utf-8")
+                except Exception:
+                    pass
+            try:
+                return json.loads(val)
+            except Exception:
+                return {}
+    return {}
+
+def test_selector_fast(payload: dict) -> dict:
+    """Menguji selector scraping pada URL target secara cepat tanpa memuat PyTorch"""
+    import requests
+    from bs4 import BeautifulSoup
+    from urllib.parse import urlparse
+
+    url = payload.get("url", "").strip()
+    if not url:
+        return {"status": "error", "message": "URL target wajib diisi untuk pengujian selektor."}
+    if not url.startswith("http://") and not url.startswith("https://"):
+        url = "https://" + url
+
+    title_tag = (payload.get("title_tag") or "h1").strip().lower()
+    title_class = (payload.get("title_class") or "").strip()
+    content_tag = (payload.get("content_tag") or "div").strip().lower()
+    content_class = (payload.get("content_class") or "").strip()
+
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "id,en-US;q=0.9,en;q=0.8",
+    }
+
+    try:
+        resp = requests.get(url, headers=headers, timeout=12)
+        http_code = resp.status_code
+        html = resp.text
+    except Exception as e:
+        return {"status": "error", "message": f"Gagal menghubungi URL: {str(e)}"}
+
+    soup = BeautifulSoup(html, "html.parser")
+    for tag in soup(["script", "style", "nav", "footer", "header", "noscript"]):
+        tag.decompose()
+
+    # Ekstraksi Judul
+    extracted_title = None
+    title_status = "not_found"
+    if title_tag:
+        if title_class:
+            t_el = soup.find(title_tag, class_=lambda c: c and title_class.lower() in str(c).lower())
+            if t_el:
+                extracted_title = t_el.get_text(strip=True)
+                title_status = "exact_match"
+        if not extracted_title:
+            t_el = soup.find(title_tag)
+            if t_el:
+                extracted_title = t_el.get_text(strip=True)
+                title_status = "tag_only" if not title_class else "tag_fallback"
+
+    if not extracted_title:
+        for h in ["h1", "h2", "h3", "h4"]:
+            h_el = soup.find(h)
+            if h_el and len(h_el.get_text(strip=True)) > 5:
+                extracted_title = h_el.get_text(strip=True)
+                title_status = f"auto_{h}"
+                break
+    if not extracted_title and soup.title:
+        extracted_title = soup.title.string.strip() if soup.title.string else None
+        title_status = "page_title_fallback"
+
+    # Ekstraksi Konten
+    extracted_lines = []
+    content_status = "not_found"
+    c_box = None
+    if content_tag:
+        if content_class:
+            c_box = soup.find(content_tag, class_=lambda c: c and content_class.lower() in str(c).lower())
+            if c_box:
+                content_status = "exact_match"
+        if not c_box:
+            c_box = soup.find(content_tag)
+            if c_box and not content_class:
+                content_status = "tag_only"
+            elif c_box and content_class:
+                content_status = "tag_fallback"
+
+    if c_box:
+        for el in c_box.find_all(['p', 'span', 'li', 'div', 'td']):
+            txt = " ".join(el.get_text().split())
+            if len(txt) > 8 and txt not in extracted_lines:
+                extracted_lines.append(txt)
+
+    if not extracted_lines:
+        content_scope = soup.body or soup
+        for p in content_scope.find_all(['p', 'li']):
+            txt = " ".join(p.get_text().split())
+            if len(txt) > 15 and txt not in extracted_lines:
+                extracted_lines.append(txt)
+        if extracted_lines:
+            content_status = "body_fallback"
+
+    # Rekomendasi class container yang ditemukan jika selector spesifik tidak pas
+    suggested_classes = []
+    if content_tag and content_status != "exact_match":
+        for tag_el in soup.find_all(content_tag, limit=40):
+            clss = tag_el.get("class", [])
+            if isinstance(clss, list):
+                for c in clss:
+                    c_clean = str(c).strip()
+                    if any(term in c_clean.lower() for term in ["content", "post", "entry", "article", "detail", "body", "desc", "card", "wrap", "prose"]):
+                        if c_clean not in suggested_classes:
+                            suggested_classes.append(c_clean)
+
+    sample_preview = " | ".join(extracted_lines[:15]) if extracted_lines else "Tidak ada teks detail yang tertangkap."
+    if len(sample_preview) > 400:
+        sample_preview = sample_preview[:400] + "..."
+
+    return {
+        "status": "success",
+        "http_code": http_code,
+        "title": extracted_title or "(Judul tidak ditemukan)",
+        "title_status": title_status,
+        "content_lines_count": len(extracted_lines),
+        "content_sample": sample_preview,
+        "content_status": content_status,
+        "suggested_classes": suggested_classes[:8],
+        "is_ready": bool(extracted_title and len(extracted_lines) >= 1)
+    }
+
+# Fast-path CLI tanpa memuat PyTorch/Transformers (< 100ms)
+if len(sys.argv) > 1:
+    cmd = sys.argv[1]
+    if cmd == "domains":
+        all_cfg = get_all_kampus_config()
+        domains = []
+        for domain, conf in all_cfg.items():
+            domains.append({
+                "domain": domain,
+                "nama_kampus": conf.get("nama_kampus", domain),
+                "title_tag": conf.get("title_tag"),
+                "title_class": conf.get("title_class"),
+                "content_tag": conf.get("content_tag"),
+                "content_class": conf.get("content_class"),
+                "sample_url": conf.get("sample_url", ""),
+                "is_custom": bool(conf.get("is_custom", domain not in KAMPUS_CONFIG))
+            })
+        domains.sort(key=lambda x: x["nama_kampus"].lower())
+        print(json.dumps(domains, ensure_ascii=False))
+        sys.exit(0)
+
+    elif cmd == "test_selector":
+        payload = _parse_cli_payload()
+        res = test_selector_fast(payload)
+        print(json.dumps(res, ensure_ascii=False))
+        sys.exit(0)
+
+    elif cmd == "save_domain":
+        payload = _parse_cli_payload()
+        try:
+            saved = save_custom_domain(payload)
+            print(json.dumps({"status": "success", "domain": saved}, ensure_ascii=False))
+        except Exception as e:
+            print(json.dumps({"status": "error", "message": str(e)}, ensure_ascii=False))
+        sys.exit(0)
+
+    elif cmd == "delete_domain":
+        domain_name = sys.argv[2] if len(sys.argv) > 2 else ""
+        if not domain_name:
+            payload = _parse_cli_payload()
+            domain_name = payload.get("domain", "")
+        success = delete_custom_domain(domain_name)
+        print(json.dumps({"status": "success" if success else "not_found", "domain": domain_name}, ensure_ascii=False))
+        sys.exit(0)
+
 
 import numpy as np
 import pandas as pd
 import torch
+
+# Patch PyTorch 2.5+ / 2.11+ mega-cache artifact factory re-registration issue
+try:
+    import torch.compiler._cache as _torch_cache
+    _orig_register = _torch_cache.CacheArtifactFactory.register
+    @classmethod
+    def _safe_register(cls, artifact_cls):
+        if artifact_cls.type() in cls._artifact_types:
+            return artifact_cls
+        return _orig_register(artifact_cls)
+    _torch_cache.CacheArtifactFactory.register = _safe_register
+except Exception:
+    pass
+
 from torch.utils.data import Dataset, DataLoader
 from torch.optim import AdamW
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score, f1_score, classification_report
-from transformers import AutoTokenizer, AutoModelForSequenceClassification, AutoModel
+from transformers import (
+    AutoTokenizer,
+    AutoModelForSequenceClassification,
+    AutoModel,
+    BertForSequenceClassification,
+    BertModel
+)
 
 # Daftar 2 Kategori Resmi Dokumen TA Bab 2 & Bab 3
 DAFTAR_KATEGORI = ["Beasiswa Prestasi", "Beasiswa Ekonomi"]
@@ -106,14 +318,19 @@ def tentukan_kategori_otomatis(judul: str, detail: str) -> str:
         return "Beasiswa Prestasi"
 
 def get_registered_domains():
-    """Mengembalikan daftar 26 kampus / instansi yang terdaftar di domainBeasiswa.py"""
+    """Mengembalikan daftar semua kampus/instansi terdaftar (26 bawaan + custom)."""
     result = []
-    for domain, conf in KAMPUS_CONFIG.items():
+    all_cfg = get_all_kampus_config()
+    for domain, conf in all_cfg.items():
         result.append({
             "domain": domain,
             "nama_kampus": conf.get("nama_kampus", domain),
             "title_tag": conf.get("title_tag"),
-            "content_tag": conf.get("content_tag")
+            "title_class": conf.get("title_class"),
+            "content_tag": conf.get("content_tag"),
+            "content_class": conf.get("content_class"),
+            "sample_url": conf.get("sample_url", ""),
+            "is_custom": bool(conf.get("is_custom", domain not in KAMPUS_CONFIG))
         })
     # Urutkan berdasarkan nama kampus
     result.sort(key=lambda x: x["nama_kampus"].lower())
@@ -122,7 +339,7 @@ def get_registered_domains():
 def crawl_webpage(url: str, selected_domain: str = None):
     """
     Scraping URL beasiswa menggunakan requests + BeautifulSoup dengan fallback pintar.
-    Mendukung konfigurasi KAMPUS_CONFIG dan penanganan khusus.
+    Mendukung konfigurasi KAMPUS_CONFIG bawaan dan domain baru.
     """
     import requests
     from bs4 import BeautifulSoup
@@ -130,8 +347,9 @@ def crawl_webpage(url: str, selected_domain: str = None):
     if not url.startswith("http://") and not url.startswith("https://"):
         url = "https://" + url
 
+    all_cfg = get_all_kampus_config()
     domain = urlparse(url).netloc.replace("www.", "")
-    if selected_domain and selected_domain in KAMPUS_CONFIG:
+    if selected_domain and selected_domain in all_cfg:
         domain = selected_domain
 
     headers = {
@@ -150,16 +368,16 @@ def crawl_webpage(url: str, selected_domain: str = None):
     soup = BeautifulSoup(html, "html.parser")
 
     # Bersihkan skrip dan styling
-    for tag in soup(["script", "style", "nav", "footer"]):
+    for tag in soup(["script", "style", "nav", "footer", "header", "noscript"]):
         tag.decompose()
 
-    nama_kampus = KAMPUS_CONFIG.get(domain, {}).get("nama_kampus", domain)
+    nama_kampus = all_cfg.get(domain, {}).get("nama_kampus", domain)
     title = None
     detail_lines = []
 
-    # Strategi sesuai KAMPUS_CONFIG
-    if domain in KAMPUS_CONFIG:
-        conf = KAMPUS_CONFIG[domain]
+    # Strategi sesuai konfigurasi domain (bawaan & custom)
+    if domain in all_cfg:
+        conf = all_cfg[domain]
         t_tag = conf.get("title_tag")
         t_class = conf.get("title_class")
         c_tag = conf.get("content_tag")
@@ -240,42 +458,77 @@ class ScholarshipDataset(Dataset):
 def load_indobert_pipeline():
     """Memuat Tokenizer dan Model IndoBERT dari folder lokal atau fallback"""
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    is_local = os.path.exists(MODEL_DIR)
-    model_source = MODEL_DIR if is_local else "indobenchmark/indobert-base-p1"
+    
+    # Resolusi path model lokal dengan file bobot safetensors/bin
+    candidate_dirs = [
+        MODEL_DIR,
+        os.path.join(CURRENT_DIR, "models", "best_indobert_base_96_gridsearch"),
+    ]
+    resolved_dir = None
+    for d in candidate_dirs:
+        if os.path.exists(d) and (
+            os.path.exists(os.path.join(d, "model.safetensors")) or 
+            os.path.exists(os.path.join(d, "pytorch_model.bin"))
+        ):
+            resolved_dir = d
+            break
 
+    if not resolved_dir:
+        resolved_dir = MODEL_DIR if os.path.exists(MODEL_DIR) else "indobenchmark/indobert-base-p1"
+
+    is_local = os.path.exists(resolved_dir)
+
+    # 1. Muat Tokenizer
     try:
-        tokenizer = AutoTokenizer.from_pretrained(model_source, local_files_only=is_local)
+        tokenizer = AutoTokenizer.from_pretrained(resolved_dir, local_files_only=is_local)
     except Exception:
         tokenizer = AutoTokenizer.from_pretrained("indobenchmark/indobert-base-p1")
 
+    # 2. Muat Model Klasifikasi
     clf_model = None
     if is_local:
+        # Coba muat langsung via BertForSequenceClassification
         try:
-            clf_model = AutoModelForSequenceClassification.from_pretrained(
-                MODEL_DIR,
+            clf_model = BertForSequenceClassification.from_pretrained(
+                resolved_dir,
                 local_files_only=True
             )
         except Exception:
             try:
                 clf_model = AutoModelForSequenceClassification.from_pretrained(
-                    MODEL_DIR,
-                    num_labels=2,
-                    id2label=INV_LABEL_MAP,
-                    label2id=LABEL_MAP,
-                    ignore_mismatched_sizes=True,
+                    resolved_dir,
                     local_files_only=True
                 )
             except Exception:
-                clf_model = None
+                try:
+                    clf_model = BertForSequenceClassification.from_pretrained(
+                        resolved_dir,
+                        num_labels=2,
+                        id2label=INV_LABEL_MAP,
+                        label2id=LABEL_MAP,
+                        ignore_mismatched_sizes=True,
+                        local_files_only=True
+                    )
+                except Exception:
+                    clf_model = None
 
     if clf_model is None:
-        clf_model = AutoModelForSequenceClassification.from_pretrained(
-            "indobenchmark/indobert-base-p1",
-            num_labels=2,
-            id2label=INV_LABEL_MAP,
-            label2id=LABEL_MAP,
-            ignore_mismatched_sizes=True
-        )
+        try:
+            clf_model = BertForSequenceClassification.from_pretrained(
+                "indobenchmark/indobert-base-p1",
+                num_labels=2,
+                id2label=INV_LABEL_MAP,
+                label2id=LABEL_MAP,
+                ignore_mismatched_sizes=True
+            )
+        except Exception:
+            clf_model = AutoModelForSequenceClassification.from_pretrained(
+                "indobenchmark/indobert-base-p1",
+                num_labels=2,
+                id2label=INV_LABEL_MAP,
+                label2id=LABEL_MAP,
+                ignore_mismatched_sizes=True
+            )
 
     clf_model.to(device)
     clf_model.eval()
@@ -557,7 +810,7 @@ def retrain_and_evaluate(scholarship_data: dict = None):
         tokenizer = AutoTokenizer.from_pretrained("indobenchmark/indobert-base-p1")
 
     try:
-        clf_model = AutoModelForSequenceClassification.from_pretrained(
+        clf_model = BertForSequenceClassification.from_pretrained(
             model_source,
             num_labels=2,
             id2label=INV_LABEL_MAP,
@@ -566,24 +819,33 @@ def retrain_and_evaluate(scholarship_data: dict = None):
             local_files_only=is_local
         )
     except Exception:
-        clf_model = AutoModelForSequenceClassification.from_pretrained(
-            "indobenchmark/indobert-base-p1",
-            num_labels=2,
-            id2label=INV_LABEL_MAP,
-            label2id=LABEL_MAP,
-            ignore_mismatched_sizes=True
-        )
+        try:
+            clf_model = AutoModelForSequenceClassification.from_pretrained(
+                model_source,
+                num_labels=2,
+                id2label=INV_LABEL_MAP,
+                label2id=LABEL_MAP,
+                ignore_mismatched_sizes=True,
+                local_files_only=is_local
+            )
+        except Exception:
+            clf_model = BertForSequenceClassification.from_pretrained(
+                "indobenchmark/indobert-base-p1",
+                num_labels=2,
+                id2label=INV_LABEL_MAP,
+                label2id=LABEL_MAP,
+                ignore_mismatched_sizes=True
+            )
 
     clf_model.to(device)
 
-    # Optimasi CPU: Bekukan layer bawah, latih layer atas + classifier head untuk adaptasi cepat
+    # Optimasi CPU: Bekukan seluruh encoder BERT, latih pooler + classifier head untuk adaptasi cepat
     if hasattr(clf_model, 'bert'):
-        for param in clf_model.bert.embeddings.parameters():
+        for param in clf_model.bert.parameters():
             param.requires_grad = False
-        if hasattr(clf_model.bert, 'encoder') and hasattr(clf_model.bert.encoder, 'layer'):
-            for layer in clf_model.bert.encoder.layer[:-1]:
-                for param in layer.parameters():
-                    param.requires_grad = False
+        if hasattr(clf_model.bert, 'pooler') and clf_model.bert.pooler:
+            for param in clf_model.bert.pooler.parameters():
+                param.requires_grad = True
 
     train_dataset = ScholarshipDataset(train_texts, train_labels, tokenizer=tokenizer, max_len=128)
     val_dataset = ScholarshipDataset(val_texts, val_labels, tokenizer=tokenizer, max_len=128)

@@ -15,13 +15,13 @@ class AdminDashboardController extends Controller
         $stats = [
             'total_beasiswa' => Beasiswa::count(),
             'beasiswa_aktif' => Beasiswa::where('status_aktif', 1)->count(),
-            'total_siswa' => User::count(),
-            'total_admin' => Admin::count(),
+            'total_siswa' => User::where('role', 'siswa')->count(),
+            'total_admin' => User::where('role', 'admin')->count(),
             'total_rekomendasi' => Rekomendasi::count(),
         ];
 
         $recentScholarships = Beasiswa::orderBy('created_at', 'desc')->limit(5)->get();
-        $recentUsers = User::orderBy('created_at', 'desc')->limit(5)->get();
+        $recentUsers = User::where('role', 'siswa')->orderBy('created_at', 'desc')->limit(5)->get();
 
         return view('admin.dashboard', compact('stats', 'recentScholarships', 'recentUsers'));
     }

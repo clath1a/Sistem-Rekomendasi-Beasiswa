@@ -30,16 +30,6 @@
     --color-cream-light: #FCFAF7;
 }
 
-.bg-grid-pattern {
-    background-image: radial-gradient(rgba(155, 142, 199, 0.15) 1.5px, transparent 1.5px);
-    background-size: 24px 24px;
-}
-
-.bg-grid-white {
-    background-image: radial-gradient(rgba(255, 255, 255, 0.2) 1.5px, transparent 1.5px);
-    background-size: 24px 24px;
-}
-
 /* Glassmorphism utilities */
 .glass-card {
     background: rgba(255, 255, 255, 0.88);

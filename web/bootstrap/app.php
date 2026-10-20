@@ -12,6 +12,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
+            'admin' => \App\Http\Middleware\AdminMiddleware::class,
             'has_filled_questionnaire' => \App\Http\Middleware\CheckQuestionnaire::class,
         ]);
     })

@@ -16,28 +16,22 @@
                 Manajemen Data Beasiswa
             </h1>
             <p class="text-xs sm:text-sm text-gray-500 mt-1">
-                Tambah, ubah kriteria, aktifkan/nonaktifkan, dan kelola seluruh program beasiswa.
+                Tambah beasiswa via crawling website instansi, ubah kriteria, aktifkan/nonaktifkan, dan kelola seluruh program beasiswa.
             </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
-            <x-button href="{{ route('admin.crawler.index') }}" variant="light" size="md" class="border border-primary/25 font-bold shadow-2xs">
-                <svg class="w-4 h-4 shrink-0 text-primary mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <x-button href="{{ route('admin.crawler.index') }}" variant="primary" size="md" class="font-bold">
+                <svg class="w-4 h-4 shrink-0 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/>
                 </svg>
                 <span>Crawling Beasiswa Baru</span>
-            </x-button>
-            <x-button href="{{ route('admin.scholarships.create') }}" variant="primary" size="md" class="font-bold shadow-sm">
-                <svg class="w-4 h-4 shrink-0 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
-                </svg>
-                <span>Tambah Beasiswa Baru</span>
             </x-button>
         </div>
     </div>
 
     <!-- Interactive Filter & Search Section -->
-    <div class="bg-white rounded-3xl border border-gray-100 p-6 shadow-xs mb-8 space-y-5">
+    <div class="bg-white rounded-2xl border border-gray-200/90 p-6 mb-8 space-y-5">
         <form id="filterForm" action="{{ route('admin.scholarships.index') }}" method="GET" class="space-y-5">
             <!-- Hidden inputs for active pill filters -->
             <input type="hidden" name="kategori" id="inputKategori" value="{{ request('kategori') }}">
@@ -53,7 +47,7 @@
                         onchange="document.getElementById('filterForm').submit()" 
                         class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary bg-gray-50/50 cursor-pointer font-medium text-gray-700"
                     >
-                        <option value="">🏛️ Semua Penyelenggara / Kampus</option>
+                        <option value="">Semua Penyelenggara / Kampus</option>
                         @foreach($organizers as $org)
                             <option value="{{ $org }}" {{ request('penyelenggara') === $org ? 'selected' : '' }}>
                                 {{ $org }}
@@ -75,7 +69,7 @@
                     <button 
                         type="button" 
                         onclick="setKategori('')" 
-                        class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer {{ !request('kategori') ? 'bg-primary text-white shadow-xs font-bold' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}"
+                        class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer {{ !request('kategori') ? 'bg-primary text-white font-bold' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}"
                     >
                         Semua Kategori
                     </button>
@@ -83,7 +77,7 @@
                         <button 
                             type="button" 
                             onclick="setKategori('{{ $cat }}')" 
-                            class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer {{ request('kategori') === $cat ? 'bg-primary text-white shadow-xs font-bold' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}"
+                            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer {{ request('kategori') === $cat ? 'bg-primary text-white font-bold' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}"
                         >
                             {{ $cat }}
                         </button>
@@ -91,7 +85,7 @@
                 </div>
             </div>
 
-            <!-- Row 3: Deadline Status Button Pills -->
+            <!-- Row 3: Deadline Status Button Pills (No dots) -->
             <div class="pt-3 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
                     <span class="text-xs font-bold text-gray-500 uppercase tracking-wider shrink-0">Status Deadline:</span>
@@ -99,32 +93,29 @@
                         <button 
                             type="button" 
                             onclick="setDeadline('')" 
-                            class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer {{ !request('deadline') ? 'bg-primary text-white shadow-xs font-bold' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}"
+                            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer {{ !request('deadline') ? 'bg-primary text-white font-bold' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}"
                         >
                             Semua
                         </button>
                         <button 
                             type="button" 
                             onclick="setDeadline('open')" 
-                            class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 {{ request('deadline') === 'open' ? 'bg-emerald-600 text-white shadow-xs font-bold' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}"
+                            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer {{ request('deadline') === 'open' ? 'bg-emerald-700 text-white font-bold' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}"
                         >
-                            <span class="w-1.5 h-1.5 rounded-full {{ request('deadline') === 'open' ? 'bg-white' : 'bg-emerald-500' }}"></span>
                             Masih Dibuka
                         </button>
                         <button 
                             type="button" 
                             onclick="setDeadline('upcoming')" 
-                            class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 {{ request('deadline') === 'upcoming' ? 'bg-amber-600 text-white shadow-xs font-bold' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}"
+                            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer {{ request('deadline') === 'upcoming' ? 'bg-amber-600 text-white font-bold' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}"
                         >
-                            <span class="w-1.5 h-1.5 rounded-full {{ request('deadline') === 'upcoming' ? 'bg-white' : 'bg-amber-500' }}"></span>
                             Deadline Terdekat
                         </button>
                         <button 
                             type="button" 
                             onclick="setDeadline('closed')" 
-                            class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 {{ request('deadline') === 'closed' ? 'bg-rose-600 text-white shadow-xs font-bold' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}"
+                            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer {{ request('deadline') === 'closed' ? 'bg-rose-700 text-white font-bold' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}"
                         >
-                            <span class="w-1.5 h-1.5 rounded-full {{ request('deadline') === 'closed' ? 'bg-white' : 'bg-rose-500' }}"></span>
                             Sudah Ditutup
                         </button>
                     </div>
@@ -143,7 +134,7 @@
     </div>
 
     <!-- Table Card -->
-    <div class="bg-white rounded-3xl border border-gray-100 shadow-xs overflow-hidden">
+    <div class="bg-white rounded-2xl border border-gray-200/90 overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead>
@@ -166,7 +157,7 @@
                             <!-- Institusi -->
                             <td class="py-3.5 px-4">
                                 <span class="font-bold text-gray-900 block">
-                                    🏛️ {{ $b->penyelenggara_beasiswa ?? 'Umum' }}
+                                    {{ $b->penyelenggara_beasiswa ?? 'Umum' }}
                                 </span>
                             </td>
                             <!-- Judul Beasiswa -->
@@ -175,8 +166,11 @@
                                     {{ $b->nama_beasiswa }}
                                 </span>
                                 @if($b->link_pendaftaran)
-                                    <a href="{{ $b->link_pendaftaran }}" target="_blank" class="text-[11px] text-primary hover:underline block truncate max-w-xs mt-0.5">
-                                        🔗 Link Pendaftaran Resmi
+                                    <a href="{{ $b->link_pendaftaran }}" target="_blank" class="inline-flex items-center gap-1 text-[11px] text-primary hover:underline truncate max-w-xs mt-0.5">
+                                        <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                                        </svg>
+                                        <span>Link Pendaftaran Resmi</span>
                                     </a>
                                 @endif
                             </td>
@@ -211,13 +205,11 @@
                             <!-- Status & Deadline -->
                             <td class="py-3.5 px-4">
                                 @if($b->status_aktif)
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
                                         Aktif
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gray-100 text-gray-600 border border-gray-200">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded text-[11px] font-semibold bg-gray-100 text-gray-700 border border-gray-200">
                                         Nonaktif
                                     </span>
                                 @endif

@@ -15,7 +15,7 @@ class RetrainService
 
     public function __construct()
     {
-        $this->apiUrl = config('services.recsys.url', 'http://127.0.0.1:8000');
+        $this->apiUrl = config('services.recsys.url', 'http://127.0.0.1:8001');
         $this->pythonPath = $this->resolvePythonPath();
         $this->scriptPath = base_path('../recsys/pipeline_manager.py');
     }
@@ -42,7 +42,12 @@ class RetrainService
         $windir = getenv('WINDIR') ?: 'C:\\Windows';
         $path = getenv('PATH') ?: 'C:\\Windows\\system32;C:\\Windows;C:\\Windows\\System32\\Wbem';
         $temp = getenv('TEMP') ?: 'C:\\Windows\\Temp';
-        $userProfile = getenv('USERPROFILE') ?: 'C:\\Users\\ALETHIA CLARITA';
+        $username = getenv('USERNAME') ?: getenv('USER') ?: 'ALETHIA CLARITA';
+        $userProfile = getenv('USERPROFILE') ?: ('C:\\Users\\' . $username);
+        $torchCache = database_path('data/torch_cache');
+        if (!file_exists($torchCache)) {
+            @mkdir($torchCache, 0777, true);
+        }
 
         return array_merge($_SERVER, [
             'SystemRoot' => $systemRoot,
@@ -54,11 +59,19 @@ class RetrainService
             'TMP' => $temp,
             'USERPROFILE' => $userProfile,
             'HOMEPATH' => $userProfile,
+            'USERNAME' => $username,
+            'USER' => $username,
+            'LOGNAME' => $username,
+            'TORCHINDUCTOR_CACHE_DIR' => $torchCache,
+            'TORCH_EXTENSIONS_DIR' => $torchCache,
             'PYTHONHASHSEED' => '0',
             'PYTHONIOENCODING' => 'utf-8',
             'HF_HUB_DISABLE_SYMLINKS_WARNING' => '1',
             'TOKENIZERS_PARALLELISM' => 'false',
             'TRANSFORMERS_VERBOSITY' => 'error',
+            'TORCH_COMPILE_DISABLE' => '1',
+            'TORCHINDUCTOR_FX_GRAPH_CACHE' => '0',
+            'TORCHINDUCTOR_AUTOTUNE_LOCAL_CACHE' => '0',
         ]);
     }
 
@@ -71,6 +84,10 @@ class RetrainService
      */
     public function syncAndRetrain(Beasiswa $beasiswa, bool $async = false): array
     {
+        // Cegah PHP timeout jika berjalan sinkron
+        @set_time_limit(300);
+        @ini_set('max_execution_time', '300');
+
         $payload = [
             'id' => $beasiswa->idbeasiswa,
             'nama_beasiswa' => $beasiswa->nama_beasiswa,
@@ -81,24 +98,47 @@ class RetrainService
             'link_pendaftaran' => $beasiswa->link_pendaftaran ?? '',
         ];
 
-        // 1. Coba panggil FastAPI jika aktif (timeout 2s agar tidak freeze)
-        try {
-            $resp = Http::timeout(2)->post("{$this->apiUrl}/retrain", $payload);
-            if ($resp->successful()) {
-                return $resp->json();
+        // 1. Cek FastAPI dengan socket check cepat (100ms) agar tidak freeze jika offline
+        $isFastApiAvailable = false;
+        $urlParts = parse_url($this->apiUrl);
+        $host = $urlParts['host'] ?? '127.0.0.1';
+        $port = (int)($urlParts['port'] ?? 8001);
+        $fp = @fsockopen($host, $port, $errno, $errstr, 0.1);
+        if ($fp) {
+            fclose($fp);
+            $isFastApiAvailable = true;
+        }
+
+        if ($isFastApiAvailable) {
+            try {
+                $resp = Http::timeout(5)->post("{$this->apiUrl}/retrain", $payload);
+                if ($resp->successful()) {
+                    return $resp->json();
+                }
+            } catch (\Exception $e) {
+                Log::info("FastAPI /retrain offline atau tidak merespon: " . $e->getMessage());
             }
-        } catch (\Exception $e) {
-            Log::info("FastAPI /retrain offline atau tidak merespon, menggunakan eksekusi script Python: " . $e->getMessage());
         }
 
         // 2. Eksekusi script Python pipeline_manager.py retrain
         $jsonString = json_encode($payload, JSON_UNESCAPED_UNICODE);
         $base64Payload = base64_encode($jsonString);
 
+        $process = new Process([
+            $this->pythonPath,
+            $this->scriptPath,
+            'retrain',
+            '--json',
+            $base64Payload
+        ], base_path('..'), $this->getProcessEnv());
+
         if ($async) {
-            // Jalankan di background (non-blocking) jika diminta
-            $cmd = "start /B {$this->pythonPath} \"{$this->scriptPath}\" retrain --json {$base64Payload} > NUL 2>&1";
-            pclose(popen($cmd, "r"));
+            // Jalankan di background secara non-blocking via Symfony Process start()
+            try {
+                $process->start();
+            } catch (\Exception $e) {
+                Log::warning("Gagal start background process retrain: " . $e->getMessage());
+            }
 
             return [
                 'status' => 'background_started',
@@ -108,15 +148,7 @@ class RetrainService
         }
 
         try {
-            $process = new Process([
-                $this->pythonPath,
-                $this->scriptPath,
-                'retrain',
-                '--json',
-                $base64Payload
-            ], base_path('..'), $this->getProcessEnv());
-
-            $process->setTimeout(180); // Waktu cukup untuk fine-tuning 2 epoch pada CPU
+            $process->setTimeout(300); // 5 menit
             $process->run();
 
             if ($process->isSuccessful()) {

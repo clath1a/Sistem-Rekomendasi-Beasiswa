@@ -21,6 +21,7 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
+        'role',
         'nama_lengkap',
         'email',
         'password',
@@ -58,5 +59,37 @@ class User extends Authenticatable
         return [
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * Cek apakah user adalah administrator
+     */
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    /**
+     * Cek apakah user adalah siswa
+     */
+    public function isSiswa(): bool
+    {
+        return $this->role === 'siswa';
+    }
+
+    /**
+     * Accessor agar $user->nama tetap dapat dibaca jika dipanggil
+     */
+    public function getNamaAttribute(): string
+    {
+        return $this->nama_lengkap ?? '';
+    }
+
+    /**
+     * Relasi ke hasil rekomendasi
+     */
+    public function rekomendasi()
+    {
+        return $this->hasMany(Rekomendasi::class, 'users_id', 'idusers');
     }
 }

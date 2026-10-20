@@ -16,7 +16,7 @@
         </p>
     </div>
 
-    <x-card padding="lg" class="border-gray-100 shadow-xs">
+    <x-card padding="lg" class="border-gray-200/90">
         @if ($errors->any())
             <x-alert type="danger" class="mb-6">
                 <ul class="list-disc pl-4 space-y-1 text-xs">
@@ -38,10 +38,13 @@
                 <label class="block text-xs sm:text-sm font-bold text-gray-700 mb-2.5">Pilih Tipe / Role Akun *</label>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <!-- Option 1: Siswa / User Card -->
-                    <div id="card_siswa" onclick="selectRole('siswa')" class="p-4 rounded-2xl border-2 cursor-pointer transition-all duration-200 border-primary bg-primary/5 shadow-xs flex items-center justify-between select-none">
+                    <div id="card_siswa" onclick="selectRole('siswa')" class="p-4 rounded-2xl border-2 cursor-pointer transition-all duration-200 border-primary bg-primary/5 flex items-center justify-between select-none">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-xl bg-primary/15 text-primary-dark flex items-center justify-center font-bold text-lg shrink-0">
-                                🎓
+                            <div class="w-10 h-10 rounded-xl bg-primary/15 text-primary-dark flex items-center justify-center shrink-0">
+                                <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                                </svg>
                             </div>
                             <div>
                                 <span class="block text-sm font-bold text-gray-900">Siswa / User</span>
@@ -58,8 +61,10 @@
                     <!-- Option 2: Admin Card -->
                     <div id="card_admin" onclick="selectRole('admin')" class="p-4 rounded-2xl border-2 cursor-pointer transition-all duration-200 border-gray-200 bg-white hover:bg-gray-50/80 flex items-center justify-between select-none">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-xl bg-secondary/15 text-secondary-dark flex items-center justify-center font-bold text-lg shrink-0">
-                                🛡️
+                            <div class="w-10 h-10 rounded-xl bg-secondary/15 text-secondary-dark flex items-center justify-center shrink-0">
+                                <svg class="w-5 h-5 text-secondary-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                                </svg>
                             </div>
                             <div>
                                 <span class="block text-sm font-bold text-gray-900">Administrator</span>
@@ -261,7 +266,7 @@ function selectRole(selected) {
         secAdmin.classList.remove('hidden');
         secSiswa.classList.add('hidden');
         
-        cardAdmin.className = "p-4 rounded-2xl border-2 cursor-pointer transition-all duration-200 border-primary bg-primary/5 shadow-xs flex items-center justify-between select-none";
+        cardAdmin.className = "p-4 rounded-2xl border-2 cursor-pointer transition-all duration-200 border-primary bg-primary/5 flex items-center justify-between select-none";
         cardSiswa.className = "p-4 rounded-2xl border-2 cursor-pointer transition-all duration-200 border-gray-200 bg-white hover:bg-gray-50/80 flex items-center justify-between select-none";
         
         checkAdmin.className = "w-5 h-5 rounded-full bg-primary text-white flex items-center justify-center shrink-0";
@@ -273,7 +278,7 @@ function selectRole(selected) {
         secSiswa.classList.remove('hidden');
         secAdmin.classList.add('hidden');
         
-        cardSiswa.className = "p-4 rounded-2xl border-2 cursor-pointer transition-all duration-200 border-primary bg-primary/5 shadow-xs flex items-center justify-between select-none";
+        cardSiswa.className = "p-4 rounded-2xl border-2 cursor-pointer transition-all duration-200 border-primary bg-primary/5 flex items-center justify-between select-none";
         cardAdmin.className = "p-4 rounded-2xl border-2 cursor-pointer transition-all duration-200 border-gray-200 bg-white hover:bg-gray-50/80 flex items-center justify-between select-none";
         
         checkSiswa.className = "w-5 h-5 rounded-full bg-primary text-white flex items-center justify-center shrink-0";

@@ -16,7 +16,7 @@
         </p>
     </div>
 
-    <x-card padding="lg" class="border-gray-100 shadow-xs">
+    <x-card padding="lg" class="border-gray-200/90">
         @if ($errors->any())
             <x-alert type="danger" class="mb-6">
                 <ul class="list-disc pl-4 space-y-1 text-xs">

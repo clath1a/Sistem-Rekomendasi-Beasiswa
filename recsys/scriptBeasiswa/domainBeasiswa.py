@@ -215,3 +215,108 @@ KAMPUS_CONFIG = {
         "content_class": "entry-content-wrapper"
     },
 }
+
+import os
+import json
+
+def get_custom_domains_paths():
+    """Mengembalikan daftar path prioritas untuk custom_domains.json"""
+    base = os.path.dirname(os.path.abspath(__file__))
+    return [
+        os.path.normpath(os.path.join(base, "..", "..", "web", "database", "data", "custom_domains.json")),
+        os.path.normpath(os.path.join(base, "..", "data", "custom_domains.json")),
+        os.path.normpath(os.path.join(base, "custom_domains.json")),
+    ]
+
+def get_custom_domains_file_path() -> str:
+    """Mengembalikan path utama penyimpanan custom_domains.json"""
+    paths = get_custom_domains_paths()
+    for p in paths:
+        if os.path.exists(p):
+            return p
+    # Default ke web/database/data jika folder ada
+    first = paths[0]
+    os.makedirs(os.path.dirname(first), exist_ok=True)
+    return first
+
+def get_all_kampus_config() -> dict:
+    """Menggabungkan KAMPUS_CONFIG bawaan (26 kampus) dengan konfigurasi custom domains."""
+    configs = dict(KAMPUS_CONFIG)
+    for path in get_custom_domains_paths():
+        if os.path.exists(path):
+            try:
+                with open(path, "r", encoding="utf-8") as f:
+                    custom = json.load(f)
+                    if isinstance(custom, dict):
+                        for k, v in custom.items():
+                            v["is_custom"] = True
+                            configs[k] = v
+                    elif isinstance(custom, list):
+                        for item in custom:
+                            dom = item.get("domain")
+                            if dom:
+                                item["is_custom"] = True
+                                configs[dom] = item
+                break
+            except Exception:
+                pass
+    return configs
+
+def save_custom_domain(domain_data: dict) -> dict:
+    """Menyimpan atau memperbarui konfigurasi domain baru ke custom_domains.json"""
+    domain = domain_data.get("domain", "").strip().lower()
+    if not domain:
+        raise ValueError("Domain wajib diisi.")
+
+    target_path = get_custom_domains_file_path()
+    existing = {}
+    if os.path.exists(target_path):
+        try:
+            with open(target_path, "r", encoding="utf-8") as f:
+                loaded = json.load(f)
+                if isinstance(loaded, dict):
+                    existing = loaded
+                elif isinstance(loaded, list):
+                    for item in loaded:
+                        d = item.get("domain")
+                        if d:
+                            existing[d] = item
+        except Exception:
+            existing = {}
+
+    entry = {
+        "domain": domain,
+        "nama_kampus": domain_data.get("nama_kampus", domain),
+        "title_tag": domain_data.get("title_tag", "h1"),
+        "title_class": domain_data.get("title_class") or None,
+        "content_tag": domain_data.get("content_tag", "div"),
+        "content_class": domain_data.get("content_class") or None,
+        "sample_url": domain_data.get("sample_url", ""),
+        "is_custom": True
+    }
+    existing[domain] = entry
+
+    with open(target_path, "w", encoding="utf-8") as f:
+        json.dump(existing, f, ensure_ascii=False, indent=2)
+
+    return entry
+
+def delete_custom_domain(domain: str) -> bool:
+    """Menghapus domain custom dari custom_domains.json"""
+    domain = domain.strip().lower()
+    target_path = get_custom_domains_file_path()
+    if not os.path.exists(target_path):
+        return False
+
+    try:
+        with open(target_path, "r", encoding="utf-8") as f:
+            existing = json.load(f)
+        if isinstance(existing, dict) and domain in existing:
+            del existing[domain]
+            with open(target_path, "w", encoding="utf-8") as f:
+                json.dump(existing, f, ensure_ascii=False, indent=2)
+            return True
+    except Exception:
+        pass
+    return False
+

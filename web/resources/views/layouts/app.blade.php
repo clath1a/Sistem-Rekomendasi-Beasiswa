@@ -17,26 +17,32 @@
 <body
     class="bg-cream min-h-screen font-sans text-gray-800 antialiased selection:bg-primary selection:text-white flex flex-col">
     <!-- Navbar -->
-    <header class="glass-nav border-b border-gray-100/90 sticky top-0 z-50 shadow-xs">
+    <header class="bg-white/95 backdrop-blur-md border-b border-gray-200 sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
                 <!-- Brand / Logo -->
                 <div class="flex items-center gap-3">
-                    <a href="{{ route('home') }}" class="shrink-0 flex items-center gap-2.5 group">
-                        <div
-                            class="w-9 h-9 rounded-xl bg-primary/15 border border-primary/25 flex items-center justify-center transition-transform group-hover:scale-105">
-                            <img src="{{ asset('images/mascot/Hat.png') }}" alt="Logo Bertsi"
-                                class="h-6 w-auto object-contain">
+                    <a href="{{ route('home') }}" class="shrink-0 flex items-center gap-2 group">
+                        <x-logo size="md" textSize="text-xl" />
+                        <div class="flex items-baseline">
+                            @if(Auth::check() && Auth::user()->role === 'admin')
+                                <span
+                                    class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-gray-100 text-gray-700 border border-gray-200 ml-1">
+                                    Admin
+                                </span>
+                            @else
+                                <span
+                                    class="hidden md:inline text-xs font-medium text-gray-400 pl-2.5 ml-1 border-l border-gray-200">
+                                    Sistem Rekomendasi Beasiswa
+                                </span>
+                            @endif
                         </div>
-                        <span class="font-heading font-extrabold text-xl text-primary-dark tracking-tight">
-                            Bert<span class="text-secondary-dark">si</span>
-                        </span>
                     </a>
                 </div>
 
                 <!-- Navigation Links -->
                 <nav class="flex items-center gap-2 sm:gap-4">
-                    @if(Auth::guard('admin')->check())
+                    @if(Auth::check() && Auth::user()->role === 'admin')
                         <a href="{{ route('admin.dashboard') }}"
                             class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.dashboard') ? 'bg-primary/15 text-primary-dark font-bold' : 'text-gray-600 hover:text-primary hover:bg-primary/5' }}">
                             Dashboard Admin
@@ -53,6 +59,10 @@
                             class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.users.*') ? 'bg-primary/15 text-primary-dark font-bold' : 'text-gray-600 hover:text-primary hover:bg-primary/5' }}">
                             Kelola Akun
                         </a>
+                        <a href="{{ route('admin.models.index') }}"
+                            class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.models.*') ? 'bg-primary/15 text-primary-dark font-bold' : 'text-gray-600 hover:text-primary hover:bg-primary/5' }}">
+                            Model AI
+                        </a>
                         <a href="{{ route('recommendation.index') }}"
                             class="hidden md:inline-block px-3.5 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('recommendation.*') ? 'bg-primary/15 text-primary-dark font-bold' : 'text-gray-600 hover:text-primary hover:bg-primary/5' }}">
                             Katalog
@@ -61,10 +71,10 @@
                             @csrf
                             <x-button type="submit" variant="ghost" size="sm"
                                 class="text-rose-600 hover:text-rose-700 hover:bg-rose-50">
-                                Keluar (Admin)
+                                Keluar
                             </x-button>
                         </form>
-                    @elseif(Auth::guard('web')->check())
+                    @elseif(Auth::check() && Auth::user()->role === 'siswa')
                         <a href="{{ route('recommendation.index') }}"
                             class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('recommendation.*') ? 'bg-primary/15 text-primary-dark font-bold' : 'text-gray-600 hover:text-primary hover:bg-primary/5' }}">
                             Rekomendasi
@@ -77,7 +87,7 @@
                             @csrf
                             <x-button type="submit" variant="ghost" size="sm"
                                 class="text-rose-600 hover:text-rose-700 hover:bg-rose-50">
-                                Keluar ({{ explode(' ', Auth::guard('web')->user()->nama_lengkap ?? 'Akun')[0] }})
+                                Keluar
                             </x-button>
                         </form>
                     @else
@@ -132,12 +142,8 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-center pb-8 border-b border-gray-100">
                 <!-- Brand Description -->
                 <div>
-                    <div class="flex items-center gap-2 mb-2">
-                        <div class="w-7 h-7 rounded-lg bg-primary/15 flex items-center justify-center">
-                            <img src="{{ asset('images/mascot/Hat.png') }}" alt="Logo" class="h-4.5 w-auto">
-                        </div>
-                        <span class="font-heading font-extrabold text-lg text-primary-dark">Bert<span
-                                class="text-secondary-dark">si</span></span>
+                    <div class="mb-2">
+                        <x-logo size="md" textSize="text-lg" />
                     </div>
                     <p class="text-xs text-gray-500 max-w-sm leading-relaxed">
                         Sistem rekomendasi beasiswa cerdas untuk membantu generasi muda menemukan peluang pendidikan

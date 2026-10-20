@@ -13,10 +13,10 @@
         default => 'p-6 sm:p-8',
     };
 
-    $hoverClasses = $hover ? 'hover:shadow-lg hover:-translate-y-0.5 hover:border-primary/40 transition-all duration-300' : 'shadow-xs';
+    $hoverClasses = $hover ? 'hover:border-gray-300 transition-colors duration-200' : '';
 @endphp
 
-<div {{ $attributes->merge(['class' => "bg-white rounded-2xl border border-gray-100/90 overflow-hidden {$hoverClasses}"]) }}>
+<div {{ $attributes->merge(['class' => "bg-white rounded-2xl border border-gray-200/80 overflow-hidden {$hoverClasses}"]) }}>
     @if($header)
         <div class="border-b border-gray-100 px-6 py-4 bg-gray-50/50">
             {{ $header }}

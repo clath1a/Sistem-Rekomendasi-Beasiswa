@@ -1,198 +1,259 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard Administrator - Bertsi')
+@section('title', 'Pusat Operasional Admin - Bertsi')
 
 @section('content')
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <!-- Header Banner -->
-        <div class="rounded-3xl p-6 sm:p-8 md:p-10 text-white shadow-xl mb-8 relative overflow-hidden"
-            style="background: linear-gradient(135deg, #7E6EB2 0%, #5E4B8B 100%);">
-            <div class="absolute -right-10 -bottom-10 w-72 h-72 bg-white/10 rounded-full blur-2xl pointer-events-none">
-            </div>
-
-            <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <!-- Top Operational Header -->
+        <div class="rounded-2xl p-6 sm:p-8 text-white mb-8 bg-[#201A38] border border-gray-800">
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
                 <div>
-                    <div
-                        class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-xs font-semibold backdrop-blur-md mb-3 border border-white/25 text-white">
-                        ⚙️ Panel Administrator
-                    </div>
-                    <h1 class="font-heading text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight mb-2 text-white">
-                        Selamat Datang, {{ Auth::guard('admin')->user()->nama }}
+                    <span class="text-xs font-semibold uppercase tracking-wider text-primary-light block mb-1">
+                        Sistem Rekomendasi Beasiswa • Pusat Operasional
+                    </span>
+                    <h1 class="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-2">
+                        Pusat Kendali Data & Inferensi AI
                     </h1>
-                    <p class="text-white/95 text-xs sm:text-sm md:text-base max-w-2xl leading-relaxed">
-                        Kelola data program beasiswa, pantau akun siswa, dan tinjau aktivitas inferensi rekomendasi AI di
-                        seluruh sistem.
+                    <p class="text-gray-300 text-xs sm:text-sm max-w-2xl leading-relaxed">
+                        Pantau ketersediaan program beasiswa aktif, jalankan pipeline ekstraksi korpus IndoBERT (768-D), dan kelola akun pengguna dalam satu kendali terpusat.
                     </p>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-3 shrink-0">
-                    <a href="{{ route('admin.crawler.index') }}"
-                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-400 text-gray-900 font-extrabold text-xs sm:text-sm shadow-md hover:bg-amber-300 transition-all duration-200 whitespace-nowrap">
-                        <span>Crawling Beasiswa</span>
-                    </a>
-                    <a href="{{ route('admin.scholarships.create') }}"
-                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-[#5E4B8B] font-extrabold text-xs sm:text-sm shadow-md hover:bg-gray-50 transition-all duration-200 whitespace-nowrap">
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
-                        </svg>
-                        <span>Tambah Beasiswa</span>
-                    </a>
-                    <a href="{{ route('admin.users.create') }}"
-                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/20 border border-white/40 text-white font-bold text-xs sm:text-sm hover:bg-white/30 transition-all duration-200 whitespace-nowrap backdrop-blur-xs">
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
-                        </svg>
+                    <x-button href="{{ route('admin.models.index') }}" variant="white" size="md" class="font-semibold">
+                        <span>Model AI</span>
+                    </x-button>
+                    <x-button href="{{ route('admin.crawler.index') }}" variant="primary" size="md" class="font-bold">
+                        <span>Crawling Beasiswa Baru</span>
+                    </x-button>
+                    <x-button href="{{ route('admin.users.create') }}" variant="white" size="md" class="font-semibold">
                         <span>Tambah Akun</span>
+                    </x-button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Asymmetric Operational Metrics (1 Primary Dominant Card + Secondary Unified Summary) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+            <!-- 1 UTAMA (LEBIH BESAR): Repositori Program Beasiswa (7 Cols) -->
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-gray-200/90 p-6 sm:p-8 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between pb-4 border-b border-gray-100 mb-6">
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-0.5">Repositori Utama</span>
+                            <h2 class="font-heading text-lg sm:text-xl font-extrabold text-gray-900">
+                                Ketersediaan Program Beasiswa
+                            </h2>
+                        </div>
+                        <span class="px-2.5 py-1 rounded text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            Korpus Siap Inferensi
+                        </span>
+                    </div>
+
+                    <!-- Hero Metric Split -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
+                        <div class="p-4 rounded-xl bg-gray-50/70 border border-gray-100">
+                            <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider block mb-1">
+                                Beasiswa Aktif Terbuka
+                            </span>
+                            <div class="flex items-baseline gap-2">
+                                <span class="font-heading text-4xl sm:text-5xl font-extrabold text-gray-900 tracking-tight">
+                                    {{ number_format($stats['beasiswa_aktif']) }}
+                                </span>
+                                <span class="text-xs font-medium text-gray-500">
+                                    / {{ number_format($stats['total_beasiswa']) }} total
+                                </span>
+                            </div>
+                            <p class="text-xs text-emerald-700 font-medium mt-2">
+                                Program siap dicocokkan dengan profil siswa
+                            </p>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-gray-50/70 border border-gray-100">
+                            <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider block mb-1">
+                                Status Pipeline AI
+                            </span>
+                            <div class="flex items-baseline gap-2">
+                                <span class="font-heading text-2xl font-extrabold text-primary-dark">
+                                    IndoBERT
+                                </span>
+                                <span class="text-xs font-mono text-gray-500">
+                                    768-D [CLS]
+                                </span>
+                            </div>
+                            <p class="text-xs text-gray-600 mt-2">
+                                Sinkronisasi representasi teks semantik aktif
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Ratio Distribution -->
+                    @php
+                        $totalBeasiswa = max(1, $stats['total_beasiswa']);
+                        $pctAktif = round(($stats['beasiswa_aktif'] / $totalBeasiswa) * 100);
+                    @endphp
+                    <div class="space-y-2 mb-6">
+                        <div class="flex items-center justify-between text-xs font-semibold text-gray-600">
+                            <span>Rasio Program Aktif Terhadap Arsip</span>
+                            <span class="font-bold text-gray-900">{{ $pctAktif }}%</span>
+                        </div>
+                        <div class="w-full bg-gray-100 h-2 rounded-full overflow-hidden">
+                            <div class="bg-primary h-full rounded-full transition-all duration-500" style="width: {{ $pctAktif }}%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3 text-xs">
+                    <span class="text-gray-500">
+                        Diperbarui otomatis saat proses crawling atau penambahan beasiswa baru.
+                    </span>
+                    <a href="{{ route('admin.scholarships.index') }}" class="font-bold text-primary hover:text-primary-dark transition-colors">
+                        Buka Repositori Beasiswa &rarr;
+                    </a>
+                </div>
+            </div>
+
+            <!-- SECONDARY PANEL: Statistik Pengguna & Inferensi (5 Cols) -->
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-gray-200/90 p-6 sm:p-8 flex flex-col justify-between">
+                <div>
+                    <div class="pb-4 border-b border-gray-100 mb-6">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-0.5">Ringkasan Sistem</span>
+                        <h2 class="font-heading text-lg sm:text-xl font-extrabold text-gray-900">
+                            Pengguna & Aktivitas Model
+                        </h2>
+                    </div>
+
+                    <!-- Structured Metric List (No cloned cards, high hierarchy contrast) -->
+                    <div class="divide-y divide-gray-100">
+                        <div class="py-3.5 flex items-center justify-between">
+                            <div>
+                                <span class="text-xs font-bold text-gray-700 block">Akun Siswa Terdaftar</span>
+                                <span class="text-xs text-gray-500">Pencari beasiswa aktif</span>
+                            </div>
+                            <span class="font-heading text-2xl font-extrabold text-gray-900 tabular-nums">
+                                {{ number_format($stats['total_siswa']) }}
+                            </span>
+                        </div>
+
+                        <div class="py-3.5 flex items-center justify-between">
+                            <div>
+                                <span class="text-xs font-bold text-gray-700 block">Administrator Sistem</span>
+                                <span class="text-xs text-gray-500">Akses pengelolaan & scraping</span>
+                            </div>
+                            <span class="font-heading text-2xl font-extrabold text-gray-900 tabular-nums">
+                                {{ number_format($stats['total_admin']) }}
+                            </span>
+                        </div>
+
+                        <div class="py-3.5 flex items-center justify-between">
+                            <div>
+                                <span class="text-xs font-bold text-gray-700 block">Catatan Inferensi AI</span>
+                                <span class="text-xs text-gray-500">Perankingan kemiripan profil terhitung</span>
+                            </div>
+                            <span class="font-heading text-2xl font-extrabold text-primary-dark tabular-nums">
+                                {{ number_format($stats['total_rekomendasi']) }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-gray-100 flex items-center justify-between text-xs">
+                    <a href="{{ route('admin.users.index') }}" class="font-bold text-gray-700 hover:text-primary transition-colors">
+                        Kelola Akun Pengguna &rarr;
+                    </a>
+                    <a href="{{ route('admin.models.index') }}" class="font-bold text-slate-700 hover:text-primary transition-colors">
+                        Model AI &rarr;
+                    </a>
+                    <a href="{{ route('admin.crawler.index') }}" class="font-bold text-primary hover:text-primary-dark transition-colors">
+                        Pipeline Crawling &rarr;
                     </a>
                 </div>
             </div>
         </div>
 
-        <!-- Stats Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
-            <!-- Stat 1: Total Beasiswa -->
-            <x-card class="border-gray-100 hover:border-primary/30 transition-all hover:shadow-md">
-                <div class="flex items-center justify-between">
+        <!-- Asymmetric Management Sections -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Primary Section (7 Cols): Beasiswa Terkini -->
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-gray-200/90 overflow-hidden">
+                <div class="p-6 border-b border-gray-100 flex items-center justify-between">
                     <div>
-                        <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider block mb-1">Total
-                            Beasiswa</span>
-                        <span
-                            class="font-heading text-3xl font-extrabold text-gray-900">{{ number_format($stats['total_beasiswa']) }}</span>
-                        <span class="text-xs text-emerald-600 font-medium block mt-1">
-                            {{ $stats['beasiswa_aktif'] }} program aktif
-                        </span>
-                    </div>
-                    <div
-                        class="w-12 h-12 rounded-2xl bg-primary/10 text-primary-dark flex items-center justify-center font-bold text-xl">
-                        🎓
-                    </div>
-                </div>
-            </x-card>
-
-            <!-- Stat 2: Total Siswa -->
-            <x-card class="border-gray-100 hover:border-secondary/30 transition-all hover:shadow-md">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider block mb-1">Akun
-                            Siswa</span>
-                        <span
-                            class="font-heading text-3xl font-extrabold text-gray-900">{{ number_format($stats['total_siswa']) }}</span>
-                        <span class="text-xs text-gray-500 font-medium block mt-1">Terdaftar di sistem</span>
-                    </div>
-                    <div
-                        class="w-12 h-12 rounded-2xl bg-secondary/10 text-secondary-dark flex items-center justify-center font-bold text-xl">
-                        👥
-                    </div>
-                </div>
-            </x-card>
-
-            <!-- Stat 3: Total Admin -->
-            <x-card class="border-gray-100 hover:border-accent/30 transition-all hover:shadow-md">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <span
-                            class="text-xs font-semibold text-gray-500 uppercase tracking-wider block mb-1">Administrator</span>
-                        <span
-                            class="font-heading text-3xl font-extrabold text-gray-900">{{ number_format($stats['total_admin']) }}</span>
-                        <span class="text-xs text-gray-500 font-medium block mt-1">Pengelola sistem</span>
-                    </div>
-                    <div
-                        class="w-12 h-12 rounded-2xl bg-accent/20 text-accent-dark flex items-center justify-center font-bold text-xl">
-                        🛡️
-                    </div>
-                </div>
-            </x-card>
-
-            <!-- Stat 4: Rekomendasi Terhitung -->
-            <x-card class="border-gray-100 hover:border-primary/30 transition-all hover:shadow-md">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider block mb-1">Catatan AI
-                            Rekomendasi</span>
-                        <span
-                            class="font-heading text-3xl font-extrabold text-gray-900">{{ number_format($stats['total_rekomendasi']) }}</span>
-                        <span class="text-xs text-primary font-medium block mt-1">Hasil ranking dihitung</span>
-                    </div>
-                    <div
-                        class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-xl">
-                        📊
-                    </div>
-                </div>
-            </x-card>
-        </div>
-
-        <!-- Quick Management Sections -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <!-- Beasiswa Management Summary -->
-            <x-card class="border-gray-100">
-                <div class="flex items-center justify-between mb-5 pb-3 border-b border-gray-100">
-                    <div>
-                        <h3 class="font-heading font-bold text-lg text-gray-900">Program Beasiswa Terbaru</h3>
-                        <p class="text-xs text-gray-500">Daftar beasiswa yang baru ditambahkan/dimutakhirkan</p>
+                        <h3 class="font-heading font-bold text-base sm:text-lg text-gray-900">
+                            Pembaruan Beasiswa Terkini
+                        </h3>
+                        <p class="text-xs text-gray-500 mt-0.5">Daftar beasiswa yang baru ditambahkan atau diperbarui</p>
                     </div>
                     <a href="{{ route('admin.scholarships.index') }}"
-                        class="text-xs font-semibold text-primary hover:text-primary-dark transition-colors">
+                        class="text-xs font-bold text-primary hover:text-primary-dark transition-colors">
                         Lihat Semua &rarr;
                     </a>
                 </div>
 
-                <div class="space-y-3">
+                <div class="divide-y divide-gray-100">
                     @forelse($recentScholarships as $b)
-                        <div
-                            class="flex items-center justify-between p-3 rounded-xl bg-gray-50/80 hover:bg-gray-100/80 transition-colors">
-                            <div class="min-w-0 flex-1 pr-3">
+                        <div class="p-4 sm:px-6 hover:bg-gray-50/70 transition-colors flex items-center justify-between gap-4">
+                            <div class="min-w-0 flex-1">
                                 <h4 class="font-bold text-sm text-gray-900 truncate">{{ $b->nama_beasiswa }}</h4>
-                                <p class="text-xs text-gray-500 truncate">{{ $b->penyelenggara_beasiswa ?? 'Umum' }} • <span
-                                        class="text-primary font-medium">{{ $b->kategori }}</span></p>
+                                <div class="flex items-center gap-2 mt-1 text-xs text-gray-500">
+                                    <span class="font-medium text-gray-700 truncate max-w-xs">{{ $b->penyelenggara_beasiswa ?? 'Umum' }}</span>
+                                    <span>•</span>
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-semibold {{ str_contains(strtolower($b->kategori), 'ekonomi') ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-primary/10 text-primary-dark border border-primary/20' }}">
+                                        {{ $b->kategori }}
+                                    </span>
+                                </div>
                             </div>
-                            <div class="flex items-center gap-2">
+                            <div class="shrink-0">
                                 <a href="{{ route('admin.scholarships.edit', $b->idbeasiswa) }}"
-                                    class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-white border border-gray-200 text-gray-700 hover:bg-gray-50">
+                                    class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-gray-50 border border-gray-200 text-gray-700 hover:bg-gray-100 hover:text-gray-900 transition-colors">
                                     Edit
                                 </a>
                             </div>
                         </div>
                     @empty
-                        <p class="text-xs text-gray-500 text-center py-4">Belum ada beasiswa yang ditambahkan.</p>
+                        <div class="py-10 text-center text-xs text-gray-500">
+                            Belum ada program beasiswa yang terdaftar.
+                        </div>
                     @endforelse
                 </div>
-            </x-card>
+            </div>
 
-            <!-- User Accounts Summary -->
-            <x-card class="border-gray-100">
-                <div class="flex items-center justify-between mb-5 pb-3 border-b border-gray-100">
+            <!-- Secondary Section (5 Cols): Pengguna Siswa Terbaru -->
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-gray-200/90 overflow-hidden">
+                <div class="p-6 border-b border-gray-100 flex items-center justify-between">
                     <div>
-                        <h3 class="font-heading font-bold text-lg text-gray-900">Pengguna Siswa Terbaru</h3>
-                        <p class="text-xs text-gray-500">Akun siswa yang terdaftar di sistem</p>
+                        <h3 class="font-heading font-bold text-base sm:text-lg text-gray-900">
+                            Registrasi Siswa Terbaru
+                        </h3>
+                        <p class="text-xs text-gray-500 mt-0.5">Akun siswa yang baru bergabung</p>
                     </div>
                     <a href="{{ route('admin.users.index') }}"
-                        class="text-xs font-semibold text-primary hover:text-primary-dark transition-colors">
+                        class="text-xs font-bold text-primary hover:text-primary-dark transition-colors">
                         Lihat Semua &rarr;
                     </a>
                 </div>
 
-                <div class="space-y-3">
+                <div class="divide-y divide-gray-100">
                     @forelse($recentUsers as $u)
-                        <div
-                            class="flex items-center justify-between p-3 rounded-xl bg-gray-50/80 hover:bg-gray-100/80 transition-colors">
-                            <div class="min-w-0 flex-1 pr-3">
+                        <div class="p-4 sm:px-6 hover:bg-gray-50/70 transition-colors flex items-center justify-between gap-4">
+                            <div class="min-w-0 flex-1">
                                 <h4 class="font-bold text-sm text-gray-900 truncate">{{ $u->nama_lengkap }}</h4>
-                                <p class="text-xs text-gray-500 truncate">{{ $u->email }} •
-                                    {{ $u->asal_pendidikan ?? 'Sekolah/Kampus' }}</p>
+                                <p class="text-xs text-gray-500 truncate mt-0.5">
+                                    {{ $u->email }} • <span class="text-gray-600">{{ $u->asal_pendidikan ?? 'Sekolah/Kampus' }}</span>
+                                </p>
                             </div>
-                            <div class="flex items-center gap-2">
+                            <div class="shrink-0">
                                 <a href="{{ route('admin.users.edit', ['user' => $u->idusers, 'role' => 'siswa']) }}"
-                                    class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-white border border-gray-200 text-gray-700 hover:bg-gray-50">
+                                    class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-gray-50 border border-gray-200 text-gray-700 hover:bg-gray-100 hover:text-gray-900 transition-colors">
                                     Edit
                                 </a>
                             </div>
                         </div>
                     @empty
-                        <p class="text-xs text-gray-500 text-center py-4">Belum ada akun siswa.</p>
+                        <div class="py-10 text-center text-xs text-gray-500">
+                            Belum ada akun siswa terdaftar.
+                        </div>
                     @endforelse
                 </div>
-            </x-card>
+            </div>
         </div>
     </div>
 @endsection

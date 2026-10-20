@@ -19,15 +19,14 @@ class RecommendationController extends Controller
     public function index(Request $request)
     {
         // 1. Jika login sebagai Admin, tampilkan katalog seluruh beasiswa
-        if (Auth::guard('admin')->check()) {
-            $recommendations = Beasiswa::where('status_aktif', 1)->orderBy('idbeasiswa', 'asc')->get();
-            return view('recommendations.index', compact('recommendations'));
-        }
-
-        // 2. Jika login sebagai Siswa / User
-        $user = Auth::guard('web')->user();
+        $user = Auth::user();
         if (!$user) {
             return redirect()->route('login');
+        }
+
+        if ($user->role === 'admin') {
+            $recommendations = Beasiswa::where('status_aktif', 1)->orderBy('idbeasiswa', 'asc')->get();
+            return view('recommendations.index', compact('recommendations'));
         }
 
         // Cek apakah user sudah memiliki catatan rekomendasi di MySQL

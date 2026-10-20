@@ -166,7 +166,7 @@ class RecommendationService
         $isPemda = $this->matchPemda($beasiswa, $user->kota_asal);
         if ($isPemda) {
             $boost += 26.0;
-            $reasons[] = '🏛️ Beasiswa Pemda ' . ucwords($user->kota_asal);
+            $reasons[] = 'Beasiswa Pemda ' . ucwords($user->kota_asal);
         }
 
         // --- ATURAN 2: Sesuai Kota / Wilayah / Kampus Tujuan Studi Lanjut ---
@@ -176,14 +176,14 @@ class RecommendationService
             $targetLabel = !empty($user->kampus_tujuan) 
                 ? $user->kampus_tujuan 
                 : ($user->kota_tujuan_studi ?: 'Daerah Tujuan');
-            $reasons[] = '📍 Wilayah/Kampus Tujuan (' . ucwords($targetLabel) . ')';
+            $reasons[] = 'Wilayah/Kampus Tujuan (' . ucwords($targetLabel) . ')';
         }
 
         // Bantuan Biaya Hidup jika merantau mandiri (tidak ada keluarga di lokasi tujuan)
         if ($user->ada_keluarga_di_tujuan === 'tidak') {
             if (str_contains($fullText, 'biaya hidup') || str_contains($fullText, 'akomodasi') || str_contains($fullText, 'uang saku') || str_contains($fullText, 'living allowance') || str_contains($fullText, 'asrama')) {
                 $boost += 6.0;
-                $reasons[] = '🏠 Tunjangan Biaya Hidup & Tempat Tinggal Rantau';
+                $reasons[] = 'Tunjangan Biaya Hidup & Tempat Tinggal Rantau';
             }
         }
 
@@ -199,14 +199,14 @@ class RecommendationService
                 // Prioritaskan beasiswa murni bantuan ekonomi tanpa syarat prestasi ketat
                 if ($isNeedBased) {
                     $boost += 22.0;
-                    $reasons[] = '🤝 Bantuan Biaya Ekonomi (Tanpa Syarat Prestasi)';
+                    $reasons[] = 'Bantuan Biaya Ekonomi (Tanpa Syarat Prestasi)';
                 }
 
                 // Jika faktor penyebab adalah bencana alam
                 if ($user->penyebab_ekonomi === 'bencana_alam') {
                     if (str_contains($fullText, 'bencana') || str_contains($fullText, 'afirmasi') || str_contains($fullText, 'keringanan') || str_contains($fullText, 'darurat')) {
                         $boost += 14.0;
-                        $reasons[] = '🆘 Bantuan Musibah Bencana Alam';
+                        $reasons[] = 'Bantuan Musibah Bencana Alam';
                     }
                 }
 
@@ -219,18 +219,18 @@ class RecommendationService
                 // Cocokkan dengan beasiswa berprestasi maupun bantuan ekonomi (bisa dua-duanya)
                 if ($isNeedBased) {
                     $boost += 16.0;
-                    $reasons[] = '🤝 Bantuan Finansial Ekonomi';
+                    $reasons[] = 'Bantuan Finansial Ekonomi';
                 }
                 if ($isStrictMerit || str_contains($kategori, 'prestasi')) {
                     $boost += 18.0;
-                    $reasons[] = '🏆 Sesuai Prestasi yang Anda Miliki';
+                    $reasons[] = 'Sesuai Prestasi yang Anda Miliki';
                 }
             }
         } else {
             // Kasus 3C: Tidak kekurangan ekonomi (Mampu / Mandiri)
             if (str_contains($kategori, 'prestasi') || $isStrictMerit) {
                 $boost += 15.0;
-                $reasons[] = '🏆 Beasiswa Prestasi & Pengembangan Diri';
+                $reasons[] = 'Beasiswa Prestasi & Pengembangan Diri';
             }
             // Kurangi prioritas beasiswa miskin ekstrim / SKTM murni
             if (str_contains($fullText, 'sktm') && !str_contains($kategori, 'prestasi')) {

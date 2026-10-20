@@ -10,7 +10,7 @@
 @endphp
 
 <div 
-    class="scholarship-item-card group relative bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-xs hover:shadow-xl hover:border-primary/30 transition-all duration-300 flex flex-col h-full transform hover:-translate-y-1"
+    class="scholarship-item-card group relative bg-white rounded-2xl border border-gray-200/90 overflow-hidden hover:border-gray-400/80 transition-colors duration-200 flex flex-col h-full"
     data-pemda="{{ !empty($beasiswa->is_pemda_asal) ? '1' : '0' }}"
     data-target="{{ !empty($beasiswa->is_target_daerah) ? '1' : '0' }}"
     data-ekonomi="{{ !empty($beasiswa->is_bantuan_ekonomi) ? '1' : '0' }}"
@@ -20,14 +20,14 @@
     @if($rank)
         <!-- Ranking Ribbon/Badge -->
         <div class="absolute top-3 left-3 z-20">
-            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-secondary text-white font-bold text-xs shadow-md border-2 border-white ring-2 ring-secondary/30">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-gray-900 text-white font-bold text-xs border border-white">
                 #{{ $rank }}
             </span>
         </div>
     @endif
 
-    <!-- Thumbnail & Header Banner -->
-    <div class="relative h-44 bg-gradient-to-tr from-accent/20 via-primary/10 to-secondary/20 flex items-center justify-center overflow-hidden">
+    <!-- Thumbnail & Header Banner (Solid, No Gradient) -->
+    <div class="relative h-44 bg-gray-100 border-b border-gray-200/80 flex items-center justify-center overflow-hidden">
         @if(!empty($beasiswa->poster_url))
             <img 
                 src="{{ $beasiswa->poster_url }}" 
@@ -36,26 +36,23 @@
                 loading="lazy"
             >
         @else
-            <div class="w-16 h-16 rounded-2xl bg-white/80 backdrop-blur-xs border border-white flex items-center justify-center text-primary-dark font-extrabold text-2xl shadow-sm transition-transform duration-300 group-hover:scale-110">
+            <div class="w-14 h-14 rounded-xl bg-white border border-gray-200 flex items-center justify-center text-primary-dark font-extrabold text-2xl">
                 {{ substr($beasiswa->nama_beasiswa ?? 'B', 0, 1) }}
             </div>
         @endif
 
         <!-- Category Badge -->
         <div class="absolute top-3 right-3 z-10">
-            <x-badge variant="white" size="sm" class="shadow-sm backdrop-blur-md">
+            <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-white text-gray-800 border border-gray-200">
                 {{ $beasiswa->kategori ?? 'Umum' }}
-            </x-badge>
+            </span>
         </div>
 
         @if($hasScore)
-            <!-- Match Score Pill -->
-            <div class="absolute bottom-3 right-3 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-xl shadow-sm border border-primary/20 flex items-center gap-2">
-                <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></div>
-                <div class="text-right">
-                    <span class="text-[10px] text-gray-500 font-medium block leading-none">Kecocokan</span>
-                    <span class="text-xs font-bold text-primary-dark leading-tight">{{ number_format($score, 1) }}%</span>
-                </div>
+            <!-- Match Score Pill (Clean, No Dot) -->
+            <div class="absolute bottom-3 right-3 bg-white px-2.5 py-1 rounded-lg border border-gray-200 flex items-center gap-1.5">
+                <span class="text-[10px] font-medium text-gray-500">Kecocokan</span>
+                <span class="text-xs font-extrabold text-emerald-700 font-mono">{{ number_format($score, 1) }}%</span>
             </div>
         @endif
     </div>

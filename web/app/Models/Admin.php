@@ -2,24 +2,20 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Database\Eloquent\Builder;
 
-class Admin extends Authenticatable
+class Admin extends User
 {
-    use HasFactory;
+    protected $table = 'users';
 
-    protected $table = 'admins';
-    protected $primaryKey = 'idadmins';
-    public $timestamps = false;
+    protected static function booted(): void
+    {
+        static::addGlobalScope('admin', function (Builder $builder) {
+            $builder->where('role', 'admin');
+        });
 
-    protected $fillable = [
-        'nama',
-        'email',
-        'password',
-    ];
-
-    protected $hidden = [
-        'password',
-    ];
+        static::creating(function ($model) {
+            $model->role = 'admin';
+        });
+    }
 }

@@ -17,7 +17,7 @@
             </p>
         </div>
 
-        <x-button href="{{ route('admin.users.create') }}" variant="primary" size="md" class="font-bold shadow-sm whitespace-nowrap self-start sm:self-auto">
+        <x-button href="{{ route('admin.users.create') }}" variant="primary" size="md" class="font-bold whitespace-nowrap self-start sm:self-auto">
             <svg class="w-4 h-4 shrink-0 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
             </svg>
@@ -43,7 +43,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
             </svg>
             Siswa / User
-            <span class="ml-1 text-xs font-bold px-2 py-0.5 rounded-full {{ $role === 'siswa' ? 'bg-primary/10 text-primary' : 'bg-gray-100 text-gray-600' }}">
+            <span class="ml-1 text-xs font-bold px-2 py-0.5 rounded {{ $role === 'siswa' ? 'bg-primary/10 text-primary' : 'bg-gray-100 text-gray-600' }}">
                 {{ $totalSiswa }}
             </span>
         </a>
@@ -53,14 +53,14 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
             </svg>
             Administrator
-            <span class="ml-1 text-xs font-bold px-2 py-0.5 rounded-full {{ $role === 'admin' ? 'bg-primary/10 text-primary' : 'bg-gray-100 text-gray-600' }}">
+            <span class="ml-1 text-xs font-bold px-2 py-0.5 rounded {{ $role === 'admin' ? 'bg-primary/10 text-primary' : 'bg-gray-100 text-gray-600' }}">
                 {{ $totalAdmin }}
             </span>
         </a>
     </div>
 
     <!-- Filter & Search Bar -->
-    <x-card padding="md" class="border-gray-100 shadow-xs mb-6">
+    <x-card padding="md" class="border-gray-200/90 mb-6">
         <form method="GET" action="{{ route('admin.users.index') }}" class="flex flex-col sm:flex-row gap-3">
             <input type="hidden" name="role" value="{{ $role }}">
             <div class="flex-1">
@@ -84,7 +84,7 @@
     </x-card>
 
     <!-- Table Section -->
-    <x-card padding="none" class="border-gray-100 shadow-xs overflow-hidden">
+    <x-card padding="none" class="border-gray-200/90 overflow-hidden">
         @if($role === 'admin')
             <!-- Admins Table -->
             <div class="overflow-x-auto">
@@ -101,7 +101,7 @@
                         @forelse ($admins as $admin)
                             <tr class="hover:bg-gray-50/50 transition-colors">
                                 <td class="py-4 px-4 sm:px-6 font-mono text-xs text-gray-500">
-                                    #{{ $admin->idadmins }}
+                                     #{{ $admin->idusers }}
                                 </td>
                                 <td class="py-4 px-4 font-bold text-gray-900">
                                     <div class="flex items-center gap-2">
@@ -116,11 +116,11 @@
                                 </td>
                                 <td class="py-4 px-4 sm:px-6 text-right">
                                     <div class="flex items-center justify-end gap-2">
-                                        <a href="{{ route('admin.users.edit', ['user' => $admin->idadmins, 'role' => 'admin']) }}" 
+                                        <a href="{{ route('admin.users.edit', ['user' => $admin->idusers, 'role' => 'admin']) }}" 
                                            class="px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50 hover:text-primary transition-colors">
                                             Edit
                                         </a>
-                                        <form action="{{ route('admin.users.destroy', ['user' => $admin->idadmins, 'role' => 'admin']) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus akun admin ini?');" class="inline">
+                                        <form action="{{ route('admin.users.destroy', ['user' => $admin->idusers, 'role' => 'admin']) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus akun admin ini?');" class="inline">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="px-2.5 py-1.5 rounded-lg border border-red-200 text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors">

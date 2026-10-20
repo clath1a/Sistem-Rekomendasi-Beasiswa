@@ -20,26 +20,30 @@ class AdminUserController extends Controller
         $role = $request->input('role', 'siswa'); // 'siswa' atau 'admin'
 
         if ($role === 'admin') {
-            $query = Admin::query();
+            $query = User::where('role', 'admin');
             if ($search) {
-                $query->where('nama', 'like', "%{$search}%")
+                $query->where(function ($q) use ($search) {
+                    $q->where('nama_lengkap', 'like', "%{$search}%")
                       ->orWhere('email', 'like', "%{$search}%");
+                });
             }
-            $admins = $query->orderBy('idadmins', 'desc')->paginate(15)->withQueryString();
+            $admins = $query->orderBy('idusers', 'desc')->paginate(15)->withQueryString();
             $students = collect();
         } else {
-            $query = User::query();
+            $query = User::where('role', 'siswa');
             if ($search) {
-                $query->where('nama_lengkap', 'like', "%{$search}%")
+                $query->where(function ($q) use ($search) {
+                    $q->where('nama_lengkap', 'like', "%{$search}%")
                       ->orWhere('email', 'like', "%{$search}%")
                       ->orWhere('asal_pendidikan', 'like', "%{$search}%");
+                });
             }
             $students = $query->orderBy('idusers', 'desc')->paginate(15)->withQueryString();
             $admins = collect();
         }
 
-        $totalSiswa = User::count();
-        $totalAdmin = Admin::count();
+        $totalSiswa = User::where('role', 'siswa')->count();
+        $totalAdmin = User::where('role', 'admin')->count();
 
         return view('admin.users.index', compact('students', 'admins', 'role', 'search', 'totalSiswa', 'totalAdmin'));
     }
@@ -61,15 +65,16 @@ class AdminUserController extends Controller
 
         if ($role === 'admin') {
             $validated = $request->validate([
-                'nama' => 'required|string|max:45',
-                'email' => 'required|email|max:45|unique:admins,email',
+                'nama' => 'required|string|max:255',
+                'email' => 'required|email|max:255|unique:users,email',
                 'password' => 'required|string|min:6',
             ]);
 
-            Admin::create([
-                'nama' => $validated['nama'],
+            User::create([
+                'nama_lengkap' => $validated['nama'],
                 'email' => $validated['email'],
                 'password' => Hash::make($validated['password']),
+                'role' => 'admin',
             ]);
 
             return redirect()->route('admin.users.index', ['role' => 'admin'])->with('success', 'Akun Administrator baru berhasil ditambahkan!');
@@ -106,6 +111,7 @@ class AdminUserController extends Controller
                 'nama_lengkap' => $validated['nama_lengkap'],
                 'email' => $validated['email'],
                 'password' => Hash::make($validated['password']),
+                'role' => 'siswa',
                 'asal_pendidikan' => $validated['asal_pendidikan'] ?? null,
                 'pendidikan_terakhir' => $validated['pendidikan_terakhir'] ?? 'SMA/SMK Sederajat',
                 'kota_asal' => $validated['kota_asal'] ?? null,
@@ -132,10 +138,10 @@ class AdminUserController extends Controller
         $role = $request->input('role', 'siswa');
 
         if ($role === 'admin') {
-            $account = Admin::findOrFail($id);
+            $account = User::where('role', 'admin')->findOrFail($id);
             return view('admin.users.edit-admin', compact('account'));
         } else {
-            $account = User::findOrFail($id);
+            $account = User::where('role', 'siswa')->findOrFail($id);
             return view('admin.users.edit-user', compact('account'));
         }
     }
@@ -145,7 +151,7 @@ class AdminUserController extends Controller
      */
     public function updateUser(Request $request, $id)
     {
-        $user = User::findOrFail($id);
+        $user = User::where('role', 'siswa')->findOrFail($id);
 
         $validated = $request->validate([
             'nama_lengkap' => 'required|string|max:255',
@@ -207,16 +213,16 @@ class AdminUserController extends Controller
      */
     public function updateAdmin(Request $request, $id)
     {
-        $admin = Admin::findOrFail($id);
+        $admin = User::where('role', 'admin')->findOrFail($id);
 
         $validated = $request->validate([
-            'nama' => 'required|string|max:45',
-            'email' => "required|email|max:45|unique:admins,email,{$id},idadmins",
+            'nama' => 'required|string|max:255',
+            'email' => "required|email|max:255|unique:users,email,{$id},idusers",
             'password' => 'nullable|string|min:6',
         ]);
 
         $updateData = [
-            'nama' => $validated['nama'],
+            'nama_lengkap' => $validated['nama'],
             'email' => $validated['email'],
         ];
 
@@ -238,14 +244,14 @@ class AdminUserController extends Controller
 
         if ($role === 'admin') {
             // Hindari menghapus semua admin
-            if (Admin::count() <= 1) {
+            if (User::where('role', 'admin')->count() <= 1) {
                 return back()->withErrors(['error' => 'Tidak dapat menghapus akun admin terakhir.']);
             }
-            Admin::findOrFail($id)->delete();
+            User::where('role', 'admin')->findOrFail($id)->delete();
             return redirect()->route('admin.users.index', ['role' => 'admin'])->with('success', 'Akun Administrator berhasil dihapus.');
         } else {
             Rekomendasi::where('users_id', $id)->delete();
-            User::findOrFail($id)->delete();
+            User::where('role', 'siswa')->findOrFail($id)->delete();
             return redirect()->route('admin.users.index', ['role' => 'siswa'])->with('success', 'Akun Siswa berhasil dihapus.');
         }
     }

@@ -7,13 +7,12 @@
     'actionVariant' => 'primary',
 ])
 
-<div {{ $attributes->merge(['class' => 'py-12 px-4 text-center bg-white/70 rounded-2xl border border-dashed border-primary/25 backdrop-blur-xs flex flex-col items-center justify-center']) }}>
-    <div class="relative mb-4">
-        <div class="absolute inset-0 bg-primary/10 rounded-full blur-xl transform scale-75"></div>
+<div {{ $attributes->merge(['class' => 'py-12 px-4 text-center bg-white rounded-2xl border border-dashed border-gray-300 flex flex-col items-center justify-center']) }}>
+    <div class="mb-4">
         <img 
             src="{{ asset('images/mascot/' . $mascot) }}" 
             alt="Maskot Bertsi" 
-            class="relative z-10 h-20 w-auto object-contain drop-shadow-sm select-none mx-auto transform transition-transform hover:scale-105 duration-300"
+            class="h-20 w-auto object-contain select-none mx-auto"
         >
     </div>
 

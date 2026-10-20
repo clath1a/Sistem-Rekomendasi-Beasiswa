@@ -19,21 +19,19 @@
         </div>
 
         <!-- Scholarship Detail Card -->
-        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
-            <!-- Top Poster or Decorative Banner -->
+        <div class="bg-white rounded-2xl border border-gray-200/90 overflow-hidden">
+            <!-- Top Poster or Decorative Banner (Solid, No Gradient) -->
             @if(!empty($beasiswa->poster_url))
-                <div class="h-64 sm:h-80 w-full bg-gray-100 relative overflow-hidden">
+                <div class="h-64 sm:h-80 w-full bg-gray-100 border-b border-gray-200 relative overflow-hidden">
                     <img src="{{ $beasiswa->poster_url }}" alt="{{ $beasiswa->nama_beasiswa }}"
                         class="w-full h-full object-cover">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
                 </div>
             @else
                 <div
-                    class="h-44 sm:h-52 w-full bg-gradient-to-r from-primary-subtle via-accent-subtle to-secondary-subtle flex items-center justify-center relative overflow-hidden">
-                    <div class="absolute inset-0 bg-grid-pattern opacity-30"></div>
-                    <div class="relative z-10 flex flex-col items-center">
+                    class="h-44 sm:h-52 w-full bg-gray-100 border-b border-gray-200 flex items-center justify-center relative overflow-hidden">
+                    <div class="flex flex-col items-center">
                         <div
-                            class="w-16 h-16 rounded-2xl bg-white/80 backdrop-blur-xs border border-white flex items-center justify-center text-primary-dark font-extrabold text-3xl shadow-xs">
+                            class="w-16 h-16 rounded-2xl bg-white border border-gray-200 flex items-center justify-center text-primary-dark font-extrabold text-3xl">
                             <img src="{{ asset('images/mascot/Hat.png') }}" alt="Beasiswa" class="h-10 w-auto object-contain">
                         </div>
                     </div>
@@ -70,7 +68,7 @@
                     </div>
 
                     @if(!empty($beasiswa->deadline_pendaftaran))
-                        <div class="bg-rose-50/80 border border-rose-200/80 rounded-2xl p-4 text-center shrink-0 min-w-[150px]">
+                        <div class="bg-rose-50/80 border border-rose-200/80 rounded-2xl p-4 text-center shrink-0 min-w-37.5">
                             <p
                                 class="text-[11px] text-rose-600 font-bold uppercase tracking-wider mb-1 flex items-center justify-center gap-1">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -88,10 +86,9 @@
 
                 <!-- Content Details -->
                 <div class="py-8 space-y-8">
-                    <!-- Deskripsi -->
-                    <div class="bg-cream-light/60 rounded-2xl p-6 border border-gray-100">
-                        <h2 class="font-heading text-lg font-bold text-gray-900 mb-3 flex items-center gap-2">
-                            <span class="w-2 h-5 bg-primary rounded-full"></span>
+                    <!-- Deskripsi (Pure text heading) -->
+                    <div class="bg-gray-50/70 rounded-2xl p-6 border border-gray-200/80">
+                        <h2 class="font-heading text-lg font-bold text-gray-900 mb-3">
                             Deskripsi Beasiswa
                         </h2>
                         <div class="text-sm sm:text-base text-gray-700 leading-relaxed whitespace-pre-line">
@@ -99,10 +96,9 @@
                         </div>
                     </div>
 
-                    <!-- Kriteria / Persyaratan -->
-                    <div class="bg-cream-light/60 rounded-2xl p-6 border border-gray-100">
-                        <h2 class="font-heading text-lg font-bold text-gray-900 mb-3 flex items-center gap-2">
-                            <span class="w-2 h-5 bg-secondary rounded-full"></span>
+                    <!-- Kriteria / Persyaratan (Pure text heading) -->
+                    <div class="bg-gray-50/70 rounded-2xl p-6 border border-gray-200/80">
+                        <h2 class="font-heading text-lg font-bold text-gray-900 mb-3">
                             Kriteria & Persyaratan
                         </h2>
                         <div class="text-sm sm:text-base text-gray-700 leading-relaxed whitespace-pre-line">
@@ -119,7 +115,7 @@
 
                     @if(!empty($beasiswa->link_pendaftaran))
                         <x-button href="{{ $beasiswa->link_pendaftaran }}" target="_blank" rel="noopener noreferrer"
-                            variant="primary" size="lg" class="w-full sm:w-auto font-bold shadow-md hover:shadow-lg">
+                            variant="primary" size="lg" class="w-full sm:w-auto font-bold">
                             <x-slot:iconTrailing>
                                 <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

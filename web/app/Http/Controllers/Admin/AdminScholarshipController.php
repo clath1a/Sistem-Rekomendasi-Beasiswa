@@ -85,11 +85,11 @@ class AdminScholarshipController extends Controller
     }
 
     /**
-     * Formulir Tambah Beasiswa Baru
+     * Formulir Tambah Beasiswa Baru dialihkan ke Crawling Beasiswa (Pipeline AI & Scraper)
      */
     public function create()
     {
-        return view('admin.scholarships.create');
+        return redirect()->route('admin.crawler.index');
     }
 
     /**
@@ -166,8 +166,8 @@ class AdminScholarshipController extends Controller
 
         $beasiswa->update($validated);
 
-        // Otomatis sinkronisasi data beasiswa ke dataset CSV & retrain model IndoBERT
-        $retrainResult = $this->retrainService->syncAndRetrain($beasiswa);
+        // Otomatis sinkronisasi data beasiswa ke dataset CSV & retrain model IndoBERT di background
+        $retrainResult = $this->retrainService->syncAndRetrain($beasiswa, true);
 
         $acc = $retrainResult['val_accuracy'] ?? null;
         $f1 = $retrainResult['val_f1'] ?? null;
@@ -175,7 +175,7 @@ class AdminScholarshipController extends Controller
         if ($acc !== null) {
             $msg .= " dan model IndoBERT telah di-retrain ulang secara otomatis (Akurasi: {$acc}%, F1: {$f1}%).";
         } else {
-            $msg .= " dan model IndoBERT telah disinkronisasi.";
+            $msg .= " dan proses retraining model IndoBERT sedang berjalan di background.";
         }
 
         return redirect()->route('admin.scholarships.index')->with('success', $msg);

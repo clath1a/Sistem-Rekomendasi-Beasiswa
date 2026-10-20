@@ -91,4 +91,102 @@ class AdminCrawlerController extends Controller
                 ->with('error', 'Gagal memproses crawling beasiswa: ' . $e->getMessage());
         }
     }
+
+    /**
+     * Uji coba selektor scraping pada URL instansi baru (Live Test)
+     */
+    public function testDomain(Request $request)
+    {
+        $request->validate([
+            'url' => 'required|url',
+            'title_tag' => 'required|string',
+            'title_class' => 'nullable|string',
+            'content_tag' => 'required|string',
+            'content_class' => 'nullable|string',
+        ], [
+            'url.required' => 'URL sampel beasiswa wajib diisi.',
+            'url.url' => 'Format URL tidak valid (harus diawali http:// atau https://).',
+            'title_tag.required' => 'Tag judul wajib ditentukan.',
+            'content_tag.required' => 'Tag kontainer konten wajib ditentukan.',
+        ]);
+
+        try {
+            $result = $this->crawlingService->testDomainSelector($request->all());
+            return response()->json($result);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ], 422);
+        }
+    }
+
+    /**
+     * Daftarkan konfigurasi selektor domain/instansi baru
+     */
+    public function storeDomain(Request $request)
+    {
+        $request->validate([
+            'nama_kampus' => 'required|string|max:150',
+            'domain' => 'nullable|string|max:150',
+            'url' => 'nullable|url',
+            'title_tag' => 'required|string',
+            'title_class' => 'nullable|string',
+            'content_tag' => 'required|string',
+            'content_class' => 'nullable|string',
+        ], [
+            'nama_kampus.required' => 'Nama kampus/instansi wajib diisi.',
+            'title_tag.required' => 'Tag elemen judul wajib ditentukan.',
+            'content_tag.required' => 'Tag elemen konten wajib ditentukan.',
+        ]);
+
+        try {
+            $entry = $this->crawlingService->storeRegisteredDomain($request->all());
+
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'status' => 'success',
+                    'message' => "Instansi '{$entry['nama_kampus']}' ({$entry['domain']}) berhasil didaftarkan!",
+                    'domain' => $entry
+                ]);
+            }
+
+            return redirect()->route('admin.crawler.index')
+                ->with('success', "Instansi '{$entry['nama_kampus']}' ({$entry['domain']}) berhasil didaftarkan ke sistem crawling!");
+        } catch (\Exception $e) {
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => $e->getMessage()
+                ], 422);
+            }
+
+            return redirect()->route('admin.crawler.index')
+                ->withInput()
+                ->with('error', 'Gagal mendaftarkan domain baru: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Hapus konfigurasi domain custom
+     */
+    public function deleteDomain(string $domain, Request $request)
+    {
+        try {
+            $this->crawlingService->deleteRegisteredDomain($domain);
+
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'status' => 'success',
+                    'message' => "Domain '{$domain}' berhasil dihapus dari daftar kustom."
+                ]);
+            }
+
+            return redirect()->route('admin.crawler.index')
+                ->with('success', "Domain '{$domain}' berhasil dihapus.");
+        } catch (\Exception $e) {
+            return redirect()->route('admin.crawler.index')
+                ->with('error', 'Gagal menghapus domain: ' . $e->getMessage());
+        }
+    }
 }

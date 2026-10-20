@@ -12,13 +12,13 @@
             </div>
             <div class="w-full h-2.5 bg-gray-200/80 rounded-full overflow-hidden">
                 <div id="progressBar"
-                    class="h-full bg-linear-to-r from-primary to-primary-dark transition-all duration-300 rounded-full"
+                    class="h-full bg-primary transition-all duration-300 rounded-full"
                     style="width: 16%;"></div>
             </div>
         </div>
 
         <!-- Main Questionnaire Card -->
-        <div class="bg-white rounded-3xl shadow-md border border-gray-100 p-6 sm:p-10">
+        <div class="bg-white rounded-2xl border border-gray-200/90 p-6 sm:p-10">
             <form id="questionnaireForm" action="{{ route('questionnaire.store') }}" method="POST">
                 @csrf
 
@@ -38,8 +38,10 @@
                 <div class="wizard-step" id="step1">
                     <div class="flex items-center gap-3.5 mb-6">
                         <div
-                            class="w-12 h-12 rounded-2xl bg-primary/15 text-primary-dark flex items-center justify-center font-bold text-2xl shrink-0">
-                            🎂
+                            class="w-12 h-12 rounded-2xl bg-primary/15 text-primary flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
                         </div>
                         <div>
                             <h2 class="font-heading text-xl sm:text-2xl font-extrabold text-gray-900 leading-tight">
@@ -84,8 +86,11 @@
                 <div class="wizard-step" id="step2" style="display: none;">
                     <div class="flex items-center gap-3.5 mb-6">
                         <div
-                            class="w-12 h-12 rounded-2xl bg-primary/15 text-primary-dark flex items-center justify-center font-bold text-2xl shrink-0">
-                            🎓
+                            class="w-12 h-12 rounded-2xl bg-primary/15 text-primary flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                            </svg>
                         </div>
                         <div>
                             <h2 class="font-heading text-xl sm:text-2xl font-extrabold text-gray-900 leading-tight">
@@ -156,8 +161,11 @@
                 <div class="wizard-step" id="step3" style="display: none;">
                     <div class="flex items-center gap-3.5 mb-6">
                         <div
-                            class="w-12 h-12 rounded-2xl bg-primary/15 text-primary-dark flex items-center justify-center font-bold text-2xl shrink-0">
-                            📍
+                            class="w-12 h-12 rounded-2xl bg-primary/15 text-primary flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
                         </div>
                         <div>
                             <h2 class="font-heading text-xl sm:text-2xl font-extrabold text-gray-900 leading-tight">
@@ -215,7 +223,7 @@
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div onclick="selectKeluarga('ya')" id="keluarga_card_ya"
                                     class="keluarga-option p-4 rounded-2xl border-2 cursor-pointer transition-all duration-200 flex items-center justify-between select-none {{ old('ada_keluarga_di_tujuan', Auth::user()?->ada_keluarga_di_tujuan) === 'ya' ? 'border-primary bg-primary/5 text-primary shadow-xs' : 'border-gray-200 bg-white hover:bg-gray-50' }}">
-                                    <span class="text-sm font-bold text-gray-900">👨‍👩‍👧‍👦 Ada Keluarga / Kerabat</span>
+                                    <span class="text-sm font-bold text-gray-900">Ada Keluarga / Kerabat</span>
                                     <div
                                         class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 {{ old('ada_keluarga_di_tujuan', Auth::user()?->ada_keluarga_di_tujuan) === 'ya' ? 'border-primary bg-primary text-white' : 'border-gray-300' }}">
                                         <svg class="w-3 h-3 {{ old('ada_keluarga_di_tujuan', Auth::user()?->ada_keluarga_di_tujuan) === 'ya' ? '' : 'hidden' }}"
@@ -228,7 +236,7 @@
 
                                 <div onclick="selectKeluarga('tidak')" id="keluarga_card_tidak"
                                     class="keluarga-option p-4 rounded-2xl border-2 cursor-pointer transition-all duration-200 flex items-center justify-between select-none {{ old('ada_keluarga_di_tujuan', Auth::user()?->ada_keluarga_di_tujuan ?? 'tidak') === 'tidak' ? 'border-primary bg-primary/5 text-primary shadow-xs' : 'border-gray-200 bg-white hover:bg-gray-50' }}">
-                                    <span class="text-sm font-bold text-gray-900">🧳 Tidak Ada (Merantau Mandiri)</span>
+                                    <span class="text-sm font-bold text-gray-900">Tidak Ada (Merantau Mandiri)</span>
                                     <div
                                         class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 {{ old('ada_keluarga_di_tujuan', Auth::user()?->ada_keluarga_di_tujuan ?? 'tidak') === 'tidak' ? 'border-primary bg-primary text-white' : 'border-gray-300' }}">
                                         <svg class="w-3 h-3 {{ old('ada_keluarga_di_tujuan', Auth::user()?->ada_keluarga_di_tujuan ?? 'tidak') === 'tidak' ? '' : 'hidden' }}"
@@ -247,8 +255,10 @@
                 <div class="wizard-step" id="step4" style="display: none;">
                     <div class="flex items-center gap-3.5 mb-6">
                         <div
-                            class="w-12 h-12 rounded-2xl bg-primary/15 text-primary-dark flex items-center justify-center font-bold text-2xl shrink-0">
-                            💡
+                            class="w-12 h-12 rounded-2xl bg-primary/15 text-primary flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                            </svg>
                         </div>
                         <div>
                             <h2 class="font-heading text-xl sm:text-2xl font-extrabold text-gray-900 leading-tight">
@@ -289,8 +299,10 @@
                 <div class="wizard-step" id="step5" style="display: none;">
                     <div class="flex items-center gap-3.5 mb-6">
                         <div
-                            class="w-12 h-12 rounded-2xl bg-primary/15 text-primary-dark flex items-center justify-center font-bold text-2xl shrink-0">
-                            🤝
+                            class="w-12 h-12 rounded-2xl bg-primary/15 text-primary flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                            </svg>
                         </div>
                         <div>
                             <h2 class="font-heading text-xl sm:text-2xl font-extrabold text-gray-900 leading-tight">
@@ -349,15 +361,12 @@
                                 @php
                                     $penyebabList = [
                                         'kurang_mampu' => [
-                                            'icon' => '🏡',
                                             'title' => 'Keluarga Kurang Mampu / Prasejahtera'
                                         ],
                                         'bencana_alam' => [
-                                            'icon' => '🌊',
                                             'title' => 'Terdampak Bencana Alam'
                                         ],
                                         'tidak_ada' => [
-                                            'icon' => '📌',
                                             'title' => 'Keterbatasan Finansial Lainnya'
                                         ],
                                     ];
@@ -367,7 +376,6 @@
                                     <div onclick="selectPenyebab('{{ $pVal }}')" id="penyebab_card_{{ $pVal }}"
                                         class="penyebab-option p-3.5 rounded-xl border-2 cursor-pointer transition-all duration-200 flex items-center justify-between select-none {{ old('penyebab_ekonomi', Auth::user()?->penyebab_ekonomi ?? 'kurang_mampu') === $pVal ? 'border-primary bg-primary/5 text-primary-dark shadow-xs' : 'border-purple-200/80 bg-white/80 hover:bg-white hover:border-purple-300 text-gray-800' }}">
                                         <div class="flex items-center gap-3">
-                                            <span class="text-xl">{{ $pData['icon'] }}</span>
                                             <span
                                                 class="block text-xs sm:text-sm font-bold text-gray-900">{{ $pData['title'] }}</span>
                                         </div>
@@ -388,8 +396,10 @@
                 <div class="wizard-step" id="step6" style="display: none;">
                     <div class="flex items-center gap-3.5 mb-6">
                         <div
-                            class="w-12 h-12 rounded-2xl bg-primary/15 text-primary-dark flex items-center justify-center font-bold text-2xl shrink-0">
-                            🏆
+                            class="w-12 h-12 rounded-2xl bg-primary/15 text-primary flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                            </svg>
                         </div>
                         <div>
                             <h2 class="font-heading text-xl sm:text-2xl font-extrabold text-gray-900 leading-tight">
@@ -435,7 +445,7 @@
 
                     <div class="ml-auto flex items-center gap-3">
                         <x-button type="button" id="btnNext" onclick="nextStep()" variant="primary" size="md"
-                            class="font-bold shadow-sm">
+                            class="font-bold">
                             Selanjutnya
                             <svg class="w-4 h-4 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
@@ -443,7 +453,7 @@
                         </x-button>
 
                         <x-button type="submit" id="btnSubmit" variant="primary" size="md" style="display: none !important;"
-                            class="font-bold shadow-md">
+                            class="font-bold">
                             Selesai
                             <svg class="w-4 h-4 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
