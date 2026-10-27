@@ -7,8 +7,8 @@
     'actionVariant' => 'primary',
 ])
 
-<div {{ $attributes->merge(['class' => 'py-12 px-4 text-center bg-white rounded-2xl border border-dashed border-gray-300 flex flex-col items-center justify-center']) }}>
-    <div class="mb-4">
+<div {{ $attributes->merge(['class' => 'py-12 sm:py-16 px-6 text-center bg-white rounded-2xl border border-gray-200/80 flex flex-col items-center justify-center']) }}>
+    <div class="mb-5">
         <img 
             src="{{ asset('images/mascot/' . $mascot) }}" 
             alt="Maskot Bertsi" 

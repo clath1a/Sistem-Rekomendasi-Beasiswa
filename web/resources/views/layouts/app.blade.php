@@ -44,27 +44,27 @@
                 <nav class="flex items-center gap-2 sm:gap-4">
                     @if(Auth::check() && Auth::user()->role === 'admin')
                         <a href="{{ route('admin.dashboard') }}"
-                            class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.dashboard') ? 'bg-primary/15 text-primary-dark font-bold' : 'text-gray-600 hover:text-primary hover:bg-primary/5' }}">
+                            class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.dashboard') ? 'bg-primary-subtle text-primary-dark font-bold' : 'text-gray-600 hover:text-primary hover:bg-primary-subtle/50' }}">
                             Dashboard Admin
                         </a>
                         <a href="{{ route('admin.scholarships.index') }}"
-                            class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.scholarships.*') ? 'bg-primary/15 text-primary-dark font-bold' : 'text-gray-600 hover:text-primary hover:bg-primary/5' }}">
+                            class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.scholarships.*') ? 'bg-primary-subtle text-primary-dark font-bold' : 'text-gray-600 hover:text-primary hover:bg-primary-subtle/50' }}">
                             Kelola Beasiswa
                         </a>
                         <a href="{{ route('admin.crawler.index') }}"
-                            class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.crawler.*') ? 'bg-primary/15 text-primary-dark font-bold' : 'text-gray-600 hover:text-primary hover:bg-primary/5' }}">
+                            class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.crawler.*') ? 'bg-primary-subtle text-primary-dark font-bold' : 'text-gray-600 hover:text-primary hover:bg-primary-subtle/50' }}">
                             Crawling Beasiswa
                         </a>
                         <a href="{{ route('admin.users.index') }}"
-                            class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.users.*') ? 'bg-primary/15 text-primary-dark font-bold' : 'text-gray-600 hover:text-primary hover:bg-primary/5' }}">
+                            class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.users.*') ? 'bg-primary-subtle text-primary-dark font-bold' : 'text-gray-600 hover:text-primary hover:bg-primary-subtle/50' }}">
                             Kelola Akun
                         </a>
                         <a href="{{ route('admin.models.index') }}"
-                            class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.models.*') ? 'bg-primary/15 text-primary-dark font-bold' : 'text-gray-600 hover:text-primary hover:bg-primary/5' }}">
+                            class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.models.*') ? 'bg-primary-subtle text-primary-dark font-bold' : 'text-gray-600 hover:text-primary hover:bg-primary-subtle/50' }}">
                             Model AI
                         </a>
                         <a href="{{ route('recommendation.index') }}"
-                            class="hidden md:inline-block px-3.5 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('recommendation.*') ? 'bg-primary/15 text-primary-dark font-bold' : 'text-gray-600 hover:text-primary hover:bg-primary/5' }}">
+                            class="hidden md:inline-block px-3.5 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('recommendation.*') ? 'bg-primary-subtle text-primary-dark font-bold' : 'text-gray-600 hover:text-primary hover:bg-primary-subtle/50' }}">
                             Katalog
                         </a>
                         <form method="POST" action="{{ route('logout') }}" class="inline-block ml-1">
@@ -76,11 +76,11 @@
                         </form>
                     @elseif(Auth::check() && Auth::user()->role === 'siswa')
                         <a href="{{ route('recommendation.index') }}"
-                            class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('recommendation.*') ? 'bg-primary/15 text-primary-dark font-bold' : 'text-gray-600 hover:text-primary hover:bg-primary/5' }}">
+                            class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('recommendation.*') ? 'bg-primary-subtle text-primary-dark font-bold' : 'text-gray-600 hover:text-primary hover:bg-primary-subtle/50' }}">
                             Rekomendasi
                         </a>
                         <a href="{{ route('questionnaire.index') }}"
-                            class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('questionnaire.*') ? 'bg-primary/15 text-primary-dark font-bold' : 'text-gray-600 hover:text-primary hover:bg-primary/5' }}">
+                            class="px-3.5 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('questionnaire.*') ? 'bg-primary-subtle text-primary-dark font-bold' : 'text-gray-600 hover:text-primary hover:bg-primary-subtle/50' }}">
                             Profil Saya
                         </a>
                         <form method="POST" action="{{ route('logout') }}" class="inline-block ml-1">
@@ -92,7 +92,7 @@
                         </form>
                     @else
                         <a href="{{ route('home') }}"
-                            class="hidden sm:inline-block px-3.5 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('home') ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary hover:bg-primary/5' }}">
+                            class="hidden sm:inline-block px-3.5 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('home') ? 'bg-primary-subtle text-primary-dark font-bold' : 'text-gray-600 hover:text-primary hover:bg-primary-subtle/50' }}">
                             Beranda
                         </a>
                         <x-button href="{{ route('login') }}" variant="ghost" size="sm" class="font-semibold">
@@ -137,7 +137,7 @@
     </main>
 
     <!-- Footer -->
-    <footer class="bg-white border-t border-gray-100/90 mt-auto">
+    <footer class="bg-white border-t border-gray-200/80 mt-auto">
         <div class="max-w-7xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-center pb-8 border-b border-gray-100">
                 <!-- Brand Description -->
@@ -163,6 +163,12 @@
                         <a href="{{ route('login') }}" class="hover:text-primary transition-colors">Masuk</a>
                         <a href="{{ route('register') }}" class="hover:text-primary transition-colors">Daftar</a>
                     @endauth
+                </div>
+
+                <!-- Mascot & Powered By Stamp -->
+                <div class="flex items-center justify-start md:justify-end gap-2.5 text-xs text-gray-500">
+                    <img src="{{ asset('images/mascot/Hat.png') }}" alt="" class="h-6 w-auto opacity-80">
+                    <span class="font-medium">Model AI <span class="font-bold text-gray-700">IndoBERT 768-D</span></span>
                 </div>
             </div>
 

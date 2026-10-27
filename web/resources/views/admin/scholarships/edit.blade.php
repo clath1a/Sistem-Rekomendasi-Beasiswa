@@ -27,17 +27,6 @@
             </x-alert>
         @endif
 
-        <div class="mb-6 p-4 rounded-2xl bg-purple-50/70 border border-primary/20 flex items-start gap-3">
-            <div class="w-6 h-6 rounded-lg bg-primary/15 text-primary flex items-center justify-center shrink-0 mt-0.5">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-            </div>
-            <div class="text-xs text-purple-900 leading-relaxed">
-                <span class="font-bold block mb-0.5">Otomatisasi Dataset & Retrain Model IndoBERT</span>
-                Menyimpan perubahan pada beasiswa ini secara otomatis akan menambahkan/menyinkronkan data terbaru ke dataset CSV (<code class="bg-white/80 px-1 py-0.5 rounded font-mono text-[11px]">data_beasiswa_clean.csv</code>), meregenerasi vektor semantik [CLS] 768-D, dan melatih ulang (<i>retrain</i>) model klasifikasi secara backend.
-            </div>
-        </div>
 
         <form action="{{ route('admin.scholarships.update', $beasiswa->idbeasiswa) }}" method="POST" class="space-y-6">
             @csrf
@@ -142,7 +131,7 @@
                     Batal
                 </x-button>
                 <x-button type="submit" variant="primary" size="md" class="font-bold">
-                    Simpan Perubahan & Retrain Model &rarr;
+                    Simpan &rarr;
                 </x-button>
             </div>
         </form>

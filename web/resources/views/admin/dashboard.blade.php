@@ -8,14 +8,12 @@
         <div class="rounded-2xl p-6 sm:p-8 text-white mb-8 bg-[#201A38] border border-gray-800">
             <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
                 <div>
-                    <span class="text-xs font-semibold uppercase tracking-wider text-primary-light block mb-1">
-                        Sistem Rekomendasi Beasiswa • Pusat Operasional
-                    </span>
+                   
                     <h1 class="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-2">
-                        Pusat Kendali Data & Inferensi AI
+                        Administrasi Sistem Rekomendasi Beasiswa
                     </h1>
                     <p class="text-gray-300 text-xs sm:text-sm max-w-2xl leading-relaxed">
-                        Pantau ketersediaan program beasiswa aktif, jalankan pipeline ekstraksi korpus IndoBERT (768-D), dan kelola akun pengguna dalam satu kendali terpusat.
+                        Untuk mengelola sistem rekomendasi beasiswa, model IndoBERT serta segala dataset program
                     </p>
                 </div>
 
@@ -45,60 +43,27 @@
                                 Ketersediaan Program Beasiswa
                             </h2>
                         </div>
-                        <span class="px-2.5 py-1 rounded text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                            Korpus Siap Inferensi
-                        </span>
+                        
                     </div>
 
-                    <!-- Hero Metric Split -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
-                        <div class="p-4 rounded-xl bg-gray-50/70 border border-gray-100">
-                            <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider block mb-1">
-                                Beasiswa Aktif Terbuka
+                    <!-- Hero Metric: Beasiswa Aktif (Ukuran Penuh Mengikuti Repositori Utama) -->
+                    <div class="w-full p-6 sm:p-7 rounded-2xl bg-gray-50/80 border border-gray-100 mb-6">
+                        <span class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-2">
+                            Beasiswa Aktif Terbuka
+                        </span>
+                        <div class="flex items-baseline gap-3">
+                            <span class="font-heading text-4xl sm:text-5xl lg:text-6xl font-extrabold text-gray-900 tracking-tight">
+                                {{ number_format($stats['beasiswa_aktif']) }}
                             </span>
-                            <div class="flex items-baseline gap-2">
-                                <span class="font-heading text-4xl sm:text-5xl font-extrabold text-gray-900 tracking-tight">
-                                    {{ number_format($stats['beasiswa_aktif']) }}
-                                </span>
-                                <span class="text-xs font-medium text-gray-500">
-                                    / {{ number_format($stats['total_beasiswa']) }} total
-                                </span>
-                            </div>
-                            <p class="text-xs text-emerald-700 font-medium mt-2">
+                            <span class="text-sm font-semibold text-gray-500">
+                                / {{ number_format($stats['total_beasiswa']) }} total program
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-2 mt-3">
+                            <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+                            <p class="text-xs sm:text-sm text-emerald-700 font-semibold">
                                 Program siap dicocokkan dengan profil siswa
                             </p>
-                        </div>
-
-                        <div class="p-4 rounded-xl bg-gray-50/70 border border-gray-100">
-                            <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider block mb-1">
-                                Status Pipeline AI
-                            </span>
-                            <div class="flex items-baseline gap-2">
-                                <span class="font-heading text-2xl font-extrabold text-primary-dark">
-                                    IndoBERT
-                                </span>
-                                <span class="text-xs font-mono text-gray-500">
-                                    768-D [CLS]
-                                </span>
-                            </div>
-                            <p class="text-xs text-gray-600 mt-2">
-                                Sinkronisasi representasi teks semantik aktif
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- Ratio Distribution -->
-                    @php
-                        $totalBeasiswa = max(1, $stats['total_beasiswa']);
-                        $pctAktif = round(($stats['beasiswa_aktif'] / $totalBeasiswa) * 100);
-                    @endphp
-                    <div class="space-y-2 mb-6">
-                        <div class="flex items-center justify-between text-xs font-semibold text-gray-600">
-                            <span>Rasio Program Aktif Terhadap Arsip</span>
-                            <span class="font-bold text-gray-900">{{ $pctAktif }}%</span>
-                        </div>
-                        <div class="w-full bg-gray-100 h-2 rounded-full overflow-hidden">
-                            <div class="bg-primary h-full rounded-full transition-all duration-500" style="width: {{ $pctAktif }}%"></div>
                         </div>
                     </div>
                 </div>
@@ -148,7 +113,7 @@
                         <div class="py-3.5 flex items-center justify-between">
                             <div>
                                 <span class="text-xs font-bold text-gray-700 block">Catatan Inferensi AI</span>
-                                <span class="text-xs text-gray-500">Perankingan kemiripan profil terhitung</span>
+                                <span class="text-xs text-gray-500">Perankingan kecocokan profil terhitung</span>
                             </div>
                             <span class="font-heading text-2xl font-extrabold text-primary-dark tabular-nums">
                                 {{ number_format($stats['total_rekomendasi']) }}
@@ -203,7 +168,11 @@
                             </div>
                             <div class="shrink-0">
                                 <a href="{{ route('admin.scholarships.edit', $b->idbeasiswa) }}"
-                                    class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-gray-50 border border-gray-200 text-gray-700 hover:bg-gray-100 hover:text-gray-900 transition-colors">
+                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-primary/10 text-primary-dark hover:bg-primary hover:text-white transition-all text-xs font-bold"
+                                    title="Edit Beasiswa">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                    </svg>
                                     Edit
                                 </a>
                             </div>

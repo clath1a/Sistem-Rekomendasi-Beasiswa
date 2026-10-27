@@ -94,7 +94,7 @@
                             <th class="py-3.5 px-4 sm:px-6">ID</th>
                             <th class="py-3.5 px-4">Nama Administrator</th>
                             <th class="py-3.5 px-4">Email</th>
-                            <th class="py-3.5 px-4 sm:px-6 text-right">Aksi</th>
+                            <th class="py-3.5 px-4 sm:px-6 text-center w-28">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100 text-xs sm:text-sm">
@@ -114,17 +114,23 @@
                                 <td class="py-4 px-4 text-gray-600 font-mono text-xs">
                                     {{ $admin->email }}
                                 </td>
-                                <td class="py-4 px-4 sm:px-6 text-right">
-                                    <div class="flex items-center justify-end gap-2">
+                                <td class="py-4 px-4 sm:px-6 text-center whitespace-nowrap">
+                                    <div class="inline-flex items-center gap-1.5">
                                         <a href="{{ route('admin.users.edit', ['user' => $admin->idusers, 'role' => 'admin']) }}" 
-                                           class="px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50 hover:text-primary transition-colors">
+                                           class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-primary/10 text-primary-dark hover:bg-primary hover:text-white transition-all text-xs font-bold"
+                                           title="Edit Administrator">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                            </svg>
                                             Edit
                                         </a>
                                         <form action="{{ route('admin.users.destroy', ['user' => $admin->idusers, 'role' => 'admin']) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus akun admin ini?');" class="inline">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="px-2.5 py-1.5 rounded-lg border border-red-200 text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors">
-                                                Hapus
+                                            <button type="submit" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 transition-colors cursor-pointer" title="Hapus Administrator">
+                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                                </svg>
                                             </button>
                                         </form>
                                     </div>
@@ -156,14 +162,14 @@
                             <th class="py-3.5 px-4">Email</th>
                             <th class="py-3.5 px-4">Pendidikan / Asal</th>
                             <th class="py-3.5 px-4">Peminatan</th>
-                            <th class="py-3.5 px-4 sm:px-6 text-right">Aksi</th>
+                            <th class="py-3.5 px-4 sm:px-6 text-center w-28">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100 text-xs sm:text-sm">
                         @forelse ($students as $student)
                             <tr class="hover:bg-gray-50/50 transition-colors">
                                 <td class="py-4 px-4 sm:px-6 font-mono text-xs text-gray-500">
-                                    #{{ $student->idusers }}
+                                     #{{ $student->idusers }}
                                 </td>
                                 <td class="py-4 px-4 font-bold text-gray-900">
                                     <div class="flex items-center gap-2">
@@ -181,21 +187,27 @@
                                     <div class="text-xs text-gray-400">{{ $student->asal_pendidikan ?? '-' }}</div>
                                 </td>
                                 <td class="py-4 px-4 text-gray-600">
-                                    <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
+                                    <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-medium bg-gray-100 text-gray-700">
                                         {{ $student->peminatan ?? 'Belum Diisi' }}
                                     </span>
                                 </td>
-                                <td class="py-4 px-4 sm:px-6 text-right">
-                                    <div class="flex items-center justify-end gap-2">
+                                <td class="py-4 px-4 sm:px-6 text-center whitespace-nowrap">
+                                    <div class="inline-flex items-center gap-1.5">
                                         <a href="{{ route('admin.users.edit', ['user' => $student->idusers, 'role' => 'siswa']) }}" 
-                                           class="px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50 hover:text-primary transition-colors">
+                                           class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-primary/10 text-primary-dark hover:bg-primary hover:text-white transition-all text-xs font-bold"
+                                           title="Edit Siswa">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                            </svg>
                                             Edit
                                         </a>
                                         <form action="{{ route('admin.users.destroy', ['user' => $student->idusers, 'role' => 'siswa']) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus akun siswa ini beserta riwayat rekomendasinya?');" class="inline">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="px-2.5 py-1.5 rounded-lg border border-red-200 text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors">
-                                                Hapus
+                                            <button type="submit" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 transition-colors cursor-pointer" title="Hapus Siswa">
+                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                                </svg>
                                             </button>
                                         </form>
                                     </div>

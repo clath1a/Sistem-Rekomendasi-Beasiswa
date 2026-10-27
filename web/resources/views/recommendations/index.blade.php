@@ -5,7 +5,8 @@
 @section('content')
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <!-- Header Banner Card (Solid, No Gradients, No Shadows) -->
-        <div class="bg-white rounded-2xl border border-gray-200/90 p-6 sm:p-8 md:p-10 mb-8 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div
+            class="bg-white rounded-2xl border border-gray-200/90 p-6 sm:p-8 md:p-10 mb-8 flex flex-col md:flex-row items-center justify-between gap-6">
             <div class="max-w-2xl">
                 <span class="text-xs font-semibold uppercase tracking-wider text-primary-dark block mb-1">
                     Hasil Analisis Kecocokan AI IndoBERT
@@ -14,7 +15,8 @@
                     Rekomendasi Beasiswa Terpilih
                 </h1>
                 <p class="text-gray-600 text-xs sm:text-sm md:text-base leading-relaxed mb-4">
-                    Peringkat beasiswa ini dipadukan dari representasi semantik IndoBERT dengan preferensi kota asal, wilayah/kampus tujuan studi, serta kondisi ekonomi & prestasi Anda.
+                    Peringkat beasiswa ini dipadukan dari representasi semantik IndoBERT dengan preferensi kota asal,
+                    wilayah/kampus tujuan studi, serta kondisi ekonomi & prestasi Anda.
                 </p>
 
                 <div class="flex flex-wrap items-center gap-3">
@@ -46,7 +48,8 @@
                         Daftar Rekomendasi
                     </h2>
                     @if($recommendations->isNotEmpty())
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-bold bg-primary/10 text-primary-dark border border-primary/20">
+                        <span
+                            class="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-bold bg-primary/10 text-primary-dark border border-primary/20">
                             {{ $recommendations->count() }} Program Tersedia
                         </span>
                     @endif
@@ -54,8 +57,9 @@
             </div>
 
             @if($recommendations->isNotEmpty())
-                <div class="hidden sm:inline-flex items-center text-xs font-medium text-gray-600 bg-gray-50 border border-gray-200 rounded-lg px-3 py-1.5 shrink-0">
-                    <span>Terurut dari skor kemiripan tertinggi</span>
+                <div
+                    class="hidden sm:inline-flex items-center text-xs font-medium text-gray-600 bg-gray-50 border border-gray-200 rounded-lg px-3 py-1.5 shrink-0">
+                    <span>Terurut dari skor kecocokan tertinggi</span>
                 </div>
             @endif
         </div>
@@ -78,9 +82,11 @@
                 <div class="flex flex-col md:flex-row gap-6 items-start">
                     <!-- Top Match Poster/Badge -->
                     <div class="w-full md:w-72 shrink-0">
-                        <div class="relative h-44 rounded-xl bg-gray-100 border border-gray-200 overflow-hidden flex items-center justify-center">
+                        <div
+                            class="relative h-44 rounded-xl bg-gray-100 border border-gray-200 overflow-hidden flex items-center justify-center">
                             @if(!empty($topMatch->poster_url))
-                                <img src="{{ $topMatch->poster_url }}" alt="{{ $topMatch->nama_beasiswa }}" class="w-full h-full object-cover">
+                                <img src="{{ $topMatch->poster_url }}" alt="{{ $topMatch->nama_beasiswa }}"
+                                    class="w-full h-full object-cover">
                             @else
                                 <span class="font-heading font-extrabold text-4xl text-primary-dark">
                                     {{ substr($topMatch->nama_beasiswa ?? 'B', 0, 1) }}
@@ -98,12 +104,14 @@
                     <div class="flex-1 flex flex-col justify-between h-full">
                         <div>
                             <div class="flex flex-wrap items-center gap-2 mb-2">
-                                <span class="px-2.5 py-0.5 rounded text-xs font-semibold bg-gray-100 text-gray-800 border border-gray-200">
+                                <span
+                                    class="px-2.5 py-0.5 rounded text-xs font-semibold bg-gray-100 text-gray-800 border border-gray-200">
                                     {{ $topMatch->kategori ?? 'Umum' }}
                                 </span>
                                 @if(isset($topMatch->similarity_score))
-                                    <span class="px-2.5 py-0.5 rounded text-xs font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 font-mono">
-                                        Skor Kecocokan: {{ number_format((float)$topMatch->similarity_score, 1) }}%
+                                    <span
+                                        class="px-2.5 py-0.5 rounded text-xs font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 font-mono">
+                                        Skor Kecocokan: {{ number_format((float) $topMatch->similarity_score, 1) }}%
                                     </span>
                                 @endif
                             </div>
@@ -113,13 +121,15 @@
                             </h3>
 
                             <p class="text-xs sm:text-sm text-gray-500 font-medium mb-3">
-                                Penyelenggara: <span class="text-gray-800 font-semibold">{{ $topMatch->penyelenggara_beasiswa }}</span>
+                                Penyelenggara: <span
+                                    class="text-gray-800 font-semibold">{{ $topMatch->penyelenggara_beasiswa }}</span>
                             </p>
 
                             @if(!empty($topMatch->match_reasons) && count($topMatch->match_reasons) > 0)
                                 <div class="flex flex-wrap items-center gap-1.5 mb-3">
                                     @foreach($topMatch->match_reasons as $reason)
-                                        <span class="inline-flex items-center text-xs font-semibold px-2 py-0.5 rounded bg-purple-50 text-primary-dark border border-purple-200">
+                                        <span
+                                            class="inline-flex items-center text-xs font-semibold px-2 py-0.5 rounded bg-purple-50 text-primary-dark border border-purple-200">
                                             {{ $reason }}
                                         </span>
                                     @endforeach
@@ -135,10 +145,12 @@
 
                         <div class="pt-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
                             <span class="text-xs text-gray-500">
-                                Batas Pendaftaran: <span class="font-semibold text-gray-800">{{ !empty($topMatch->deadline_pendaftaran) ? date('d M Y', strtotime($topMatch->deadline_pendaftaran)) : 'Terbuka' }}</span>
+                                Batas Pendaftaran: <span
+                                    class="font-semibold text-gray-800">{{ !empty($topMatch->deadline_pendaftaran) ? date('d M Y', strtotime($topMatch->deadline_pendaftaran)) : 'Terbuka' }}</span>
                             </span>
                             @auth
-                                <x-button href="{{ route('scholarship.show', $topMatch->idbeasiswa) }}" variant="primary" size="sm" class="font-bold">
+                                <x-button href="{{ route('scholarship.show', $topMatch->idbeasiswa) }}" variant="primary" size="sm"
+                                    class="font-bold">
                                     Lihat Detail Beasiswa Utama &rarr;
                                 </x-button>
                             @else

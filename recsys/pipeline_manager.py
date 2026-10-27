@@ -747,42 +747,80 @@ def retrain_and_evaluate(scholarship_data: dict = None):
     """
     start_time = time.time()
 
-    # 1. Jika ada data beasiswa yang diedit, update atau tambahkan ke dataset CSV
+    # 1. Jika ada data beasiswa (batch list atau tunggal), update atau tambahkan sebagai row baru ke dataset CSV
     if scholarship_data:
-        nama = scholarship_data.get("nama_beasiswa", "")
-        kat = scholarship_data.get("kategori", "Beasiswa Prestasi")
-        deskripsi = scholarship_data.get("deskripsi_beasiswa", "")
-        kriteria = scholarship_data.get("kriteria_persyaratan", "")
-        kampus = scholarship_data.get("penyelenggara_beasiswa", "Umum")
-        link = scholarship_data.get("link_pendaftaran", "")
+        scholarship_list = scholarship_data.get("scholarships")
+        if scholarship_list and isinstance(scholarship_list, list):
+            df_clean = pd.read_csv(CSV_CLEAN_PATH) if os.path.exists(CSV_CLEAN_PATH) else pd.DataFrame(columns=["domain", "judul", "kategori", "url", "detail", "text_clean", "tokens"])
+            for s in scholarship_list:
+                nama = str(s.get("nama_beasiswa") or "").strip()
+                if not nama:
+                    continue
+                kat = str(s.get("kategori") or "Beasiswa Prestasi").strip()
+                deskripsi = str(s.get("deskripsi_beasiswa") or "").strip()
+                kriteria = str(s.get("kriteria_persyaratan") or "").strip()
+                kampus = str(s.get("penyelenggara_beasiswa") or "Umum").strip()
+                link = str(s.get("link_pendaftaran") or "").strip()
 
-        full_text = f"{nama} {kampus} {deskripsi} {kriteria}".strip()
-        text_clean = clean_text(full_text)
-        tokens = text_clean.split()
+                full_text = f"{nama} {kampus} {deskripsi} {kriteria}".strip()
+                text_clean = clean_text(full_text)
+                tokens = text_clean.split()
 
-        # Update baris jika ada judul yang sama, atau append baris baru
-        df_clean = pd.read_csv(CSV_CLEAN_PATH) if os.path.exists(CSV_CLEAN_PATH) else pd.DataFrame(columns=["domain", "judul", "kategori", "url", "detail", "text_clean", "tokens"])
+                matched_idx = df_clean[df_clean['judul'].str.lower() == nama.lower()].index
+                if len(matched_idx) > 0:
+                    df_clean.loc[matched_idx[0], 'kategori'] = kat
+                    df_clean.loc[matched_idx[0], 'detail'] = f"{deskripsi} | {kriteria}"
+                    df_clean.loc[matched_idx[0], 'text_clean'] = text_clean
+                    df_clean.loc[matched_idx[0], 'tokens'] = str(tokens)
+                    df_clean.loc[matched_idx[0], 'domain'] = kampus
+                    df_clean.loc[matched_idx[0], 'url'] = link
+                else:
+                    new_row = {
+                        "domain": kampus,
+                        "judul": nama,
+                        "kategori": kat,
+                        "url": link,
+                        "detail": f"{deskripsi} | {kriteria}",
+                        "text_clean": text_clean,
+                        "tokens": str(tokens)
+                    }
+                    df_clean = pd.concat([df_clean, pd.DataFrame([new_row])], ignore_index=True)
+            df_clean.to_csv(CSV_CLEAN_PATH, index=False, encoding="utf-8-sig")
+        elif scholarship_data.get("nama_beasiswa"):
+            nama = str(scholarship_data.get("nama_beasiswa") or "").strip()
+            kat = str(scholarship_data.get("kategori") or "Beasiswa Prestasi").strip()
+            deskripsi = str(scholarship_data.get("deskripsi_beasiswa") or "").strip()
+            kriteria = str(scholarship_data.get("kriteria_persyaratan") or "").strip()
+            kampus = str(scholarship_data.get("penyelenggara_beasiswa") or "Umum").strip()
+            link = str(scholarship_data.get("link_pendaftaran") or "").strip()
 
-        # Cek apakah judul sudah ada
-        matched_idx = df_clean[df_clean['judul'].str.lower() == nama.lower()].index
-        if len(matched_idx) > 0:
-            df_clean.loc[matched_idx[0], 'kategori'] = kat
-            df_clean.loc[matched_idx[0], 'detail'] = f"{deskripsi} | {kriteria}"
-            df_clean.loc[matched_idx[0], 'text_clean'] = text_clean
-            df_clean.loc[matched_idx[0], 'tokens'] = str(tokens)
-        else:
-            new_row = {
-                "domain": kampus,
-                "judul": nama,
-                "kategori": kat,
-                "url": link,
-                "detail": f"{deskripsi} | {kriteria}",
-                "text_clean": text_clean,
-                "tokens": str(tokens)
-            }
-            df_clean = pd.concat([df_clean, pd.DataFrame([new_row])], ignore_index=True)
+            full_text = f"{nama} {kampus} {deskripsi} {kriteria}".strip()
+            text_clean = clean_text(full_text)
+            tokens = text_clean.split()
 
-        df_clean.to_csv(CSV_CLEAN_PATH, index=False, encoding="utf-8-sig")
+            df_clean = pd.read_csv(CSV_CLEAN_PATH) if os.path.exists(CSV_CLEAN_PATH) else pd.DataFrame(columns=["domain", "judul", "kategori", "url", "detail", "text_clean", "tokens"])
+
+            matched_idx = df_clean[df_clean['judul'].str.lower() == nama.lower()].index
+            if len(matched_idx) > 0:
+                df_clean.loc[matched_idx[0], 'kategori'] = kat
+                df_clean.loc[matched_idx[0], 'detail'] = f"{deskripsi} | {kriteria}"
+                df_clean.loc[matched_idx[0], 'text_clean'] = text_clean
+                df_clean.loc[matched_idx[0], 'tokens'] = str(tokens)
+                df_clean.loc[matched_idx[0], 'domain'] = kampus
+                df_clean.loc[matched_idx[0], 'url'] = link
+            else:
+                new_row = {
+                    "domain": kampus,
+                    "judul": nama,
+                    "kategori": kat,
+                    "url": link,
+                    "detail": f"{deskripsi} | {kriteria}",
+                    "text_clean": text_clean,
+                    "tokens": str(tokens)
+                }
+                df_clean = pd.concat([df_clean, pd.DataFrame([new_row])], ignore_index=True)
+
+            df_clean.to_csv(CSV_CLEAN_PATH, index=False, encoding="utf-8-sig")
 
     # 2. Muat Dataset Bersih untuk Training
     if not os.path.exists(CSV_CLEAN_PATH):

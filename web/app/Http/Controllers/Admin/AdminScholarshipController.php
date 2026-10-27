@@ -120,9 +120,12 @@ class AdminScholarshipController extends Controller
 
         $validated['text_kriteria_combined'] = $combinedText;
 
-        Beasiswa::create($validated);
+        $beasiswa = Beasiswa::create($validated);
 
-        return redirect()->route('admin.scholarships.index')->with('success', 'Program beasiswa baru berhasil ditambahkan!');
+        // Pastikan langsung dicatat menjadi row dataset baru secara backend di CSV
+        $this->retrainService->syncBeasiswaToCsv($beasiswa);
+
+        return redirect()->route('admin.scholarships.index')->with('success', 'Program beasiswa baru berhasil ditambahkan dan dicatat ke row dataset CSV! Silakan klik tombol "Retrain Model AI" di pojok kanan atas tabel jika seluruh dataset telah siap.');
     }
 
     /**
@@ -166,23 +169,42 @@ class AdminScholarshipController extends Controller
 
         $beasiswa->update($validated);
 
-        // Otomatis sinkronisasi data beasiswa ke dataset CSV & retrain model IndoBERT di background
-        $retrainResult = $this->retrainService->syncAndRetrain($beasiswa, true);
+        // Sinkronisasikan pembaruan ke row dataset CSV (tanpa auto-retrain berat per-item)
+        $this->retrainService->syncBeasiswaToCsv($beasiswa);
 
+        return redirect()->route('admin.scholarships.index')->with(
+            'success', 
+            "Data beasiswa '{$beasiswa->nama_beasiswa}' berhasil diperbarui di database dan disinkronkan ke dataset CSV! Jika seluruh dataset yang ingin diedit telah selesai, silakan klik tombol 'Retrain Model AI' di pojok kanan atas tabel."
+        );
+    }
+
+    /**
+     * Retrain Seluruh Dataset Beasiswa
+     * Memastikan seluruh data baru dari database masuk sebagai row CSV dan di-retrain
+     */
+    public function retrainAll(Request $request)
+    {
+        $retrainResult = $this->retrainService->retrainAll();
+
+        $total = $retrainResult['total_dataset'] ?? Beasiswa::count();
         $acc = $retrainResult['val_accuracy'] ?? null;
         $f1 = $retrainResult['val_f1'] ?? null;
-        $msg = "Data beasiswa berhasil diperbarui! Dataset CSV telah otomatis diperbarui";
+        $syncInfo = $retrainResult['sync_info'] ?? [];
+        $newRows = $syncInfo['new_rows_added'] ?? 0;
+
+        $msg = "Retraining seluruh dataset selesai! Sebanyak {$total} program beasiswa telah disinkronkan ke dataset model IndoBERT.";
+        if ($newRows > 0) {
+            $msg .= " ({$newRows} program baru berhasil ditambahkan sebagai row dataset baru).";
+        }
         if ($acc !== null) {
-            $msg .= " dan model IndoBERT telah di-retrain ulang secara otomatis (Akurasi: {$acc}%, F1: {$f1}%).";
-        } else {
-            $msg .= " dan proses retraining model IndoBERT sedang berjalan di background.";
+            $msg .= " Akurasi validasi model: {$acc}%, F1-Score: {$f1}%.";
         }
 
         return redirect()->route('admin.scholarships.index')->with('success', $msg);
     }
 
     /**
-     * Retrain Manual Beasiswa
+     * Retrain Manual Beasiswa Tunggal (Fallback)
      */
     public function retrainManual($id)
     {
@@ -190,7 +212,7 @@ class AdminScholarshipController extends Controller
         $retrainResult = $this->retrainService->syncAndRetrain($beasiswa);
 
         $acc = $retrainResult['val_accuracy'] ?? 98.0;
-        return redirect()->back()->with('success', "Retraining model selesai! Akurasi validasi: {$acc}%.");
+        return redirect()->back()->with('success', "Retraining beasiswa selesai! Akurasi validasi: {$acc}%.");
     }
 
     /**

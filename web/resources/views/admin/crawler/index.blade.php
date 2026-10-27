@@ -67,11 +67,15 @@
                         </div>
                         <div class="flex items-center gap-2 pt-1">
                             <span class="text-gray-500 text-xs">Label Kategori:</span>
-                            <x-badge
-                                variant="{{ str_contains(strtolower($dataItem['kategori'] ?? ''), 'ekonomi') ? 'warning' : 'primary' }}"
-                                size="sm">
-                                {{ $dataItem['kategori'] ?? '-' }}
-                            </x-badge>
+                            @if(str_contains(strtolower($dataItem['kategori'] ?? ''), 'ekonomi'))
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                                    {{ $dataItem['kategori'] ?? '-' }}
+                                </span>
+                            @else
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold bg-purple-50 text-primary-dark border border-purple-200">
+                                    {{ $dataItem['kategori'] ?? '-' }}
+                                </span>
+                            @endif
                         </div>
                     </div>
 
@@ -310,75 +314,6 @@
                         </x-button>
                     </div>
                 </form>
-            </div>
-        </div>
-
-        <!-- RECENT SCHOLARSHIPS TABLE -->
-        <div class="bg-white rounded-2xl border border-gray-200/90 overflow-hidden">
-            <div class="p-6 border-b border-gray-100 flex items-center justify-between">
-                <div>
-                    <h3 class="font-heading text-base sm:text-lg font-extrabold text-gray-900">
-                        Beasiswa Terbaru dalam Database
-                    </h3>
-                    <p class="text-xs text-gray-500 mt-0.5">
-                        Data terkini yang telah masuk ke dalam alur inferensi sistem rekomendasi.
-                    </p>
-                </div>
-                <a href="{{ route('admin.scholarships.index') }}" class="text-xs font-bold text-primary hover:underline">
-                    Kelola Semua &rarr;
-                </a>
-            </div>
-
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-xs sm:text-sm">
-                    <thead>
-                        <tr
-                            class="bg-gray-50/80 border-b border-gray-100 text-gray-600 font-semibold uppercase tracking-wider text-[11px]">
-                            <th class="py-3 px-4">No</th>
-                            <th class="py-3 px-4">Institusi / Kampus</th>
-                            <th class="py-3 px-4">Judul Beasiswa</th>
-                            <th class="py-3 px-4">Kategori</th>
-                            <th class="py-3 px-4 text-center">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-100 text-gray-700">
-                        @forelse($recentScholarships as $idx => $b)
-                            <tr class="hover:bg-primary-subtle/20 transition-colors">
-                                <td class="py-3 px-4 font-medium text-gray-500">{{ $idx + 1 }}</td>
-                                <td class="py-3 px-4 font-semibold text-gray-900">{{ $b->penyelenggara_beasiswa ?? '-' }}</td>
-                                <td class="py-3 px-4">
-                                    <span class="font-bold text-gray-900 block max-w-sm truncate"
-                                        title="{{ $b->nama_beasiswa }}">
-                                        {{ $b->nama_beasiswa }}
-                                    </span>
-                                </td>
-                                <td class="py-3 px-4">
-                                    <x-badge
-                                        variant="{{ str_contains(strtolower($b->kategori), 'ekonomi') ? 'warning' : 'primary' }}"
-                                        size="sm">
-                                        {{ $b->kategori }}
-                                    </x-badge>
-                                </td>
-                                <td class="py-3 px-4 text-center whitespace-nowrap">
-                                    <a href="{{ route('admin.scholarships.edit', $b->idbeasiswa) }}"
-                                        class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-primary/10 hover:text-primary text-gray-700 text-xs font-semibold transition-colors">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                        </svg>
-                                        Edit & Retrain
-                                    </a>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="5" class="py-8 text-center text-gray-400 text-xs">
-                                    Belum ada data beasiswa yang tersimpan.
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
             </div>
         </div>
 

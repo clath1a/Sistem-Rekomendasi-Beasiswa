@@ -23,13 +23,13 @@
     $effectiveTextSize = $textSize ?? $defaultTextSize;
 @endphp
 
-<div {{ $attributes->merge(['class' => 'inline-flex items-center gap-2']) }}>
-    <div class="{{ $iconSizes }} rounded-lg bg-primary/15 flex items-center justify-center shrink-0">
+<div {{ $attributes->merge(['class' => 'inline-flex items-center gap-2.5 group select-none']) }}>
+    <div class="{{ $iconSizes }} rounded-xl bg-primary-subtle border border-primary/25 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-200 shadow-xs">
         <img src="{{ asset('images/mascot/Hat.png') }}" alt="Logo Bertsi" class="{{ $imgSizes }} w-auto object-contain select-none">
     </div>
     @if($showText)
-        <span class="font-heading font-extrabold {{ $effectiveTextSize }} text-primary-dark tracking-tight leading-none">
-            Bert<span class="text-secondary-dark">si</span>
+        <span class="font-heading font-extrabold {{ $effectiveTextSize }} text-gray-900 tracking-tight leading-none">
+            Bert<span class="text-primary-dark">si</span>
         </span>
     @endif
 </div>

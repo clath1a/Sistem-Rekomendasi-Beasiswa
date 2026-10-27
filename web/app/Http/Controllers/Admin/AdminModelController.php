@@ -267,6 +267,179 @@ class AdminModelController extends Controller
     }
 
     /**
+     * Edit / Update Model AI (Rename informasi & Up ulang file bobot model)
+     */
+    public function update(Request $request, $id)
+    {
+        $model = AiModel::findOrFail($id);
+
+        $request->validate([
+            'name' => 'required|string|max:120',
+            'folder_name' => 'required|string|max:80|regex:/^[a-zA-Z0-9_\-]+$/|unique:ai_models,folder_name,' . $model->id,
+            'version' => 'nullable|string|max:20',
+            'description' => 'nullable|string|max:500',
+            'model_file' => 'nullable|file|mimes:zip|max:614400', // Opsional, maks 600MB
+        ], [
+            'folder_name.regex' => 'Nama folder hanya boleh berisi huruf, angka, underscore (_), atau strip (-).',
+            'folder_name.unique' => 'Folder model dengan nama tersebut sudah digunakan oleh model lain.',
+            'model_file.mimes' => 'File model harus dalam format arsip .ZIP.',
+            'model_file.max' => 'Ukuran file ZIP maksimal 600MB.',
+        ]);
+
+        $oldFolderName = $model->folder_name;
+        $newFolderName = trim($request->input('folder_name'));
+        $modelsBasePath = base_path('../recsys/models');
+        $oldPath = $modelsBasePath . '/' . $oldFolderName;
+        $newPath = $modelsBasePath . '/' . $newFolderName;
+
+        // 1. Rename folder fisik jika nama folder diubah
+        if ($oldFolderName !== $newFolderName) {
+            if (File::exists($newPath) && strtolower($oldFolderName) !== strtolower($newFolderName)) {
+                return redirect()->back()->with('error', "Folder '{$newFolderName}' sudah ada di direktori recsys/models. Gunakan nama folder lain.");
+            }
+
+            if (File::exists($oldPath)) {
+                File::moveDirectory($oldPath, $newPath);
+            } else {
+                File::makeDirectory($newPath, 0755, true);
+            }
+
+            // Jika model ini sedang aktif, perbarui active_model.json
+            if ($model->is_active) {
+                $activeConfigFile = base_path('../recsys/active_model.json');
+                try {
+                    File::put($activeConfigFile, json_encode([
+                        'active_model' => $newFolderName,
+                        'updated_at' => now()->toIso8601String(),
+                    ], JSON_PRETTY_PRINT));
+                } catch (\Exception $e) {
+                    Log::warning("Gagal menulis active_model.json saat rename folder: " . $e->getMessage());
+                }
+            }
+        }
+
+        $targetDir = $newPath;
+        if (!File::exists($targetDir)) {
+            File::makeDirectory($targetDir, 0755, true);
+        }
+
+        $fileUploaded = false;
+
+        // 2. Up Ulang File Model (.ZIP) jika ada file baru diunggah
+        if ($request->hasFile('model_file')) {
+            $file = $request->file('model_file');
+            $zipPath = $file->getRealPath();
+
+            $zip = new ZipArchive();
+            if ($zip->open($zipPath) !== true) {
+                return redirect()->back()->with('error', 'Gagal membuka file arsip ZIP. Pastikan file tidak rusak.');
+            }
+
+            // Ekstrak ke folder target (menimpa file lama)
+            $zip->extractTo($targetDir);
+            $zip->close();
+            $fileUploaded = true;
+        }
+
+        // 3. Hitung ulang ukuran dan periksa validitas file di folder
+        $files = File::files($targetDir);
+        $hasConfig = false;
+        $hasWeights = false;
+        $totalBytes = 0;
+
+        foreach ($files as $f) {
+            $fname = $f->getFilename();
+            $totalBytes += $f->getSize();
+            if ($fname === 'config.json') $hasConfig = true;
+            if (str_ends_with($fname, '.safetensors') || str_ends_with($fname, '.bin')) $hasWeights = true;
+        }
+
+        // Cek jika terekstrak dalam nested single directory
+        if (!$hasConfig) {
+            $subdirs = File::directories($targetDir);
+            if (count($subdirs) === 1) {
+                $nestedDir = $subdirs[0];
+                $nestedFiles = File::files($nestedDir);
+                foreach ($nestedFiles as $nf) {
+                    File::move($nf->getPathname(), $targetDir . '/' . $nf->getFilename());
+                    if ($nf->getFilename() === 'config.json') $hasConfig = true;
+                    if (str_ends_with($nf->getFilename(), '.safetensors') || str_ends_with($nf->getFilename(), '.bin')) $hasWeights = true;
+                }
+                File::deleteDirectory($nestedDir);
+            }
+        }
+
+        $sizeMb = round($totalBytes / (1024 * 1024), 2);
+        $isValid = $hasConfig && $hasWeights;
+
+        $hiddenSize = $model->hidden_size ?: 768;
+        $configPath = $targetDir . '/config.json';
+        if (File::exists($configPath)) {
+            try {
+                $cJson = json_decode(File::get($configPath), true);
+                if (isset($cJson['hidden_size'])) {
+                    $hiddenSize = (int)$cJson['hidden_size'];
+                }
+            } catch (\Exception $e) {
+                // Gunakan default
+            }
+        }
+
+        // 4. Update data di database
+        $model->update([
+            'name' => $request->input('name'),
+            'folder_name' => $newFolderName,
+            'description' => $request->input('description') ?? $model->description,
+            'version' => $request->input('version') ?? $model->version,
+            'hidden_size' => $hiddenSize,
+            'size_mb' => $sizeMb > 0 ? $sizeMb : $model->size_mb,
+            'is_valid' => $isValid,
+        ]);
+
+        // 5. Jika model yang diedit adalah model aktif dan ada file baru atau folder ganti nama, reload FastAPI jika online
+        if ($model->is_active && ($fileUploaded || $oldFolderName !== $newFolderName)) {
+            try {
+                Http::timeout(20)->post("{$this->recsysUrl}/models/switch", [
+                    'model_name' => $newFolderName,
+                ]);
+            } catch (\Exception $e) {
+                Log::info("Gagal reload FastAPI saat update model: " . $e->getMessage());
+            }
+        }
+
+        $msg = "Model '{$model->name}' berhasil diperbarui.";
+        if ($fileUploaded) {
+            $msg .= " File model berhasil diunggah ulang dan diekstrak ({$sizeMb} MB).";
+        }
+
+        return redirect()->route('admin.models.index')->with('success', $msg);
+    }
+
+    /**
+     * Hapus Model dari Database dan Folder Fisik
+     */
+    public function destroy($id)
+    {
+        $model = AiModel::findOrFail($id);
+
+        if ($model->is_active) {
+            return redirect()->back()->with('error', 'Model yang sedang aktif tidak dapat dihapus. Silakan jadikan model lain sebagai model aktif terlebih dahulu.');
+        }
+
+        // Hapus folder fisik jika ada
+        $folderPath = base_path('../recsys/models/' . $model->folder_name);
+        if (File::exists($folderPath)) {
+            File::deleteDirectory($folderPath);
+        }
+
+        $modelName = $model->name;
+        $model->delete();
+
+        return redirect()->route('admin.models.index')
+            ->with('success', "Model '{$modelName}' dan foldernya berhasil dihapus.");
+    }
+
+    /**
      * Endpoint Pengujian Inferensi Singkat Model (Test Endpoint)
      */
     public function testInference(Request $request)

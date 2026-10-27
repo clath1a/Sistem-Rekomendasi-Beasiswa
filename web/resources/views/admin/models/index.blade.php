@@ -46,129 +46,6 @@
         </div>
     @endif
 
-    <!-- Asymmetric Section: 1 Dominant Card (Active Model) + 1 Compact Status Panel -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
-        
-        <!-- Primary Dominant Card: Currently Active Model -->
-        <div class="lg:col-span-2 bg-slate-900 text-white rounded-2xl p-6 sm:p-8 flex flex-col justify-between border border-slate-800">
-            <div>
-                <div class="flex items-center justify-between gap-4 pb-4 border-b border-slate-800">
-                    <div>
-                        <span class="text-xs font-bold uppercase tracking-wider text-primary-light">Model Rekomendasi Aktif</span>
-                        <h2 class="text-xl sm:text-2xl font-black text-white mt-1">
-                            {{ $activeModel ? $activeModel->name : 'Belum Ada Model Aktif' }}
-                        </h2>
-                    </div>
-                    @if($activeModel)
-                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                            Aktif Digunakan Siswa
-                        </span>
-                    @endif
-                </div>
-
-                <p class="text-sm text-slate-300 mt-4 leading-relaxed">
-                    {{ $activeModel ? $activeModel->description : 'Silakan pilih model dari daftar di bawah untuk mengaktifkan perhitungan skor rekomendasi beasiswa.' }}
-                </p>
-
-                <!-- Model Technical Specs -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 pt-6 border-t border-slate-800">
-                    <div>
-                        <p class="text-xs text-slate-400">Direktori Folder</p>
-                        <p class="text-sm font-mono font-bold text-slate-100 truncate mt-0.5" title="{{ $activeModel->folder_name ?? '-' }}">
-                            {{ $activeModel->folder_name ?? '-' }}
-                        </p>
-                    </div>
-                    <div>
-                        <p class="text-xs text-slate-400">Ukuran Bobot Model</p>
-                        <p class="text-sm font-bold text-slate-100 mt-0.5">
-                            {{ $activeModel && $activeModel->size_mb ? $activeModel->size_mb . ' MB' : '~497 MB' }}
-                        </p>
-                    </div>
-                    <div>
-                        <p class="text-xs text-slate-400">Dimensi Embedding</p>
-                        <p class="text-sm font-bold text-slate-100 mt-0.5">
-                            {{ $activeModel->hidden_size ?? 768 }} Dimensi [CLS]
-                        </p>
-                    </div>
-                    <div>
-                        <p class="text-xs text-slate-400">Komputasi Device</p>
-                        <p class="text-sm font-bold uppercase text-slate-100 mt-0.5">
-                            {{ $recsysStatus['device'] ?? 'CPU' }}
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Card Footer: Quick Actions -->
-            <div class="mt-8 pt-6 border-t border-slate-800 flex flex-wrap items-center justify-between gap-4">
-                <div class="text-xs text-slate-400">
-                    Terakhir diaktifkan: <span class="text-slate-200 font-semibold">{{ $activeModel && $activeModel->last_used_at ? $activeModel->last_used_at->diffForHumans() : 'Sejak awal' }}</span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="testActiveModel()" class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition-colors">
-                        Uji Inferensi Model
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Secondary Control Panel: Machine Status & Unregistered Folders -->
-        <div class="bg-white rounded-2xl p-6 border border-slate-200 flex flex-col justify-between space-y-6">
-            <div>
-                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 pb-3 border-b border-slate-100">
-                    Status Server AI & Disk
-                </h3>
-                
-                <div class="space-y-4 mt-4">
-                    <div class="flex items-center justify-between py-2 border-b border-slate-100 text-sm">
-                        <span class="text-slate-600">Status FastAPI RecSys</span>
-                        @if($recsysStatus['online'])
-                            <span class="font-bold text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded text-xs">ONLINE (Port 8001)</span>
-                        @else
-                            <span class="font-bold text-rose-600 bg-rose-50 px-2.5 py-0.5 rounded text-xs">OFFLINE</span>
-                        @endif
-                    </div>
-                    <div class="flex items-center justify-between py-2 border-b border-slate-100 text-sm">
-                        <span class="text-slate-600">Model di Memori Python</span>
-                        <span class="font-mono text-xs font-bold text-slate-800 truncate max-w-36" title="{{ $recsysStatus['active_model'] ?? 'None' }}">
-                            {{ $recsysStatus['active_model'] ?? 'Belum dimuat' }}
-                        </span>
-                    </div>
-                    <div class="flex items-center justify-between py-2 border-b border-slate-100 text-sm">
-                        <span class="text-slate-600">Total Model Terdaftar</span>
-                        <span class="font-bold text-slate-900">{{ $models->count() }} Model</span>
-                    </div>
-                </div>
-
-                @if(!empty($unregisteredFolders))
-                    <div class="mt-6 p-3 bg-amber-50 border border-amber-200 rounded-xl">
-                        <p class="text-xs font-bold text-amber-900">Ditemukan Folder Belum Terdaftar:</p>
-                        <ul class="text-xs text-amber-800 mt-1 list-disc list-inside space-y-0.5">
-                            @foreach($unregisteredFolders as $uf)
-                                <li class="font-mono">{{ $uf }}</li>
-                            @endforeach
-                        </ul>
-                        <form action="{{ route('admin.models.scan') }}" method="POST" class="mt-2">
-                            @csrf
-                            <button type="submit" class="text-xs font-bold text-primary hover:text-primary-dark underline">
-                                Daftarkan folder ini sekarang &rarr;
-                            </button>
-                        </form>
-                    </div>
-                @else
-                    <div class="mt-6 p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-600">
-                        Semua folder di <code class="font-mono bg-white px-1 py-0.5 rounded text-slate-800">recsys/models/</code> telah tersinkronisasi sempurna dengan sistem database.
-                    </div>
-                @endif
-            </div>
-
-            <div class="pt-4 border-t border-slate-100 text-xs text-slate-500">
-                Pilihan model aktif hanya dapat diubah oleh Admin. Siswa otomatis menerima rekomendasi dari model aktif ini.
-            </div>
-        </div>
-
-    </div>
-
     <!-- Models List Section -->
     <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
         <div class="p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -234,19 +111,53 @@
                                     </span>
                                 @endif
                             </td>
-                            <td class="py-4 px-6 text-right space-x-2">
-                                @if(!$model->is_active)
-                                    <form action="{{ route('admin.models.switch', $model->id) }}" method="POST" class="inline" onsubmit="return confirm('Ganti model aktif ke {{ $model->name }}?');">
-                                        @csrf
-                                        <x-button type="submit" variant="primary" size="sm" class="font-bold text-xs">
-                                            Jadikan Model Aktif
-                                        </x-button>
-                                    </form>
-                                @else
-                                    <button type="button" disabled class="px-3 py-1.5 text-xs font-semibold text-slate-400 bg-slate-100 rounded-lg cursor-not-allowed">
-                                        Sedang Digunakan
+                            <td class="py-4 px-6 text-right">
+                                <div class="inline-flex items-center justify-end gap-1.5">
+                                    @if(!$model->is_active)
+                                        <form action="{{ route('admin.models.switch', $model->id) }}" method="POST" class="inline" onsubmit="return confirm('Ganti model aktif ke {{ $model->name }}?');">
+                                            @csrf
+                                            <x-button type="submit" variant="primary" size="sm" class="font-bold text-xs">
+                                                Jadikan Aktif
+                                            </x-button>
+                                        </form>
+                                    @else
+                                        <span class="inline-flex items-center px-2.5 py-1 text-xs font-semibold text-primary-dark bg-primary/10 rounded-lg">
+                                            Sedang Digunakan
+                                        </span>
+                                    @endif
+
+                                    <button 
+                                        type="button" 
+                                        onclick="openEditModal({{ json_encode([
+                                            'id' => $model->id,
+                                            'name' => $model->name,
+                                            'folder_name' => $model->folder_name,
+                                            'version' => $model->version,
+                                            'description' => $model->description,
+                                            'size_mb' => $model->size_mb,
+                                            'is_active' => (bool)$model->is_active,
+                                        ]) }})"
+                                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 transition-colors text-xs font-bold" 
+                                        title="Edit & Up Ulang Model"
+                                    >
+                                        <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                        </svg>
+                                        Edit
                                     </button>
-                                @endif
+
+                                    @if(!$model->is_active)
+                                        <form action="{{ route('admin.models.destroy', $model->id) }}" method="POST" onsubmit="return confirm('Hapus model \'{{ $model->name }}\' beserta foldernya di recsys/models?');" class="inline">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 transition-colors cursor-pointer" title="Hapus Model">
+                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                                </svg>
+                                            </button>
+                                        </form>
+                                    @endif
+                                </div>
                             </td>
                         </tr>
                     @empty
@@ -381,6 +292,79 @@
     </div>
 </div>
 
+<!-- Modal: Edit & Up Ulang Model -->
+<div id="editModelModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm overflow-y-auto p-4 sm:p-6" onclick="if(event.target === this) closeEditModal()">
+    <div class="min-h-full flex items-center justify-center py-6">
+        <div class="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] flex flex-col border border-slate-200 shadow-2xl relative" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between p-6 pb-4 border-b border-slate-200 shrink-0">
+                <div>
+                    <h3 class="text-lg font-extrabold text-slate-900">Edit & Up Ulang Model AI</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Ubah nama, versi, deskripsi, atau unggah ulang file bobot model (.zip)</p>
+                </div>
+                <button type="button" onclick="closeEditModal()" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 flex items-center justify-center text-lg font-bold transition-colors">&times;</button>
+            </div>
+
+            <form id="editModelForm" method="POST" enctype="multipart/form-data" class="flex flex-col grow overflow-hidden">
+                @csrf
+                @method('PUT')
+                <div class="p-6 overflow-y-auto space-y-4 grow">
+                    <!-- Alert Notice jika model sedang aktif -->
+                    <div id="editActiveBadgeNotice" class="hidden bg-primary/10 border border-primary/20 text-primary-dark p-3 rounded-xl text-xs items-center gap-2">
+                        <svg class="w-4 h-4 shrink-0 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span>Model ini sedang <strong>Aktif</strong>. Perubahan nama folder atau up ulang file bobot akan otomatis langsung dimuat ulang ke memori RecSys.</span>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Tampilan Model *</label>
+                        <input type="text" id="editName" name="name" required placeholder="Contoh: IndoBERT v2 Beasiswa Khusus Sains" class="w-full text-xs p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-primary outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Folder (recsys/models/...) *</label>
+                        <input type="text" id="editFolderName" name="folder_name" required pattern="^[a-zA-Z0-9_\-]+$" placeholder="Contoh: indobert_sains_v2" class="w-full text-xs p-2.5 border border-slate-200 rounded-xl font-mono focus:ring-2 focus:ring-primary outline-none">
+                        <span class="text-[11px] text-slate-500 mt-1 block">Jika nama folder diubah, folder di sistem recsys/models akan otomatis di-rename.</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Versi Model</label>
+                            <input type="text" id="editVersion" name="version" placeholder="1.0" class="w-full text-xs p-2.5 border border-slate-200 rounded-xl outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">
+                                Up Ulang File (.ZIP)
+                                <span class="text-slate-400 font-normal">(Opsional)</span>
+                            </label>
+                            <input type="file" name="model_file" accept=".zip" class="w-full text-xs p-1.5 border border-slate-200 rounded-xl outline-none">
+                        </div>
+                    </div>
+                    <div class="text-[11px] text-slate-600 bg-slate-50 p-2.5 rounded-lg border border-slate-200 space-y-1">
+                        <p class="font-bold text-slate-800">Petunjuk Up Ulang Bobot:</p>
+                        <p>Kosongkan input file .ZIP jika hanya ingin rename nama/deskripsi. Unggah file .ZIP baru jika ingin menimpa bobot model lama dengan hasil training baru.</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Deskripsi Singkat</label>
+                        <textarea id="editDescription" name="description" rows="3" placeholder="Catatan arsitektur, parameter, atau metodologi pelatihan model..." class="w-full text-xs p-2.5 border border-slate-200 rounded-xl outline-none"></textarea>
+                    </div>
+                </div>
+
+                <!-- Footer Action Buttons (pinned at bottom) -->
+                <div class="flex items-center justify-end gap-2.5 p-4 sm:px-6 bg-slate-50 border-t border-slate-200 rounded-b-2xl shrink-0">
+                    <x-button type="button" variant="outline" size="sm" onclick="closeEditModal()">
+                        Batal
+                    </x-button>
+                    <x-button type="submit" variant="primary" size="sm" class="font-bold">
+                        Simpan
+                    </x-button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <script>
 function testActiveModel() {
     const modal = document.getElementById('testInferenceModal');
@@ -407,11 +391,41 @@ function closeUploadModal() {
     document.body.classList.remove('overflow-hidden');
 }
 
+function openEditModal(model) {
+    const modal = document.getElementById('editModelModal');
+    const form = document.getElementById('editModelForm');
+    form.action = "{{ url('admin/models') }}/" + model.id;
+
+    document.getElementById('editName').value = model.name || '';
+    document.getElementById('editFolderName').value = model.folder_name || '';
+    document.getElementById('editVersion').value = model.version || '';
+    document.getElementById('editDescription').value = model.description || '';
+
+    const activeNotice = document.getElementById('editActiveBadgeNotice');
+    if (model.is_active) {
+        activeNotice.classList.remove('hidden');
+        activeNotice.classList.add('flex');
+    } else {
+        activeNotice.classList.add('hidden');
+        activeNotice.classList.remove('flex');
+    }
+
+    modal.classList.remove('hidden');
+    document.body.classList.add('overflow-hidden');
+}
+
+function closeEditModal() {
+    const modal = document.getElementById('editModelModal');
+    modal.classList.add('hidden');
+    document.body.classList.remove('overflow-hidden');
+}
+
 // Support Escape key to close modals
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
         closeTestModal();
         closeUploadModal();
+        closeEditModal();
     }
 });
 

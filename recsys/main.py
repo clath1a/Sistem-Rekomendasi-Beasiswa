@@ -29,6 +29,7 @@ try:
 except Exception:
     pass
 
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -39,10 +40,17 @@ from sklearn.metrics.pairwise import cosine_similarity
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger("recsys-indobert")
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    if "model_manager" in globals():
+        model_manager.load_model()
+    yield
+
 app = FastAPI(
     title="Scholarship Recommendation Engine (Fine-Tuned IndoBERT)",
     description="API Inferensi Rekomendasi Beasiswa menggunakan model IndoBERT hasil Fine-Tuning dan Cosine Similarity.",
-    version="2.0.0"
+    version="2.0.0",
+    lifespan=lifespan
 )
 
 app.add_middleware(
@@ -276,10 +284,6 @@ class IndoBERTModelManager:
 INITIAL_MODEL_NAME = get_persisted_active_model()
 model_manager = IndoBERTModelManager(INITIAL_MODEL_NAME)
 
-@app.on_event("startup")
-async def on_startup():
-    model_manager.load_model()
-
 # Request & Response Schemas
 class ScholarshipItem(BaseModel):
     id: int
@@ -458,6 +462,8 @@ class RetrainRequest(BaseModel):
     deskripsi_beasiswa: Optional[str] = ""
     kriteria_persyaratan: Optional[str] = ""
     link_pendaftaran: Optional[str] = ""
+    scholarships: Optional[List[dict]] = None
+    total: Optional[int] = None
 
 @app.get("/domains")
 def domains():

@@ -48,6 +48,7 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
     Route::resource('scholarships', AdminScholarshipController::class)->names('scholarships');
+    Route::post('scholarships/retrain-all', [AdminScholarshipController::class, 'retrainAll'])->name('scholarships.retrain-all');
     Route::post('scholarships/{id}/retrain', [AdminScholarshipController::class, 'retrainManual'])->name('scholarships.retrain');
     
     // Fitur Crawling Beasiswa (Manual & Pilihan Domain/Instansi Kampus)
@@ -66,6 +67,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('models/{id}/switch', [AdminModelController::class, 'switchModel'])->name('models.switch');
     Route::post('models/scan', [AdminModelController::class, 'scan'])->name('models.scan');
     Route::post('models/upload', [AdminModelController::class, 'upload'])->name('models.upload');
+    Route::put('models/{id}', [AdminModelController::class, 'update'])->name('models.update');
+    Route::delete('models/{id}', [AdminModelController::class, 'destroy'])->name('models.destroy');
     Route::post('models/test', [AdminModelController::class, 'testInference'])->name('models.test');
 });
 
