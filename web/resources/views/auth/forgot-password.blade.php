@@ -3,19 +3,14 @@
 @section('title', 'Ganti / Reset Password - Bertsi')
 
 @section('content')
-    <div class="min-h-[82vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="auth-container">
         <div class="max-w-md w-full">
             <x-card padding="lg" class="border-gray-200/90">
                 <!-- Header with Mascot -->
                 <div class="text-center mb-8">
-                    <div class="inline-block mb-3">
-                        <img src="{{ asset('images/mascot/Sad.png') }}" alt="Maskot Bertsi"
-                            class="h-16 w-auto object-contain select-none mx-auto">
-                    </div>
-
-                    <h2 class="font-heading text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
-                        Reset / Ganti Password
-                    </h2>
+                    <img src="{{ asset('images/mascot/Sad.png') }}" alt="Maskot Bertsi"
+                        class="h-16 w-auto object-contain select-none mx-auto mb-3">
+                    <h2 class="section-title">Reset / Ganti Password</h2>
                     <p class="mt-2 text-xs sm:text-sm text-gray-500 leading-relaxed">
                         Masukkan email akun Anda dan tentukan password baru yang ingin digunakan.
                     </p>
@@ -41,33 +36,9 @@
                     @csrf
 
                     <div class="space-y-4">
-                        <x-input 
-                            label="Alamat Email Terdaftar" 
-                            name="email" 
-                            type="email" 
-                            value="{{ old('email') }}"
-                            autocomplete="email" 
-                            placeholder="contoh: nama@email.com" 
-                            required 
-                        />
-
-                        <x-input 
-                            label="Password Baru" 
-                            name="password" 
-                            type="password" 
-                            autocomplete="new-password" 
-                            placeholder="Minimal 8 karakter" 
-                            required 
-                        />
-
-                        <x-input 
-                            label="Konfirmasi Password Baru" 
-                            name="password_confirmation" 
-                            type="password" 
-                            autocomplete="new-password" 
-                            placeholder="Ketik ulang password baru" 
-                            required 
-                        />
+                        <x-input label="Alamat Email Terdaftar" name="email" type="email" value="{{ old('email') }}" autocomplete="email" placeholder="contoh: nama@email.com" required />
+                        <x-input label="Password Baru" name="password" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter" required />
+                        <x-input label="Konfirmasi Password Baru" name="password_confirmation" type="password" autocomplete="new-password" placeholder="Ketik ulang password baru" required />
                     </div>
 
                     <div class="pt-2 space-y-3">

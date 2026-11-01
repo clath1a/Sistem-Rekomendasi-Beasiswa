@@ -24,8 +24,8 @@ class CheckQuestionnaire
                 return $next($request);
             }
 
-            // Jika siswa belum melengkapi jenjang pendidikan, arahkan ke kuesioner
-            if (empty($user->pendidikan_terakhir)) {
+            // Jika siswa belum melengkapi data asal sekolah / kota asal pada kuesioner, arahkan ke kuesioner
+            if (empty($user->asal_pendidikan) || empty($user->kota_asal)) {
                 return redirect('/kuisioner')->with('warning', 'Harap lengkapi data kuisioner profil Anda terlebih dahulu.');
             }
         }

@@ -3,12 +3,11 @@
 @section('title', 'Pusat Operasional Admin - Bertsi')
 
 @section('content')
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="page-container">
         <!-- Top Operational Header -->
-        <div class="rounded-2xl p-6 sm:p-8 text-white mb-8 bg-[#201A38] border border-gray-800">
+        <div class="rounded-2xl p-6 sm:p-8 text-white mb-8 bg-primary border">
             <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
                 <div>
-                   
                     <h1 class="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-2">
                         Administrasi Sistem Rekomendasi Beasiswa
                     </h1>
@@ -16,37 +15,21 @@
                         Untuk mengelola sistem rekomendasi beasiswa, model IndoBERT serta segala dataset program
                     </p>
                 </div>
-
-                <div class="flex flex-wrap items-center gap-3 shrink-0">
-                    <x-button href="{{ route('admin.models.index') }}" variant="white" size="md" class="font-semibold">
-                        <span>Model AI</span>
-                    </x-button>
-                    <x-button href="{{ route('admin.crawler.index') }}" variant="primary" size="md" class="font-bold">
-                        <span>Crawling Beasiswa Baru</span>
-                    </x-button>
-                    <x-button href="{{ route('admin.users.create') }}" variant="white" size="md" class="font-semibold">
-                        <span>Tambah Akun</span>
-                    </x-button>
-                </div>
             </div>
         </div>
 
-        <!-- Asymmetric Operational Metrics (1 Primary Dominant Card + Secondary Unified Summary) -->
+        <!-- Asymmetric Operational Metrics -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
-            <!-- 1 UTAMA (LEBIH BESAR): Repositori Program Beasiswa (7 Cols) -->
-            <div class="lg:col-span-7 bg-white rounded-2xl border border-gray-200/90 p-6 sm:p-8 flex flex-col justify-between">
+            <!-- 1 UTAMA: Repositori Program Beasiswa (7 Cols) -->
+            <div class="lg:col-span-7 surface-card sm:p-8 flex flex-col justify-between">
                 <div>
                     <div class="flex items-center justify-between pb-4 border-b border-gray-100 mb-6">
                         <div>
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-0.5">Repositori Utama</span>
-                            <h2 class="font-heading text-lg sm:text-xl font-extrabold text-gray-900">
-                                Ketersediaan Program Beasiswa
-                            </h2>
+                            <span class="section-tag-muted">Repositori Utama</span>
+                            <h2 class="card-title sm:text-xl">Ketersediaan Program Beasiswa</h2>
                         </div>
-                        
                     </div>
 
-                    <!-- Hero Metric: Beasiswa Aktif (Ukuran Penuh Mengikuti Repositori Utama) -->
                     <div class="w-full p-6 sm:p-7 rounded-2xl bg-gray-50/80 border border-gray-100 mb-6">
                         <span class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-2">
                             Beasiswa Aktif Terbuka
@@ -58,12 +41,6 @@
                             <span class="text-sm font-semibold text-gray-500">
                                 / {{ number_format($stats['total_beasiswa']) }} total program
                             </span>
-                        </div>
-                        <div class="flex items-center gap-2 mt-3">
-                            <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
-                            <p class="text-xs sm:text-sm text-emerald-700 font-semibold">
-                                Program siap dicocokkan dengan profil siswa
-                            </p>
                         </div>
                     </div>
                 </div>
@@ -79,16 +56,13 @@
             </div>
 
             <!-- SECONDARY PANEL: Statistik Pengguna & Inferensi (5 Cols) -->
-            <div class="lg:col-span-5 bg-white rounded-2xl border border-gray-200/90 p-6 sm:p-8 flex flex-col justify-between">
+            <div class="lg:col-span-5 surface-card sm:p-8 flex flex-col justify-between">
                 <div>
                     <div class="pb-4 border-b border-gray-100 mb-6">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-0.5">Ringkasan Sistem</span>
-                        <h2 class="font-heading text-lg sm:text-xl font-extrabold text-gray-900">
-                            Pengguna & Aktivitas Model
-                        </h2>
+                        <span class="section-tag-muted">Ringkasan Sistem</span>
+                        <h2 class="card-title sm:text-xl">Pengguna & Aktivitas Model</h2>
                     </div>
 
-                    <!-- Structured Metric List (No cloned cards, high hierarchy contrast) -->
                     <div class="divide-y divide-gray-100">
                         <div class="py-3.5 flex items-center justify-between">
                             <div>
@@ -121,34 +95,19 @@
                         </div>
                     </div>
                 </div>
-
-                <div class="pt-4 border-t border-gray-100 flex items-center justify-between text-xs">
-                    <a href="{{ route('admin.users.index') }}" class="font-bold text-gray-700 hover:text-primary transition-colors">
-                        Kelola Akun Pengguna &rarr;
-                    </a>
-                    <a href="{{ route('admin.models.index') }}" class="font-bold text-slate-700 hover:text-primary transition-colors">
-                        Model AI &rarr;
-                    </a>
-                    <a href="{{ route('admin.crawler.index') }}" class="font-bold text-primary hover:text-primary-dark transition-colors">
-                        Pipeline Crawling &rarr;
-                    </a>
-                </div>
             </div>
         </div>
 
         <!-- Asymmetric Management Sections -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <!-- Primary Section (7 Cols): Beasiswa Terkini -->
-            <div class="lg:col-span-7 bg-white rounded-2xl border border-gray-200/90 overflow-hidden">
+            <div class="lg:col-span-7 surface-card-flush">
                 <div class="p-6 border-b border-gray-100 flex items-center justify-between">
                     <div>
-                        <h3 class="font-heading font-bold text-base sm:text-lg text-gray-900">
-                            Pembaruan Beasiswa Terkini
-                        </h3>
+                        <h3 class="card-title">Pembaruan Beasiswa Terkini</h3>
                         <p class="text-xs text-gray-500 mt-0.5">Daftar beasiswa yang baru ditambahkan atau diperbarui</p>
                     </div>
-                    <a href="{{ route('admin.scholarships.index') }}"
-                        class="text-xs font-bold text-primary hover:text-primary-dark transition-colors">
+                    <a href="{{ route('admin.scholarships.index') }}" class="text-xs font-bold text-primary hover:text-primary-dark transition-colors">
                         Lihat Semua &rarr;
                     </a>
                 </div>
@@ -160,18 +119,15 @@
                                 <h4 class="font-bold text-sm text-gray-900 truncate">{{ $b->nama_beasiswa }}</h4>
                                 <div class="flex items-center gap-2 mt-1 text-xs text-gray-500">
                                     <span class="font-medium text-gray-700 truncate max-w-xs">{{ $b->penyelenggara_beasiswa ?? 'Umum' }}</span>
-                                    <span>•</span>
-                                    <span class="px-2 py-0.5 rounded text-[10px] font-semibold {{ str_contains(strtolower($b->kategori), 'ekonomi') ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-primary/10 text-primary-dark border border-primary/20' }}">
-                                        {{ $b->kategori }}
-                                    </span>
+                                    <span>&bull;</span>
+                                    <x-category-badge :category="$b->kategori" size="sm" />
                                 </div>
                             </div>
                             <div class="shrink-0">
-                                <a href="{{ route('admin.scholarships.edit', $b->idbeasiswa) }}"
-                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-primary/10 text-primary-dark hover:bg-primary hover:text-white transition-all text-xs font-bold"
-                                    title="Edit Beasiswa">
+                                <a href="{{ route('admin.scholarships.edit', $b->idbeasiswa) }}" class="btn-edit-sm" title="Edit Beasiswa">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                     </svg>
                                     Edit
                                 </a>
@@ -186,16 +142,13 @@
             </div>
 
             <!-- Secondary Section (5 Cols): Pengguna Siswa Terbaru -->
-            <div class="lg:col-span-5 bg-white rounded-2xl border border-gray-200/90 overflow-hidden">
+            <div class="lg:col-span-5 surface-card-flush">
                 <div class="p-6 border-b border-gray-100 flex items-center justify-between">
                     <div>
-                        <h3 class="font-heading font-bold text-base sm:text-lg text-gray-900">
-                            Registrasi Siswa Terbaru
-                        </h3>
+                        <h3 class="card-title">Registrasi Siswa Terbaru</h3>
                         <p class="text-xs text-gray-500 mt-0.5">Akun siswa yang baru bergabung</p>
                     </div>
-                    <a href="{{ route('admin.users.index') }}"
-                        class="text-xs font-bold text-primary hover:text-primary-dark transition-colors">
+                    <a href="{{ route('admin.users.index') }}" class="text-xs font-bold text-primary hover:text-primary-dark transition-colors">
                         Lihat Semua &rarr;
                     </a>
                 </div>
@@ -206,12 +159,11 @@
                             <div class="min-w-0 flex-1">
                                 <h4 class="font-bold text-sm text-gray-900 truncate">{{ $u->nama_lengkap }}</h4>
                                 <p class="text-xs text-gray-500 truncate mt-0.5">
-                                    {{ $u->email }} • <span class="text-gray-600">{{ $u->asal_pendidikan ?? 'Sekolah/Kampus' }}</span>
+                                    {{ $u->email }} &bull; <span class="text-gray-600">{{ $u->asal_pendidikan ?? 'Sekolah' }}</span>
                                 </p>
                             </div>
                             <div class="shrink-0">
-                                <a href="{{ route('admin.users.edit', ['user' => $u->idusers, 'role' => 'siswa']) }}"
-                                    class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-gray-50 border border-gray-200 text-gray-700 hover:bg-gray-100 hover:text-gray-900 transition-colors">
+                                <a href="{{ route('admin.users.edit', ['user' => $u->idusers, 'role' => 'siswa']) }}" class="btn-edit-sm">
                                     Edit
                                 </a>
                             </div>

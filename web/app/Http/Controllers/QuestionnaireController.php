@@ -25,7 +25,7 @@ class QuestionnaireController extends Controller
         $request->validate([
             'tanggal_lahir' => 'required|date',
             'kota_asal' => 'required|string|max:255',
-            'pendidikan_terakhir' => 'required|string|max:255',
+            'pendidikan_terakhir' => 'nullable|string|max:255',
             'asal_pendidikan' => 'required|string|max:255',
             'kota_tujuan_studi' => 'required|string|max:255',
             'kampus_tujuan' => 'nullable|string|max:255',
@@ -38,6 +38,7 @@ class QuestionnaireController extends Controller
         ]);
 
         $user = Auth::user();
+        $jenjangPendidikan = 'SMA/SMK';
         
         // Buat narasi profil terstruktur dalam bahasa Indonesia untuk embedding model Deep Learning IndoBERT
         $penyebabEkonomi = $request->kekurangan_ekonomi === 'ya' 
@@ -46,10 +47,10 @@ class QuestionnaireController extends Controller
 
         $narrative = [];
         $narrative[] = "Kota asal kelahiran atau domisili: " . $request->kota_asal . ".";
-        $narrative[] = "Jenjang pendidikan saat ini: " . $request->pendidikan_terakhir . " asal institusi " . $request->asal_pendidikan . ".";
-        $narrative[] = "Rencana studi lanjut menuju kota: " . $request->kota_tujuan_studi . ($request->kampus_tujuan ? ", perguruan tinggi: " . $request->kampus_tujuan : "") . ".";
+        $narrative[] = "Pendidikan saat ini: siswa SMA/SMK sederajat asal sekolah " . $request->asal_pendidikan . " (calon mahasiswa S1).";
+        $narrative[] = "Rencana studi lanjut S1 menuju kota: " . $request->kota_tujuan_studi . ($request->kampus_tujuan ? ", perguruan tinggi tujuan: " . $request->kampus_tujuan : "") . ".";
         $narrative[] = "Keberadaan keluarga di wilayah tujuan: " . ($request->ada_keluarga_di_tujuan === 'ya' ? 'Ada keluarga di daerah tujuan' : 'Tidak ada keluarga di daerah tujuan (merantau mandiri)') . ".";
-        $narrative[] = "Bidang minat dan program studi: " . $request->peminatan . ".";
+        $narrative[] = "Bidang minat dan program studi S1: " . $request->peminatan . ".";
 
         if ($request->kekurangan_ekonomi === 'ya') {
             $sebabText = match($penyebabEkonomi) {
@@ -77,7 +78,7 @@ class QuestionnaireController extends Controller
         $user->update([
             'tanggal_lahir' => $request->tanggal_lahir,
             'kota_asal' => $request->kota_asal,
-            'pendidikan_terakhir' => $request->pendidikan_terakhir,
+            'pendidikan_terakhir' => $jenjangPendidikan,
             'asal_pendidikan' => $request->asal_pendidikan,
             'kota_tujuan_studi' => $request->kota_tujuan_studi,
             'kampus_tujuan' => $request->kampus_tujuan,

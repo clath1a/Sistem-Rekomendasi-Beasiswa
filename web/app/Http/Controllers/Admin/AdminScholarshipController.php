@@ -204,18 +204,6 @@ class AdminScholarshipController extends Controller
     }
 
     /**
-     * Retrain Manual Beasiswa Tunggal (Fallback)
-     */
-    public function retrainManual($id)
-    {
-        $beasiswa = Beasiswa::findOrFail($id);
-        $retrainResult = $this->retrainService->syncAndRetrain($beasiswa);
-
-        $acc = $retrainResult['val_accuracy'] ?? 98.0;
-        return redirect()->back()->with('success', "Retraining beasiswa selesai! Akurasi validasi: {$acc}%.");
-    }
-
-    /**
      * Hapus Beasiswa dari Database
      */
     public function destroy($id)

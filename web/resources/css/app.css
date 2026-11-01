@@ -30,21 +30,177 @@
     --color-cream-light: #FCFAF7;
 }
 
-/* Glassmorphism utilities */
-.glass-card {
-    background: rgba(255, 255, 255, 0.88);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-}
-
-.glass-nav {
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-}
-
-/* Smooth transition defaults */
 * {
     scroll-behavior: smooth;
 }
 
+/* ==========================================================================
+   REUSABLE LAYOUT & COMPONENT CLASSES (See DESIGN.md)
+   ========================================================================== */
+
+/* 1. Page Containers */
+.page-container {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10;
+}
+
+.page-container-lg {
+    @apply max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10;
+}
+
+.page-container-md {
+    @apply max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10;
+}
+
+.page-container-sm {
+    @apply max-w-2xl mx-auto py-8 sm:py-12 px-4 sm:px-6 lg:px-8;
+}
+
+.auth-container {
+    @apply min-h-[82vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8;
+}
+
+/* 2. Cards & Surface Panels */
+.surface-card {
+    @apply bg-white rounded-2xl border border-gray-200/90 p-6 sm:p-8;
+}
+
+.surface-card-flush {
+    @apply bg-white rounded-2xl border border-gray-200/90 overflow-hidden;
+}
+
+.surface-panel {
+    @apply bg-gray-50/70 rounded-2xl p-6 border border-gray-200/80;
+}
+
+.banner-card {
+    @apply bg-white rounded-2xl border border-gray-200/90 p-6 sm:p-8 md:p-10 mb-8 flex flex-col md:flex-row items-center justify-between gap-6;
+}
+
+.spotlight-card {
+    @apply bg-white rounded-2xl border-2 border-primary/40 overflow-hidden p-6 sm:p-8 mb-8;
+}
+
+/* 3. Typography & Section Headings */
+.section-tag {
+    @apply text-xs font-bold uppercase tracking-wider text-primary-dark block mb-1;
+}
+
+.section-tag-muted {
+    @apply text-xs font-bold uppercase tracking-wider text-gray-500 block mb-1;
+}
+
+.section-title {
+    @apply font-heading text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight;
+}
+
+.card-title {
+    @apply font-heading text-lg sm:text-xl font-extrabold text-gray-900;
+}
+
+/* 4. Navigation Links */
+.nav-link {
+    @apply px-3.5 py-2 rounded-xl text-sm font-semibold transition-all text-gray-600 hover:text-primary hover:bg-primary-subtle/50;
+}
+
+.nav-link-active {
+    @apply px-3.5 py-2 rounded-xl text-sm font-bold transition-all bg-primary-subtle text-primary-dark;
+}
+
+/* 5. Forms, Questionnaire Wizard, & Interactive Option Cards */
+.step-icon-box {
+    @apply w-12 h-12 rounded-2xl bg-primary/15 text-primary flex items-center justify-center shrink-0;
+}
+
+.step-heading {
+    @apply font-heading text-xl sm:text-2xl font-extrabold text-gray-900 leading-tight;
+}
+
+.form-label {
+    @apply block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2;
+}
+
+.form-input-lg {
+    @apply w-full px-4 py-3.5 rounded-2xl border-2 border-gray-200 text-sm sm:text-base font-semibold focus:outline-hidden focus:border-primary focus:ring-4 focus:ring-primary/15 transition-all bg-gray-50/50;
+}
+
+.form-textarea-lg {
+    @apply w-full px-4 py-3.5 rounded-2xl border-2 border-gray-200 text-sm sm:text-base focus:outline-hidden focus:border-primary focus:ring-4 focus:ring-primary/15 transition-all bg-gray-50/50;
+}
+
+.quick-chip {
+    @apply text-xs px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 cursor-pointer transition-colors;
+}
+
+.quick-chip-primary {
+    @apply text-xs px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-primary-dark font-medium cursor-pointer transition-colors;
+}
+
+.option-card {
+    @apply p-4 rounded-2xl border-2 cursor-pointer transition-all duration-200 flex items-center justify-between select-none border-gray-200 bg-white hover:bg-gray-50;
+}
+
+.option-card-active {
+    @apply p-4 rounded-2xl border-2 cursor-pointer transition-all duration-200 flex items-center justify-between select-none border-primary bg-primary/5 text-primary shadow-xs;
+}
+
+.option-radio {
+    @apply w-5 h-5 rounded-full border-2 border-gray-300 flex items-center justify-center shrink-0;
+}
+
+.option-radio-active {
+    @apply w-5 h-5 rounded-full border-2 border-primary bg-primary text-white flex items-center justify-center shrink-0;
+}
+
+.sub-option-card {
+    @apply p-3.5 rounded-xl border-2 cursor-pointer transition-all duration-200 flex items-center justify-between select-none border-purple-200/80 bg-white/80 hover:bg-white hover:border-purple-300 text-gray-800;
+}
+
+.sub-option-card-active {
+    @apply p-3.5 rounded-xl border-2 cursor-pointer transition-all duration-200 flex items-center justify-between select-none border-primary bg-primary/5 text-primary-dark shadow-xs;
+}
+
+.sub-option-radio {
+    @apply w-4 h-4 rounded-full border-2 border-purple-300 flex items-center justify-center shrink-0;
+}
+
+.sub-option-radio-active {
+    @apply w-4 h-4 rounded-full border-2 border-primary bg-primary text-white flex items-center justify-center shrink-0;
+}
+
+/* 6. Filter Pills & Badges */
+.filter-pill {
+    @apply px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer bg-gray-100 text-gray-600 hover:bg-gray-200;
+}
+
+.filter-pill-active {
+    @apply px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer bg-primary text-white;
+}
+
+.reason-badge {
+    @apply inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded-lg bg-primary-subtle text-primary-dark border border-primary/20;
+}
+
+.score-badge {
+    @apply px-2.5 py-0.5 rounded text-xs font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 font-mono;
+}
+
+/* 7. Admin Tables & Action Buttons */
+.table-head {
+    @apply bg-gray-50/80 border-b border-gray-100 text-gray-600 font-semibold uppercase tracking-wider text-[11px];
+}
+
+.table-row {
+    @apply hover:bg-gray-50/70 transition-colors;
+}
+
+.table-cell {
+    @apply py-3.5 px-4;
+}
+
+.btn-edit-sm {
+    @apply inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-primary/10 text-primary-dark hover:bg-primary hover:text-white transition-all text-xs font-bold;
+}
+
+.btn-delete-sm {
+    @apply p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 transition-colors cursor-pointer;
+}

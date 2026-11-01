@@ -45,7 +45,7 @@ os.makedirs(torch_cache_dir, exist_ok=True)
 os.environ["TORCHINDUCTOR_CACHE_DIR"] = torch_cache_dir
 os.environ["TORCH_EXTENSIONS_DIR"] = torch_cache_dir
 
-MODEL_DIR = os.path.join(CURRENT_DIR, "models", "best_indobert_scholarship")
+MODEL_DIR = os.path.join(CURRENT_DIR, "models", "indobert_base_48_combination")
 CSV_CLEAN_PATH = os.path.join(DATA_DIR, "data_beasiswa_clean.csv")
 CSV_SCRAPED_PATH = os.path.join(DATA_DIR, "hasil_scraping_beasiswa.csv")
 CSV_EMBEDDED_PATH = os.path.join(DATA_DIR, "data_beasiswa_indobert_embedded.csv")
@@ -462,7 +462,6 @@ def load_indobert_pipeline():
     # Resolusi path model lokal dengan file bobot safetensors/bin
     candidate_dirs = [
         MODEL_DIR,
-        os.path.join(CURRENT_DIR, "models", "best_indobert_base_96_gridsearch"),
     ]
     resolved_dir = None
     for d in candidate_dirs:

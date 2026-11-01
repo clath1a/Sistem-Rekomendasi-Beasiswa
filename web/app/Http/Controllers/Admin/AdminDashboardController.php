@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Admin;
 use App\Models\Beasiswa;
 use App\Models\Rekomendasi;
 use App\Models\User;

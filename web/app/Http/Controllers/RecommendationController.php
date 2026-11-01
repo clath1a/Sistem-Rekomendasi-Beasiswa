@@ -39,4 +39,22 @@ class RecommendationController extends Controller
 
         return view('recommendations.index', compact('recommendations', 'user'));
     }
+
+    /**
+     * Hitung ulang rekomendasi berdasarkan data profil siswa yang tersimpan saat ini.
+     */
+    public function refresh(Request $request)
+    {
+        $user = Auth::user();
+
+        if ($user->role !== 'siswa') {
+            return redirect()->route('recommendation.index');
+        }
+
+        $this->recommendationService->generateRecommendationsForUser($user);
+
+        return redirect()
+            ->route('recommendation.index')
+            ->with('success', 'Rekomendasi berhasil diperbarui sesuai data profil terbaru Anda.');
+    }
 }

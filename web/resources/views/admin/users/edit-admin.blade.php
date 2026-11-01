@@ -3,71 +3,42 @@
 @section('title', 'Edit Akun Admin - Admin Bertsi')
 
 @section('content')
-<div class="max-w-xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-    <div class="mb-8">
-        <div class="flex items-center gap-2 mb-1">
-            <a href="{{ route('admin.users.index', ['role' => 'admin']) }}" class="text-xs font-semibold text-gray-500 hover:text-primary">&larr; Kembali ke Daftar Akun Admin</a>
-        </div>
-        <h1 class="font-heading text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
-            Edit Profil Administrator
-        </h1>
-        <p class="text-xs sm:text-sm text-gray-500 mt-1">
-            Perbarui data administrator: {{ $account->nama }}.
-        </p>
+    <div class="page-container-sm">
+        <x-page-header
+            title="Edit Profil Administrator"
+            subtitle="Perbarui data administrator: {{ $account->nama_lengkap }}."
+            backUrl="{{ route('admin.users.index', ['role' => 'admin']) }}"
+            backLabel="Kembali ke Daftar Akun Admin"
+        />
+
+        <x-card padding="lg" class="border-gray-200/90">
+            @if ($errors->any())
+                <x-alert type="danger" class="mb-6">
+                    <ul class="list-disc pl-4 space-y-1 text-xs">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </x-alert>
+            @endif
+
+            <form action="{{ route('admin.users.update-admin', $account->idusers) }}" method="POST" class="space-y-5">
+                @csrf
+                @method('PUT')
+
+                <x-input label="Nama Administrator *" name="nama" value="{{ old('nama', $account->nama_lengkap) }}" required />
+                <x-input label="Email Administrator *" name="email" type="email" value="{{ old('email', $account->email) }}" required />
+                <x-input label="Password Baru (Kosongkan jika tidak diubah)" name="password" type="password" placeholder="Minimal 6 karakter" />
+
+                <div class="pt-4 border-t border-gray-100 flex items-center justify-end gap-3">
+                    <x-button href="{{ route('admin.users.index', ['role' => 'admin']) }}" variant="outline" size="md">
+                        Batal
+                    </x-button>
+                    <x-button type="submit" variant="primary" size="md" class="font-bold">
+                        Perbarui Akun Admin &rarr;
+                    </x-button>
+                </div>
+            </form>
+        </x-card>
     </div>
-
-    <x-card padding="lg" class="border-gray-200/90">
-        @if ($errors->any())
-            <x-alert type="danger" class="mb-6">
-                <ul class="list-disc pl-4 space-y-1 text-xs">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </x-alert>
-        @endif
-
-        <form action="{{ route('admin.users.update-admin', $account->idusers) }}" method="POST" class="space-y-5">
-            @csrf
-            @method('PUT')
-
-            <div>
-                <x-input 
-                    label="Nama Administrator *" 
-                    name="nama" 
-                    value="{{ old('nama', $account->nama) }}" 
-                    required 
-                />
-            </div>
-
-            <div>
-                <x-input 
-                    label="Email Administrator *" 
-                    name="email" 
-                    type="email" 
-                    value="{{ old('email', $account->email) }}" 
-                    required 
-                />
-            </div>
-
-            <div>
-                <x-input 
-                    label="Password Baru (Kosongkan jika tidak diubah)" 
-                    name="password" 
-                    type="password" 
-                    placeholder="Minimal 6 karakter" 
-                />
-            </div>
-
-            <div class="pt-4 border-t border-gray-100 flex items-center justify-end gap-3">
-                <x-button href="{{ route('admin.users.index', ['role' => 'admin']) }}" variant="outline" size="md">
-                    Batal
-                </x-button>
-                <x-button type="submit" variant="primary" size="md" class="font-bold">
-                    Perbarui Akun Admin &rarr;
-                </x-button>
-            </div>
-        </form>
-    </x-card>
-</div>
 @endsection
