@@ -12,16 +12,6 @@
         />
 
         <x-card padding="lg" class="border-gray-200/90">
-            @if ($errors->any())
-                <x-alert type="danger" class="mb-6">
-                    <ul class="list-disc pl-4 space-y-1 text-xs">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </x-alert>
-            @endif
-
             <form action="{{ route('admin.users.update-student', $account->idusers) }}" method="POST" class="space-y-6">
                 @csrf
                 @method('PUT')

@@ -103,7 +103,12 @@
                     </span>
                 </div>
 
-                <form action="{{ route('admin.scholarships.retrain-all') }}" method="POST" onsubmit="return confirm('Mulai proses sinkronisasi seluruh dataset beasiswa dari database ke CSV dan jalankan retraining model AI IndoBERT?');" class="inline">
+                <form action="{{ route('admin.scholarships.retrain-all') }}" method="POST"
+                    data-confirm="Mulai proses sinkronisasi seluruh dataset beasiswa dari database ke CSV dan jalankan retraining model AI IndoBERT?"
+                    data-confirm-title="Retrain Model AI"
+                    data-confirm-type="info"
+                    data-confirm-text="Ya, Mulai Retrain"
+                    class="inline">
                     @csrf
                     <button
                         type="submit"
@@ -196,7 +201,12 @@
                                             Edit
                                         </a>
 
-                                        <form action="{{ route('admin.scholarships.destroy', $b->idbeasiswa) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus beasiswa ini?');" class="inline">
+                                        <form action="{{ route('admin.scholarships.destroy', $b->idbeasiswa) }}" method="POST"
+                                            data-confirm="Apakah Anda yakin ingin menghapus beasiswa ini?"
+                                            data-confirm-title="Hapus Beasiswa"
+                                            data-confirm-type="danger"
+                                            data-confirm-text="Ya, Hapus"
+                                            class="inline">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn-delete-sm" title="Hapus Beasiswa">

@@ -150,7 +150,7 @@
 
                         <div class="sm:col-span-2 space-y-1.5">
                             <x-input
-                                label="URL Sumber Pengumuman Beasiswa *"
+                                label="URL Sumber Pengumuman Beasiswa"
                                 name="url"
                                 id="inputUrl"
                                 type="url"
@@ -263,22 +263,40 @@
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div class="sm:col-span-2 space-y-1">
-                                <label class="block text-xs font-bold text-gray-700">Nama Kampus / Instansi Penyelenggara <span class="text-rose-500">*</span></label>
-                                <input type="text" id="newNamaKampus" placeholder="Contoh: Institut Teknologi Sepuluh Nopember (ITS)"
-                                    class="w-full text-xs sm:text-sm rounded-xl border border-gray-200 px-3.5 py-2.5 focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                                <label for="newNamaKampus" class="block text-xs font-bold text-gray-700">Nama Kampus / Instansi Penyelenggara <span class="text-rose-500">*</span></label>
+                                <input type="text" id="newNamaKampus" oninput="clearModalFieldError('newNamaKampus', 'errNewNamaKampus')" placeholder="Contoh: Institut Teknologi Sepuluh Nopember (ITS)"
+                                    class="w-full text-xs sm:text-sm rounded-xl border border-gray-200 px-3.5 py-2.5 focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
+                                <p id="errNewNamaKampus" class="hidden text-xs font-medium text-rose-600 mt-1 items-center gap-1">
+                                    <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                                    </svg>
+                                    <span class="err-text"></span>
+                                </p>
                             </div>
 
                             <div class="sm:col-span-2 space-y-1">
-                                <label class="block text-xs font-bold text-gray-700">Contoh URL Pengumuman Beasiswa <span class="text-rose-500">*</span></label>
-                                <input type="url" id="newSampleUrl" oninput="autoExtractDomain(this)" placeholder="https://its.ac.id/beasiswa/detail/beasiswa-prestasi-2026"
-                                    class="w-full text-xs sm:text-sm rounded-xl border border-gray-200 px-3.5 py-2.5 focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                                <label for="newSampleUrl" class="block text-xs font-bold text-gray-700">Contoh URL Pengumuman Beasiswa <span class="text-rose-500">*</span></label>
+                                <input type="url" id="newSampleUrl" oninput="clearModalFieldError('newSampleUrl', 'errNewSampleUrl'); autoExtractDomain(this)" placeholder="https://its.ac.id/beasiswa/detail/beasiswa-prestasi-2026"
+                                    class="w-full text-xs sm:text-sm rounded-xl border border-gray-200 px-3.5 py-2.5 focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
+                                <p id="errNewSampleUrl" class="hidden text-xs font-medium text-rose-600 mt-1 items-center gap-1">
+                                    <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                                    </svg>
+                                    <span class="err-text"></span>
+                                </p>
                                 <p class="text-[11px] text-gray-400">Masukkan 1 link berita/halaman detail beasiswa aktif untuk dijadikan bahan uji coba selector.</p>
                             </div>
 
                             <div class="sm:col-span-2 space-y-1">
-                                <label class="block text-xs font-bold text-gray-700">Domain Website Target <span class="text-rose-500">*</span></label>
-                                <input type="text" id="newDomain" placeholder="its.ac.id"
-                                    class="w-full text-xs sm:text-sm font-mono rounded-xl border border-gray-200 px-3.5 py-2.5 focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary bg-gray-50/50">
+                                <label for="newDomain" class="block text-xs font-bold text-gray-700">Domain Website Target <span class="text-rose-500">*</span></label>
+                                <input type="text" id="newDomain" oninput="clearModalFieldError('newDomain', 'errNewDomain')" placeholder="its.ac.id"
+                                    class="w-full text-xs sm:text-sm font-mono rounded-xl border border-gray-200 px-3.5 py-2.5 focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary bg-gray-50/50 transition-all">
+                                <p id="errNewDomain" class="hidden text-xs font-medium text-rose-600 mt-1 items-center gap-1">
+                                    <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                                    </svg>
+                                    <span class="err-text"></span>
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -420,7 +438,7 @@
             const btn = formEl.querySelector('.btn-submit-crawler');
             if (btn) {
                 btn.disabled = true;
-                btn.innerText = 'Sedang Memproses AI Pipeline...';
+                btn.innerText = 'Sedang Memproses...';
             }
         }
 
@@ -465,10 +483,38 @@
             }
         }
 
+        function setModalFieldError(inputId, errId, message) {
+            const input = document.getElementById(inputId);
+            const err = document.getElementById(errId);
+            if (input) {
+                input.classList.remove('border-gray-200', 'focus:border-primary', 'focus:ring-primary/20');
+                input.classList.add('border-rose-300', 'focus:border-rose-500', 'focus:ring-rose-200');
+            }
+            if (err) {
+                err.querySelector('.err-text').textContent = message;
+                err.classList.remove('hidden');
+                err.classList.add('flex');
+            }
+        }
+
+        function clearModalFieldError(inputId, errId) {
+            const input = document.getElementById(inputId);
+            const err = document.getElementById(errId);
+            if (input) {
+                input.classList.remove('border-rose-300', 'focus:border-rose-500', 'focus:ring-rose-200');
+                input.classList.add('border-gray-200', 'focus:border-primary', 'focus:ring-primary/20');
+            }
+            if (err) {
+                err.classList.add('hidden');
+                err.classList.remove('flex');
+            }
+        }
+
         function runSelectorTest() {
+            clearModalFieldError('newSampleUrl', 'errNewSampleUrl');
             const url = document.getElementById('newSampleUrl').value.trim();
             if (!url) {
-                alert('Silakan masukkan contoh URL pengumuman beasiswa terlebih dahulu.');
+                setModalFieldError('newSampleUrl', 'errNewSampleUrl', 'Contoh URL pengumuman beasiswa wajib diisi.');
                 document.getElementById('newSampleUrl').focus();
                 return;
             }
@@ -565,14 +611,20 @@
             const sampleUrl = document.getElementById('newSampleUrl').value.trim();
             const domain = document.getElementById('newDomain').value.trim();
 
+            clearModalFieldError('newNamaKampus', 'errNewNamaKampus');
+            clearModalFieldError('newDomain', 'errNewDomain');
+
+            let firstInvalid = null;
             if (!namaKampus) {
-                alert('Silakan isi Nama Kampus / Instansi.');
-                document.getElementById('newNamaKampus').focus();
-                return;
+                setModalFieldError('newNamaKampus', 'errNewNamaKampus', 'Nama kampus / instansi wajib diisi.');
+                firstInvalid = firstInvalid || document.getElementById('newNamaKampus');
             }
             if (!domain) {
-                alert('Silakan isi Domain Website Target.');
-                document.getElementById('newDomain').focus();
+                setModalFieldError('newDomain', 'errNewDomain', 'Domain website target wajib diisi.');
+                firstInvalid = firstInvalid || document.getElementById('newDomain');
+            }
+            if (firstInvalid) {
+                firstInvalid.focus();
                 return;
             }
 
@@ -619,15 +671,15 @@
 
                     document.getElementById('inputUrl').value = data.domain.sample_url || ('https://' + data.domain.domain);
                     closeNewDomainModal();
-                    alert(`Sukses! Instansi '${data.domain.nama_kampus}' berhasil didaftarkan dan siap untuk crawling!`);
+                    window.showWarningPopup(`Sukses! Instansi '${data.domain.nama_kampus}' berhasil didaftarkan dan siap untuk crawling!`, { title: 'Berhasil', type: 'success' });
                 } else {
-                    alert('Gagal: ' + (data.message || 'Terjadi kesalahan saat menyimpan domain.'));
+                    window.showWarningPopup('Gagal: ' + (data.message || 'Terjadi kesalahan saat menyimpan domain.'), { title: 'Gagal Menyimpan', type: 'danger' });
                 }
             })
             .catch(err => {
                 btn.disabled = false;
                 btn.innerHTML = '<span>Simpan & Daftarkan Instansi</span>';
-                alert('Gagal menyimpan: ' + err.message);
+                window.showWarningPopup('Gagal menyimpan: ' + err.message, { title: 'Terjadi Kesalahan', type: 'danger' });
             });
         }
 

@@ -112,7 +112,11 @@
 
                     @if(!empty($beasiswa->link_pendaftaran))
                         <x-button href="{{ $beasiswa->link_pendaftaran }}" target="_blank" rel="noopener noreferrer"
-                            variant="primary" size="lg" class="w-full sm:w-auto font-bold">
+                            variant="primary" size="lg" class="w-full sm:w-auto font-bold"
+                            data-confirm-link="Apakah Anda yakin ingin meninggalkan aplikasi Bertsi dan menuju ke situs resmi penyelenggara beasiswa?"
+                            data-confirm-title="Meninggalkan Aplikasi"
+                            data-confirm-type="warning"
+                            data-confirm-text="Ya, Lanjutkan">
                             <x-slot:iconTrailing>
                                 <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

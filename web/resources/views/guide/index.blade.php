@@ -69,7 +69,6 @@
         <!-- Header -->
         <section class="banner-card mb-8">
             <div class="max-w-2xl">
-                <span class="section-tag">Pusat Bantuan</span>
                 <h1 class="section-title md:text-4xl mb-3">Panduan Menggunakan Bertsi</h1>
                 <p class="text-gray-600 text-xs sm:text-sm md:text-base leading-relaxed">
                     Ikuti langkah-langkah sederhana berikut untuk menemukan beasiswa yang paling sesuai dengan profilmu,
@@ -84,16 +83,17 @@
 
         <!-- Langkah-langkah -->
         <section class="mb-10" aria-labelledby="stepsHeading">
-            <span class="section-tag-muted">Langkah demi Langkah</span>
             <h2 id="stepsHeading" class="section-title mb-6">Cara Mendapatkan Rekomendasi</h2>
 
             <ol class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 @foreach ($steps as $i => $step)
-                    <li class="group surface-card hover:border-primary/40 hover:shadow-md transition-all duration-300 flex gap-4">
+                    <li
+                        class="group surface-card hover:border-primary/40 hover:shadow-md transition-all duration-300 flex gap-4">
                         <div class="shrink-0 flex flex-col items-center">
                             <div class="step-icon-box group-hover:scale-105 transition-transform">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $step['icon'] }}" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="{{ $step['icon'] }}" />
                                 </svg>
                             </div>
                         </div>
@@ -107,18 +107,9 @@
                     </li>
                 @endforeach
             </ol>
-
-            <div class="mt-5 bg-primary-subtle/60 border border-primary/20 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center gap-3 text-xs sm:text-sm text-gray-700">
-                <svg class="w-5 h-5 text-primary-dark shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
-                <p>
-                    <b>Perbarui kapan saja:</b> gunakan tombol <b>Edit Profil Diri</b> untuk mengubah jawabanmu, atau
-                    <b>Rekomendasi Ulang</b> untuk menyegarkan daftar beasiswa dengan data profil yang sama.
-                </p>
-            </div>
         </section>
+
+
 
         <!-- Arti Skor & Label -->
         <section class="mb-10 grid grid-cols-1 lg:grid-cols-12 gap-5" aria-labelledby="scoreHeading">
@@ -136,11 +127,13 @@
                 <ul class="space-y-3 text-xs sm:text-sm text-gray-600 leading-relaxed">
                     <li class="flex gap-2.5">
                         <span class="font-bold text-primary-dark shrink-0">&bull;</span>
-                        <span>Persentase menunjukkan <b>seberapa sesuai</b> beasiswa dengan profilmu. Semakin tinggi, semakin cocok.</span>
+                        <span>Persentase menunjukkan <b>seberapa sesuai</b> beasiswa dengan profilmu. Semakin tinggi,
+                            semakin cocok.</span>
                     </li>
                     <li class="flex gap-2.5">
                         <span class="font-bold text-primary-dark shrink-0">&bull;</span>
-                        <span>Beasiswa dengan skor tertinggi ditampilkan paling atas sebagai <b>Rekomendasi Utama</b>.</span>
+                        <span>Beasiswa dengan skor tertinggi ditampilkan paling atas sebagai <b>Rekomendasi
+                                Utama</b>.</span>
                     </li>
                     <li class="flex gap-2.5">
                         <span class="font-bold text-primary-dark shrink-0">&bull;</span>
@@ -156,7 +149,8 @@
                 </h2>
                 <div class="space-y-2.5">
                     @foreach ($labels as $label)
-                        <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3 bg-gray-50/70 p-3 rounded-xl border border-gray-100">
+                        <div
+                            class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3 bg-gray-50/70 p-3 rounded-xl border border-gray-100">
                             <span class="reason-badge self-start shrink-0">{{ $label['name'] }}</span>
                             <span class="text-xs text-gray-600">{{ $label['desc'] }}</span>
                         </div>
@@ -165,64 +159,8 @@
             </div>
         </section>
 
-        <!-- Tips -->
-        <section class="mb-10 surface-card" aria-labelledby="tipsHeading">
-            <span class="section-tag-muted">Tips</span>
-            <h2 id="tipsHeading" class="font-heading text-xl sm:text-2xl font-extrabold text-gray-900 mb-5">
-                Agar Rekomendasi Lebih Akurat
-            </h2>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs sm:text-sm text-gray-600">
-                <div class="p-4 rounded-xl bg-gray-50/70 border border-gray-100">
-                    <p class="font-bold text-gray-900 mb-1">Isi prestasi dengan detail</p>
-                    <p>Tuliskan nama lomba, tingkat, dan peringkat. Contoh: "Juara 2 Olimpiade Matematika Tingkat Provinsi".</p>
-                </div>
-                <div class="p-4 rounded-xl bg-gray-50/70 border border-gray-100">
-                    <p class="font-bold text-gray-900 mb-1">Tentukan kampus tujuan</p>
-                    <p>Mengisi kampus tujuan membantu menemukan beasiswa khusus dari kampus tersebut.</p>
-                </div>
-                <div class="p-4 rounded-xl bg-gray-50/70 border border-gray-100">
-                    <p class="font-bold text-gray-900 mb-1">Jawab kondisi ekonomi dengan jujur</p>
-                    <p>Ini membantu menemukan bantuan biaya pendidikan yang memang kamu butuhkan.</p>
-                </div>
-            </div>
-        </section>
 
-        <!-- FAQ -->
-        <section class="mb-10" aria-labelledby="faqHeading">
-            <span class="section-tag-muted">FAQ</span>
-            <h2 id="faqHeading" class="section-title mb-6">Pertanyaan yang Sering Diajukan</h2>
-            <div class="space-y-3">
-                @foreach ($faqs as $i => $faq)
-                    <details id="faq-{{ $i + 1 }}" class="group bg-white rounded-2xl border border-gray-200/80 open:border-primary/40 transition-colors">
-                        <summary class="flex items-center justify-between gap-4 cursor-pointer list-none p-5 font-semibold text-sm sm:text-base text-gray-900 [&::-webkit-details-marker]:hidden">
-                            {{ $faq['q'] }}
-                            <svg class="w-5 h-5 text-primary shrink-0 transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                            </svg>
-                        </summary>
-                        <p class="px-5 pb-5 -mt-1 text-xs sm:text-sm text-gray-600 leading-relaxed">{{ $faq['a'] }}</p>
-                    </details>
-                @endforeach
-            </div>
-        </section>
 
-        <!-- CTA -->
-        <section class="spotlight-card flex flex-col md:flex-row items-center justify-between gap-5">
-            <div class="flex items-center gap-4">
-                <img src="{{ asset('images/mascot/Happy.png') }}" alt="" class="h-16 w-auto object-contain select-none">
-                <div>
-                    <h2 class="font-heading font-extrabold text-lg sm:text-xl text-gray-900">Siap mencari beasiswa?</h2>
-                    <p class="text-xs sm:text-sm text-gray-600">Mulai dari melengkapi profil atau langsung lihat rekomendasimu.</p>
-                </div>
-            </div>
-            <div class="flex flex-wrap items-center gap-3">
-                <x-button href="{{ route('questionnaire.index') }}" variant="white" size="md" class="font-semibold">
-                    Edit Profil Diri
-                </x-button>
-                <x-button href="{{ route('recommendation.index') }}" variant="primary" size="md" class="font-bold">
-                    Lihat Rekomendasi &rarr;
-                </x-button>
-            </div>
-        </section>
+
     </div>
 @endsection

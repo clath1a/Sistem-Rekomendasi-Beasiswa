@@ -62,10 +62,6 @@
                     Jangan tampilkan lagi
                 </label>
                 <div class="flex items-center gap-2">
-                    <a href="{{ route('guide.index') }}" id="welcomeGuideFullLink" data-welcome-close
-                        class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-primary-dark hover:bg-primary-subtle transition-colors">
-                        Panduan Lengkap
-                    </a>
                     <button type="button" data-welcome-close id="welcomeGuideStartBtn"
                         class="px-4 py-2 rounded-xl bg-primary text-white text-xs sm:text-sm font-bold hover:bg-primary-dark transition-colors">
                         Mengerti, Mulai!

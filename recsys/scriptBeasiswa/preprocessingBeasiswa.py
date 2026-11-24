@@ -122,10 +122,14 @@ df = pd.DataFrame(parsed_data)
 
 # 4. PREPROCESSING TEKS SESUAI METODOLOGI BAB 2
 def clean_text(text):
-    text = str(text).lower()
-    text = re.sub(r'http\S+|www\S+|https\S+', '', text)
-    text = re.sub(r'[^a-z0-9\s]', ' ', text)
+    # 1. Cleaning Data / Noise Removal
+    text = re.sub(r'http\S+|www\S+|https\S+', '', str(text))
+    text = re.sub(r'[^a-zA-Z0-9\s]', ' ', text)
     text = re.sub(r'\s+', ' ', text).strip()
+
+    # 2. Case Folding
+    text = text.lower()
+
     return text
 
 df['text_clean'] = (df['judul'] + " " + df['detail']).apply(clean_text)

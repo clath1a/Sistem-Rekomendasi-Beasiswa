@@ -22,16 +22,6 @@
                 <form class="space-y-5" action="{{ route('login') }}" method="POST">
                     @csrf
 
-                    @if ($errors->any())
-                        <x-alert type="danger">
-                            <ul class="list-disc pl-4 space-y-1">
-                                @foreach ($errors->all() as $error)
-                                    <li>{{ $error }}</li>
-                                @endforeach
-                            </ul>
-                        </x-alert>
-                    @endif
-
                     <div class="space-y-4">
                         <x-input label="Alamat Email" name="email" type="email" autocomplete="email" placeholder="nama@email.com" required />
 

@@ -117,7 +117,12 @@
                                                 </svg>
                                                 Edit
                                             </a>
-                                            <form action="{{ route('admin.users.destroy', ['user' => $admin->idusers, 'role' => 'admin']) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus akun admin ini?');" class="inline">
+                                            <form action="{{ route('admin.users.destroy', ['user' => $admin->idusers, 'role' => 'admin']) }}" method="POST"
+                                                data-confirm="Apakah Anda yakin ingin menghapus akun admin ini?"
+                                                data-confirm-title="Hapus Akun Admin"
+                                                data-confirm-type="danger"
+                                                data-confirm-text="Ya, Hapus"
+                                                class="inline">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn-delete-sm" title="Hapus Administrator">
@@ -191,7 +196,12 @@
                                                 </svg>
                                                 Edit
                                             </a>
-                                            <form action="{{ route('admin.users.destroy', ['user' => $student->idusers, 'role' => 'siswa']) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus akun siswa ini beserta riwayat rekomendasinya?');" class="inline">
+                                            <form action="{{ route('admin.users.destroy', ['user' => $student->idusers, 'role' => 'siswa']) }}" method="POST"
+                                                data-confirm="Apakah Anda yakin ingin menghapus akun siswa ini beserta riwayat rekomendasinya?"
+                                                data-confirm-title="Hapus Akun Siswa"
+                                                data-confirm-type="danger"
+                                                data-confirm-text="Ya, Hapus"
+                                                class="inline">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn-delete-sm" title="Hapus Siswa">

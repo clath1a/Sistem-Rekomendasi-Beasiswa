@@ -165,14 +165,23 @@
 
     <script>
         function handleRefreshRecommendation(form) {
-            if (!confirm('Hitung ulang rekomendasi beasiswa berdasarkan data profil Anda saat ini?')) {
-                return false;
+            if (form.dataset.confirmed === '1') {
+                return true;
             }
-            const btn = form.querySelector('#btnRefreshRecommendation');
-            btn.disabled = true;
-            btn.querySelector('.refresh-icon').classList.add('animate-spin');
-            btn.querySelector('.refresh-label').textContent = 'Sedang memproses...';
-            return true;
+            window.showConfirmPopup('Hitung ulang rekomendasi beasiswa berdasarkan data profil Anda saat ini?', {
+                title: 'Rekomendasi Ulang',
+                type: 'info',
+                confirmText: 'Ya, Hitung Ulang'
+            }).then((ok) => {
+                if (!ok) return;
+                const btn = form.querySelector('#btnRefreshRecommendation');
+                btn.disabled = true;
+                btn.querySelector('.refresh-icon').classList.add('animate-spin');
+                btn.querySelector('.refresh-label').textContent = 'Sedang memproses...';
+                form.dataset.confirmed = '1';
+                form.submit();
+            });
+            return false;
         }
     </script>
 @endsection

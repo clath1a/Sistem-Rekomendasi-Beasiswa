@@ -8,5 +8,15 @@
     "content_class": null,
     "sample_url": "https://pmb.itenas.ac.id/beasiswa/detail/kipk",
     "is_custom": true
+  },
+  "pmb.stimykpn.ac.id": {
+    "domain": "pmb.stimykpn.ac.id",
+    "nama_kampus": "Sekolah Tinggi Ilmu Ekonomi YKPN",
+    "title_tag": "h3",
+    "title_class": null,
+    "content_tag": "article",
+    "content_class": null,
+    "sample_url": "https://pmb.stimykpn.ac.id/beasiswa",
+    "is_custom": true
   }
 }

@@ -63,13 +63,17 @@ MODELS_DIR = os.path.join(CURRENT_DIR, "models")
 ACTIVE_MODEL_NAME = "indobert_base_48_combination"
 
 def clean_text(text: str) -> str:
-    """Preprocessing teks sesuai metodologi (lowercase, hapus URL dan karakter non-alfanumerik)"""
+    """Preprocessing teks sesuai metodologi (Cleaning / Noise Removal lalu Case Folding)"""
     if not isinstance(text, str):
         return ""
-    text = text.lower()
+    # 1. Cleaning Data / Noise Removal
     text = re.sub(r'http\S+|www\S+|https\S+', '', text, flags=re.MULTILINE)
-    text = re.sub(r'[^a-z0-9\s]', ' ', text)
+    text = re.sub(r'[^a-zA-Z0-9\s]', ' ', text)
     text = re.sub(r'\s+', ' ', text).strip()
+
+    # 2. Case Folding
+    text = text.lower()
+
     return text
 
 class IndoBERTModelManager:

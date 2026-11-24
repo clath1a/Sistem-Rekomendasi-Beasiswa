@@ -22,16 +22,6 @@
                 <form class="space-y-4" action="{{ route('register') }}" method="POST">
                     @csrf
 
-                    @if ($errors->any())
-                        <x-alert type="danger">
-                            <ul class="list-disc pl-4 space-y-1">
-                                @foreach ($errors->all() as $error)
-                                    <li>{{ $error }}</li>
-                                @endforeach
-                            </ul>
-                        </x-alert>
-                    @endif
-
                     <x-input label="Nama Lengkap" name="nama_lengkap" type="text" placeholder="Contoh: Maria Olivia" required />
                     <x-input label="Alamat Email" name="email" type="email" autocomplete="email" placeholder="nama@email.com" required />
                     <x-input label="Password" name="password" type="password" placeholder="Minimal 8 karakter" required />

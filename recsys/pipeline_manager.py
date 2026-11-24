@@ -284,10 +284,14 @@ INV_LABEL_MAP = {0: "Beasiswa Prestasi", 1: "Beasiswa Ekonomi"}
 def clean_text(text: str) -> str:
     if not isinstance(text, str):
         return ""
-    text = text.lower()
+    # 1. Cleaning Data / Noise Removal
     text = re.sub(r'http\S+|www\S+|https\S+', '', text, flags=re.MULTILINE)
-    text = re.sub(r'[^a-z0-9\s]', ' ', text)
+    text = re.sub(r'[^a-zA-Z0-9\s]', ' ', text)
     text = re.sub(r'\s+', ' ', text).strip()
+
+    # 2. Case Folding
+    text = text.lower()
+
     return text
 
 def tentukan_kategori_otomatis(judul: str, detail: str) -> str:
@@ -738,19 +742,29 @@ def process_crawling(payload: dict):
 
 def retrain_and_evaluate(scholarship_data: dict = None):
     """
-    Eksekutor Retrain Model Sesuai Permintaan Re-train saat Edit Beasiswa:
-    1. Sinkronisasi perubahan edit ke CSV dataset
-    2. Re-train / fine-tuning satu siklus adaptasi (epochs=2)
-    3. Evaluasi metrik validasi (Accuracy, F1-Score, Loss)
-    4. Simpan checkpoint bobot terbaik
+    Retrain Model IndoBERT selaras dengan metodologi awal:
+    1. Sinkronisasi data beasiswa baru/edit ke CSV
+    2. Split Stratified 80:20 (random_state=42)
+    3. Melanjutkan bobot dari MODEL_DIR (bukan dari 0)
+    4. AdamW (lr=2e-5, weight_decay=0.01), max_len=512, epochs=100 + Early Stopping (patience=5)
+    5. Simpan bobot terbaik & regenerasi ulang matriks vektor embedding (.npy & .csv)
     """
     start_time = time.time()
+    torch.manual_seed(42)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    # 1. Jika ada data beasiswa (batch list atau tunggal), update atau tambahkan sebagai row baru ke dataset CSV
+    # 1. Sinkronisasi data baru/edit ke dataset CSV bersih
     if scholarship_data:
         scholarship_list = scholarship_data.get("scholarships")
+        if not scholarship_list and scholarship_data.get("nama_beasiswa"):
+            scholarship_list = [scholarship_data]
+
         if scholarship_list and isinstance(scholarship_list, list):
-            df_clean = pd.read_csv(CSV_CLEAN_PATH) if os.path.exists(CSV_CLEAN_PATH) else pd.DataFrame(columns=["domain", "judul", "kategori", "url", "detail", "text_clean", "tokens"])
+            df_clean = (
+                pd.read_csv(CSV_CLEAN_PATH)
+                if os.path.exists(CSV_CLEAN_PATH)
+                else pd.DataFrame(columns=["domain", "judul", "kategori", "url", "detail", "text_clean", "tokens"])
+            )
             for s in scholarship_list:
                 nama = str(s.get("nama_beasiswa") or "").strip()
                 if not nama:
@@ -767,12 +781,9 @@ def retrain_and_evaluate(scholarship_data: dict = None):
 
                 matched_idx = df_clean[df_clean['judul'].str.lower() == nama.lower()].index
                 if len(matched_idx) > 0:
-                    df_clean.loc[matched_idx[0], 'kategori'] = kat
-                    df_clean.loc[matched_idx[0], 'detail'] = f"{deskripsi} | {kriteria}"
-                    df_clean.loc[matched_idx[0], 'text_clean'] = text_clean
-                    df_clean.loc[matched_idx[0], 'tokens'] = str(tokens)
-                    df_clean.loc[matched_idx[0], 'domain'] = kampus
-                    df_clean.loc[matched_idx[0], 'url'] = link
+                    df_clean.loc[matched_idx[0], ['domain', 'kategori', 'url', 'detail', 'text_clean', 'tokens']] = [
+                        kampus, kat, link, f"{deskripsi} | {kriteria}", text_clean, str(tokens)
+                    ]
                 else:
                     new_row = {
                         "domain": kampus,
@@ -784,46 +795,12 @@ def retrain_and_evaluate(scholarship_data: dict = None):
                         "tokens": str(tokens)
                     }
                     df_clean = pd.concat([df_clean, pd.DataFrame([new_row])], ignore_index=True)
-            df_clean.to_csv(CSV_CLEAN_PATH, index=False, encoding="utf-8-sig")
-        elif scholarship_data.get("nama_beasiswa"):
-            nama = str(scholarship_data.get("nama_beasiswa") or "").strip()
-            kat = str(scholarship_data.get("kategori") or "Beasiswa Prestasi").strip()
-            deskripsi = str(scholarship_data.get("deskripsi_beasiswa") or "").strip()
-            kriteria = str(scholarship_data.get("kriteria_persyaratan") or "").strip()
-            kampus = str(scholarship_data.get("penyelenggara_beasiswa") or "Umum").strip()
-            link = str(scholarship_data.get("link_pendaftaran") or "").strip()
-
-            full_text = f"{nama} {kampus} {deskripsi} {kriteria}".strip()
-            text_clean = clean_text(full_text)
-            tokens = text_clean.split()
-
-            df_clean = pd.read_csv(CSV_CLEAN_PATH) if os.path.exists(CSV_CLEAN_PATH) else pd.DataFrame(columns=["domain", "judul", "kategori", "url", "detail", "text_clean", "tokens"])
-
-            matched_idx = df_clean[df_clean['judul'].str.lower() == nama.lower()].index
-            if len(matched_idx) > 0:
-                df_clean.loc[matched_idx[0], 'kategori'] = kat
-                df_clean.loc[matched_idx[0], 'detail'] = f"{deskripsi} | {kriteria}"
-                df_clean.loc[matched_idx[0], 'text_clean'] = text_clean
-                df_clean.loc[matched_idx[0], 'tokens'] = str(tokens)
-                df_clean.loc[matched_idx[0], 'domain'] = kampus
-                df_clean.loc[matched_idx[0], 'url'] = link
-            else:
-                new_row = {
-                    "domain": kampus,
-                    "judul": nama,
-                    "kategori": kat,
-                    "url": link,
-                    "detail": f"{deskripsi} | {kriteria}",
-                    "text_clean": text_clean,
-                    "tokens": str(tokens)
-                }
-                df_clean = pd.concat([df_clean, pd.DataFrame([new_row])], ignore_index=True)
 
             df_clean.to_csv(CSV_CLEAN_PATH, index=False, encoding="utf-8-sig")
 
-    # 2. Muat Dataset Bersih untuk Training
+    # 2. Muat dataset bersih & Split Stratified 80:20
     if not os.path.exists(CSV_CLEAN_PATH):
-        raise FileNotFoundError(f"File {CSV_CLEAN_PATH} tidak ditemukan.")
+        raise FileNotFoundError(f"File dataset {CSV_CLEAN_PATH} tidak ditemukan.")
 
     df = pd.read_csv(CSV_CLEAN_PATH).dropna(subset=['text_clean', 'kategori']).reset_index(drop=True)
     df['label'] = df['kategori'].map(LABEL_MAP).fillna(0).astype(int)
@@ -836,113 +813,120 @@ def retrain_and_evaluate(scholarship_data: dict = None):
         stratify=df['label']
     )
 
-    # 3. Setup Model & Tokenizer
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    # 3. Muat Tokenizer & Checkpoint Model Sebelumnya (tidak mengulang dari 0)
     is_local = os.path.exists(MODEL_DIR)
     model_source = MODEL_DIR if is_local else "indobenchmark/indobert-base-p1"
 
-    try:
-        tokenizer = AutoTokenizer.from_pretrained(model_source, local_files_only=is_local)
-    except Exception:
-        tokenizer = AutoTokenizer.from_pretrained("indobenchmark/indobert-base-p1")
+    tokenizer = AutoTokenizer.from_pretrained(model_source, local_files_only=is_local)
+    model = AutoModelForSequenceClassification.from_pretrained(
+        model_source,
+        num_labels=2,
+        id2label=INV_LABEL_MAP,
+        label2id=LABEL_MAP,
+        local_files_only=is_local
+    ).to(device)
 
-    try:
-        clf_model = BertForSequenceClassification.from_pretrained(
-            model_source,
-            num_labels=2,
-            id2label=INV_LABEL_MAP,
-            label2id=LABEL_MAP,
-            ignore_mismatched_sizes=True,
-            local_files_only=is_local
-        )
-    except Exception:
-        try:
-            clf_model = AutoModelForSequenceClassification.from_pretrained(
-                model_source,
-                num_labels=2,
-                id2label=INV_LABEL_MAP,
-                label2id=LABEL_MAP,
-                ignore_mismatched_sizes=True,
-                local_files_only=is_local
-            )
-        except Exception:
-            clf_model = BertForSequenceClassification.from_pretrained(
-                "indobenchmark/indobert-base-p1",
-                num_labels=2,
-                id2label=INV_LABEL_MAP,
-                label2id=LABEL_MAP,
-                ignore_mismatched_sizes=True
-            )
+    # 4. DataLoader (max_len=512, batch_size=8 sesuai metodologi awal)
+    train_loader = DataLoader(
+        ScholarshipDataset(train_texts, train_labels, tokenizer=tokenizer, max_len=512),
+        batch_size=8,
+        shuffle=True
+    )
+    val_loader = DataLoader(
+        ScholarshipDataset(val_texts, val_labels, tokenizer=tokenizer, max_len=512),
+        batch_size=8,
+        shuffle=False
+    )
 
-    clf_model.to(device)
+    # 5. Optimizer & Early Stopping Setup
+    optimizer = AdamW(model.parameters(), lr=2e-5, weight_decay=0.01)
+    epochs = 100
+    patience = 5
+    best_val_loss = float('inf')
+    patience_counter = 0
+    best_model_weights = None
+    best_epoch = 0
+    final_train_loss, final_val_loss = 0.0, 0.0
 
-    # Optimasi CPU: Bekukan seluruh encoder BERT, latih pooler + classifier head untuk adaptasi cepat
-    if hasattr(clf_model, 'bert'):
-        for param in clf_model.bert.parameters():
-            param.requires_grad = False
-        if hasattr(clf_model.bert, 'pooler') and clf_model.bert.pooler:
-            for param in clf_model.bert.pooler.parameters():
-                param.requires_grad = True
-
-    train_dataset = ScholarshipDataset(train_texts, train_labels, tokenizer=tokenizer, max_len=128)
-    val_dataset = ScholarshipDataset(val_texts, val_labels, tokenizer=tokenizer, max_len=128)
-
-    train_loader = DataLoader(train_dataset, batch_size=16, shuffle=True)
-    val_loader = DataLoader(val_dataset, batch_size=16, shuffle=False)
-
-    trainable_params = [p for p in clf_model.parameters() if p.requires_grad]
-    optimizer = AdamW(trainable_params, lr=3e-5, weight_decay=0.01)
-
-    # Training adaptasi cepat (2 epochs untuk efisiensi latensi web)
-    epochs = 2
-    last_train_loss = 0.0
-    last_val_loss = 0.0
-
+    # 6. Training & Validation Loop dengan Early Stopping
     for epoch in range(1, epochs + 1):
-        clf_model.train()
+        model.train()
         total_train_loss = 0.0
         for batch in train_loader:
             optimizer.zero_grad()
-            input_ids = batch['input_ids'].to(device)
-            attention_mask = batch['attention_mask'].to(device)
-            labels = batch['label'].to(device)
-            outputs = clf_model(input_ids=input_ids, attention_mask=attention_mask, labels=labels)
-            loss = outputs.loss
-            loss.backward()
+            outputs = model(
+                input_ids=batch['input_ids'].to(device),
+                attention_mask=batch['attention_mask'].to(device),
+                labels=batch['label'].to(device)
+            )
+            outputs.loss.backward()
             optimizer.step()
-            total_train_loss += loss.item()
+            total_train_loss += outputs.loss.item()
+        avg_train_loss = total_train_loss / len(train_loader)
 
-        last_train_loss = total_train_loss / len(train_loader)
-
-        clf_model.eval()
+        model.eval()
         total_val_loss = 0.0
         with torch.no_grad():
             for batch in val_loader:
-                input_ids = batch['input_ids'].to(device)
-                attention_mask = batch['attention_mask'].to(device)
-                labels = batch['label'].to(device)
-                outputs = clf_model(input_ids=input_ids, attention_mask=attention_mask, labels=labels)
+                outputs = model(
+                    input_ids=batch['input_ids'].to(device),
+                    attention_mask=batch['attention_mask'].to(device),
+                    labels=batch['label'].to(device)
+                )
                 total_val_loss += outputs.loss.item()
-        last_val_loss = total_val_loss / len(val_loader)
+        avg_val_loss = total_val_loss / len(val_loader)
 
-    # Evaluasi Prediksi
-    clf_model.eval()
+        # Cek Early Stopping & Simpan Bobot Terbaik
+        if avg_val_loss < best_val_loss:
+            best_val_loss = avg_val_loss
+            best_epoch = epoch
+            best_model_weights = copy.deepcopy(model.state_dict())
+            final_train_loss = avg_train_loss
+            final_val_loss = avg_val_loss
+            patience_counter = 0
+        else:
+            patience_counter += 1
+
+        if patience_counter >= patience:
+            break
+
+    # Kembalikan bobot terbaik sebelum evaluasi & penyimpanan
+    if best_model_weights is not None:
+        model.load_state_dict(best_model_weights)
+
+    # 7. Evaluasi Akhir (Akurasi & Macro F1-Score)
+    model.eval()
     val_preds = []
     with torch.no_grad():
         for batch in val_loader:
-            input_ids = batch['input_ids'].to(device)
-            attention_mask = batch['attention_mask'].to(device)
-            outputs = clf_model(input_ids=input_ids, attention_mask=attention_mask)
+            outputs = model(
+                input_ids=batch['input_ids'].to(device),
+                attention_mask=batch['attention_mask'].to(device)
+            )
             val_preds.extend(torch.argmax(outputs.logits, dim=1).cpu().numpy())
 
     val_acc = accuracy_score(val_labels, val_preds) * 100
     val_f1 = f1_score(val_labels, val_preds, average='macro') * 100
-    duration = time.time() - start_time
 
-    # 4. Simpan Bobot Model yang Telah Dilatih Ulang
+    # 8. Simpan Model & Tokenizer Terbaru
     os.makedirs(MODEL_DIR, exist_ok=True)
-    clf_model.save_pretrained(MODEL_DIR)
+    model.save_pretrained(MODEL_DIR)
     tokenizer.save_pretrained(MODEL_DIR)
+
+    # 9. Regenerasi Ulang Matriks Vektor Embedding (.npy & .csv) agar sinkron dengan bobot baru
+    all_vectors = [
+        extract_cls_embedding(text, tokenizer, model, device)
+        for text in df['text_clean'].tolist()
+    ]
+    matrix_embeddings = np.vstack(all_vectors)
+    np.save(NPY_MATRIX_PATH, matrix_embeddings)
+
+    df_emb = df[['domain', 'judul', 'kategori', 'url', 'detail', 'text_clean']].copy()
+    df_emb['vector_l2_norm'] = [",".join(f"{val:.6f}" for val in row) for row in matrix_embeddings]
+    df_emb.to_csv(CSV_EMBEDDED_PATH, index=False, encoding="utf-8-sig")
+
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
 
     return {
         "status": "success",
@@ -951,11 +935,12 @@ def retrain_and_evaluate(scholarship_data: dict = None):
         "val_samples": len(val_texts),
         "val_accuracy": round(val_acc, 2),
         "val_f1": round(val_f1, 2),
-        "train_loss": round(last_train_loss, 4),
-        "val_loss": round(last_val_loss, 4),
-        "epochs_run": epochs,
-        "duration_seconds": round(duration, 2),
-        "saved_path": MODEL_DIR
+        "train_loss": round(final_train_loss, 4),
+        "val_loss": round(final_val_loss, 4),
+        "best_epoch": best_epoch,
+        "duration_seconds": round(time.time() - start_time, 2),
+        "saved_path": MODEL_DIR,
+        "embedding_matrix_shape": list(matrix_embeddings.shape)
     }
 
 if __name__ == "__main__":

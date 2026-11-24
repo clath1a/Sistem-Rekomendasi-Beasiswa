@@ -22,16 +22,6 @@
                     </x-alert>
                 @endif
 
-                @if ($errors->any())
-                    <x-alert type="danger" class="mb-5">
-                        <ul class="list-disc pl-4 space-y-1">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </x-alert>
-                @endif
-
                 <form class="space-y-5" action="{{ route('password.update') }}" method="POST">
                     @csrf
 

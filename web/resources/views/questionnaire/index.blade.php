@@ -319,7 +319,7 @@
                 <!-- Wizard Navigation Footer -->
                 <div class="mt-8 pt-6 border-t border-gray-100 flex items-center justify-between gap-4">
                     <div>
-                        <x-button type="button" id="btnPrev" onclick="prevStep()" variant="outline" size="md" class="font-semibold hidden">
+                        <x-button type="button" id="btnPrev" onclick="prevStep()" variant="outline" size="md" class="font-semibold" style="display: none;">
                             <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                             </svg>
@@ -335,7 +335,7 @@
                             </svg>
                         </x-button>
 
-                        <x-button type="submit" id="btnSubmit" variant="primary" size="md" class="font-bold hidden">
+                        <x-button type="submit" id="btnSubmit" variant="primary" size="md" class="font-bold" style="display: none;">
                             Selesai
                             <svg class="w-4 h-4 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
@@ -364,37 +364,43 @@
             document.getElementById('stepCounterText').innerText = `Pertanyaan ${currentStep} dari ${totalSteps}`;
             document.getElementById('stepPercentText').innerText = `${progressPercent}%`;
 
-            document.getElementById('btnPrev').classList.toggle('hidden', currentStep === 1);
-            document.getElementById('btnNext').classList.toggle('hidden', currentStep === totalSteps);
-            document.getElementById('btnSubmit').classList.toggle('hidden', currentStep !== totalSteps);
+            // Gunakan display inline + !important agar tidak tertimpa class inline-flex milik komponen tombol
+            const setVisible = (id, visible) => {
+                const el = document.getElementById(id);
+                if (el) el.style.setProperty('display', visible ? 'inline-flex' : 'none', 'important');
+            };
+            setVisible('btnPrev', currentStep > 1);
+            setVisible('btnNext', currentStep < totalSteps);
+            setVisible('btnSubmit', currentStep === totalSteps); // "Selesai" hanya di pertanyaan terakhir (no. 6)
 
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function validateCurrentStep() {
+            const warn = (msg, focusId) => {
+                window.showWarningPopup(msg, { title: 'Data Belum Lengkap', type: 'warning' })
+                    .then(() => focusId && document.getElementById(focusId)?.focus());
+                return false;
+            };
+
             if (currentStep === 1) {
                 if (!document.getElementById('input_tanggal_lahir').value) {
-                    alert('Mohon pilih tanggal lahir Anda.');
-                    return false;
+                    return warn('Mohon pilih tanggal lahir Anda.', 'input_tanggal_lahir');
                 }
                 if (!document.getElementById('input_kota_asal').value.trim()) {
-                    alert('Mohon isi kota atau kabupaten asal lahir/domisili Anda.');
-                    return false;
+                    return warn('Mohon isi kota atau kabupaten asal lahir/domisili Anda.', 'input_kota_asal');
                 }
             } else if (currentStep === 2) {
                 if (!document.getElementById('input_asal_pendidikan').value.trim()) {
-                    alert('Mohon isi nama asal sekolah Anda.');
-                    return false;
+                    return warn('Mohon isi nama asal sekolah Anda.', 'input_asal_pendidikan');
                 }
             } else if (currentStep === 3) {
                 if (!document.getElementById('input_kota_tujuan_studi').value.trim()) {
-                    alert('Mohon isi kota tempat Anda ingin melanjutkan kuliah.');
-                    return false;
+                    return warn('Mohon isi kota tempat Anda ingin melanjutkan kuliah.', 'input_kota_tujuan_studi');
                 }
             } else if (currentStep === 4) {
                 if (!document.getElementById('input_peminatan').value.trim()) {
-                    alert('Mohon isi bidang peminatan atau program studi yang diminati.');
-                    return false;
+                    return warn('Mohon isi bidang peminatan atau program studi yang diminati.', 'input_peminatan');
                 }
             }
             return true;

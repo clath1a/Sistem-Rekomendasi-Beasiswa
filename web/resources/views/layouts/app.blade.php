@@ -52,6 +52,9 @@
     <!-- Footer Component -->
     <x-footer />
 
+    <x-popup-modal />
+    <x-form-validation />
+
     @if (Auth::check() && Auth::user()->role === 'siswa' && !request()->routeIs('guide.*'))
         <x-welcome-guide />
     @endif
