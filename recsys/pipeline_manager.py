@@ -4,9 +4,11 @@
 # ==============================================================================
 
 import os
+import gc
 import re
 import sys
 import csv
+import copy
 import json
 import time
 import argparse
@@ -441,23 +443,51 @@ def crawl_webpage(url: str, selected_domain: str = None):
 
 class ScholarshipDataset(Dataset):
     def __init__(self, texts, labels=None, tokenizer=None, max_len=512):
-        self.encodings = tokenizer(
+        # Tokenisasi tanpa padding global agar tiap batch di-pad dinamis sesuai panjang teks terpanjang di batch tsb
+        enc = tokenizer(
             list(texts),
             truncation=True,
-            padding=True,
+            padding=False,
             max_length=max_len,
-            return_tensors="pt"
         )
-        self.labels = labels
+        self.input_ids = enc['input_ids']
+        self.attention_mask = enc['attention_mask']
+        self.labels = list(labels) if labels is not None else None
 
     def __len__(self):
-        return len(self.encodings['input_ids'])
+        return len(self.input_ids)
 
     def __getitem__(self, idx):
-        item = {key: val[idx] for key, val in self.encodings.items()}
+        item = {
+            'input_ids': self.input_ids[idx],
+            'attention_mask': self.attention_mask[idx],
+        }
         if self.labels is not None:
-            item['label'] = torch.tensor(self.labels[idx], dtype=torch.long)
+            item['label'] = self.labels[idx]
         return item
+
+
+def _make_dynamic_collate_fn(pad_token_id: int):
+    def collate_fn(batch):
+        max_b = max(len(x['input_ids']) for x in batch)
+        input_ids = []
+        attention_mask = []
+        labels = []
+        has_labels = 'label' in batch[0]
+        for x in batch:
+            pad_len = max_b - len(x['input_ids'])
+            input_ids.append(x['input_ids'] + [pad_token_id] * pad_len)
+            attention_mask.append(x['attention_mask'] + [0] * pad_len)
+            if has_labels:
+                labels.append(x['label'])
+        res = {
+            'input_ids': torch.tensor(input_ids, dtype=torch.long),
+            'attention_mask': torch.tensor(attention_mask, dtype=torch.long),
+        }
+        if has_labels:
+            res['label'] = torch.tensor(labels, dtype=torch.long)
+        return res
+    return collate_fn
 
 def load_indobert_pipeline():
     """Memuat Tokenizer dan Model IndoBERT dari folder lokal atau fallback"""
@@ -740,7 +770,7 @@ def process_crawling(payload: dict):
         }
     }
 
-def retrain_and_evaluate(scholarship_data: dict = None):
+def retrain_and_evaluate(scholarship_data: dict = None, progress_callback=None):
     """
     Retrain Model IndoBERT selaras dengan metodologi awal:
     1. Sinkronisasi data beasiswa baru/edit ke CSV
@@ -749,9 +779,18 @@ def retrain_and_evaluate(scholarship_data: dict = None):
     4. AdamW (lr=2e-5, weight_decay=0.01), max_len=512, epochs=100 + Early Stopping (patience=5)
     5. Simpan bobot terbaik & regenerasi ulang matriks vektor embedding (.npy & .csv)
     """
+    def _report(stage_msg: str):
+        if callable(progress_callback):
+            try:
+                progress_callback(stage_msg)
+            except Exception:
+                pass
+
     start_time = time.time()
+    torch.backends.mkldnn.enabled = False
     torch.manual_seed(42)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    _report("Menyinkronkan dataset & mempersiapkan data pelatihan...")
 
     # 1. Sinkronisasi data baru/edit ke dataset CSV bersih
     if scholarship_data:
@@ -761,7 +800,7 @@ def retrain_and_evaluate(scholarship_data: dict = None):
 
         if scholarship_list and isinstance(scholarship_list, list):
             df_clean = (
-                pd.read_csv(CSV_CLEAN_PATH)
+                pd.read_csv(CSV_CLEAN_PATH, on_bad_lines="skip")
                 if os.path.exists(CSV_CLEAN_PATH)
                 else pd.DataFrame(columns=["domain", "judul", "kategori", "url", "detail", "text_clean", "tokens"])
             )
@@ -802,7 +841,7 @@ def retrain_and_evaluate(scholarship_data: dict = None):
     if not os.path.exists(CSV_CLEAN_PATH):
         raise FileNotFoundError(f"File dataset {CSV_CLEAN_PATH} tidak ditemukan.")
 
-    df = pd.read_csv(CSV_CLEAN_PATH).dropna(subset=['text_clean', 'kategori']).reset_index(drop=True)
+    df = pd.read_csv(CSV_CLEAN_PATH, on_bad_lines="skip").dropna(subset=['text_clean', 'kategori']).reset_index(drop=True)
     df['label'] = df['kategori'].map(LABEL_MAP).fillna(0).astype(int)
 
     train_texts, val_texts, train_labels, val_labels = train_test_split(
@@ -814,6 +853,7 @@ def retrain_and_evaluate(scholarship_data: dict = None):
     )
 
     # 3. Muat Tokenizer & Checkpoint Model Sebelumnya (tidak mengulang dari 0)
+    _report(f"Memuat model & menyiapkan {len(df)} data beasiswa...")
     is_local = os.path.exists(MODEL_DIR)
     model_source = MODEL_DIR if is_local else "indobenchmark/indobert-base-p1"
 
@@ -823,25 +863,31 @@ def retrain_and_evaluate(scholarship_data: dict = None):
         num_labels=2,
         id2label=INV_LABEL_MAP,
         label2id=LABEL_MAP,
+        attn_implementation="eager",
         local_files_only=is_local
     ).to(device)
 
-    # 4. DataLoader (max_len=512, batch_size=8 sesuai metodologi awal)
+    # 4. DataLoader (max_len=512, micro-batch 4 x gradient accumulation 2 = efektif batch_size 8, dynamic padding per batch)
+    pad_id = tokenizer.pad_token_id if tokenizer.pad_token_id is not None else 0
+    collate_fn = _make_dynamic_collate_fn(pad_id)
     train_loader = DataLoader(
         ScholarshipDataset(train_texts, train_labels, tokenizer=tokenizer, max_len=512),
-        batch_size=8,
-        shuffle=True
+        batch_size=4,
+        shuffle=True,
+        collate_fn=collate_fn
     )
     val_loader = DataLoader(
         ScholarshipDataset(val_texts, val_labels, tokenizer=tokenizer, max_len=512),
-        batch_size=8,
-        shuffle=False
+        batch_size=4,
+        shuffle=False,
+        collate_fn=collate_fn
     )
 
     # 5. Optimizer & Early Stopping Setup
     optimizer = AdamW(model.parameters(), lr=2e-5, weight_decay=0.01)
     epochs = 100
     patience = 5
+    grad_accum_steps = 2
     best_val_loss = float('inf')
     patience_counter = 0
     best_model_weights = None
@@ -850,20 +896,29 @@ def retrain_and_evaluate(scholarship_data: dict = None):
 
     # 6. Training & Validation Loop dengan Early Stopping
     for epoch in range(1, epochs + 1):
+        num_batches = len(train_loader)
+        _report(f"Sedang melatih model (Epoch {epoch}/{epochs} — Batch 0/{num_batches})...")
         model.train()
         total_train_loss = 0.0
-        for batch in train_loader:
-            optimizer.zero_grad()
+        optimizer.zero_grad()
+        for step_idx, batch in enumerate(train_loader):
             outputs = model(
                 input_ids=batch['input_ids'].to(device),
                 attention_mask=batch['attention_mask'].to(device),
                 labels=batch['label'].to(device)
             )
-            outputs.loss.backward()
-            optimizer.step()
-            total_train_loss += outputs.loss.item()
-        avg_train_loss = total_train_loss / len(train_loader)
+            loss_val = outputs.loss.item()
+            total_train_loss += loss_val
+            (outputs.loss / grad_accum_steps).backward()
+            if (step_idx + 1) % grad_accum_steps == 0 or (step_idx + 1) == num_batches:
+                optimizer.step()
+                optimizer.zero_grad()
+            if (step_idx + 1) % 5 == 0 or (step_idx + 1) == num_batches:
+                pct = round(((step_idx + 1) / max(1, num_batches)) * 100)
+                _report(f"Sedang melatih model (Epoch {epoch}/{epochs} — Batch {step_idx + 1}/{num_batches}, {pct}%)...")
+        avg_train_loss = total_train_loss / max(1, num_batches)
 
+        _report(f"Memvalidasi Epoch {epoch}/{epochs}...")
         model.eval()
         total_val_loss = 0.0
         with torch.no_grad():
@@ -874,7 +929,8 @@ def retrain_and_evaluate(scholarship_data: dict = None):
                     labels=batch['label'].to(device)
                 )
                 total_val_loss += outputs.loss.item()
-        avg_val_loss = total_val_loss / len(val_loader)
+        avg_val_loss = total_val_loss / max(1, len(val_loader))
+        gc.collect()
 
         # Cek Early Stopping & Simpan Bobot Terbaik
         if avg_val_loss < best_val_loss:
@@ -895,6 +951,7 @@ def retrain_and_evaluate(scholarship_data: dict = None):
         model.load_state_dict(best_model_weights)
 
     # 7. Evaluasi Akhir (Akurasi & Macro F1-Score)
+    _report("Mengevaluasi akurasi & menyimpan bobot model terbaru...")
     model.eval()
     val_preds = []
     with torch.no_grad():
@@ -914,6 +971,7 @@ def retrain_and_evaluate(scholarship_data: dict = None):
     tokenizer.save_pretrained(MODEL_DIR)
 
     # 9. Regenerasi Ulang Matriks Vektor Embedding (.npy & .csv) agar sinkron dengan bobot baru
+    _report("Memperbarui matriks vektor embedding seluruh beasiswa...")
     all_vectors = [
         extract_cls_embedding(text, tokenizer, model, device)
         for text in df['text_clean'].tolist()
@@ -992,9 +1050,29 @@ if __name__ == "__main__":
             print(json.dumps(err, ensure_ascii=False))
             sys.exit(1)
     elif args.command == "retrain":
+        status_file = os.path.join(CURRENT_DIR, "retrain_status.json")
+
+        def _update_status_file(stage_msg: str):
+            print(f"[RETRAIN] {stage_msg}", file=sys.stderr, flush=True)
+            for _ in range(3):
+                try:
+                    data = {}
+                    if os.path.exists(status_file):
+                        with open(status_file, "r", encoding="utf-8") as sf:
+                            data = json.load(sf) or {}
+                    data["status"] = "running"
+                    data["message"] = stage_msg
+                    tmp = status_file + ".tmp"
+                    with open(tmp, "w", encoding="utf-8") as sf:
+                        json.dump(data, sf, ensure_ascii=False, indent=2)
+                    os.replace(tmp, status_file)
+                    break
+                except Exception:
+                    time.sleep(0.05)
+
         try:
             payload = parse_payload(args)
-            result = retrain_and_evaluate(payload)
+            result = retrain_and_evaluate(payload, progress_callback=_update_status_file)
             print(json.dumps(result, ensure_ascii=False))
         except Exception as e:
             err = {"status": "error", "message": str(e)}

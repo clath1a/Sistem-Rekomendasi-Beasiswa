@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Beasiswa;
 use App\Services\RecommendationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -17,13 +18,72 @@ class QuestionnaireController extends Controller
 
     public function index()
     {
-        return view('questionnaire.index');
+        $baseUniversities = [
+            'Institut Pertanian Bogor (IPB)',
+            'Institut Teknologi Bandung (ITB)',
+            'Institut Teknologi Sepuluh Nopember (ITS)',
+            'Politeknik Elektronika Negeri Surabaya (PENS)',
+            'Telkom University',
+            'UIN Sunan Ampel Surabaya (UINSA)',
+            'Universitas Airlangga (UNAIR)',
+            'Universitas Bina Nusantara (BINUS)',
+            'Universitas Brawijaya (UB)',
+            'Universitas Ciputra (UC)',
+            'Universitas Dinamika (STIKOM Surabaya)',
+            'Universitas Diponegoro (UNDIP)',
+            'Universitas Gadjah Mada (UGM)',
+            'Universitas Hasanuddin (UNHAS)',
+            'Universitas Indonesia (UI)',
+            'Universitas Jember (UNEJ)',
+            'Universitas Katolik Soegijapranata (UNIKA)',
+            'Universitas Kristen Petra',
+            'Universitas Muhammadiyah Malang (UMM)',
+            'Universitas Negeri Malang (UM)',
+            'Universitas Negeri Surabaya (UNESA)',
+            'Universitas Padjadjaran (UNPAD)',
+            'Universitas Surabaya (UBAYA)',
+            'Universitas Trisakti',
+            'UPN Veteran',
+        ];
+
+        $universities = $baseUniversities;
+        try {
+            $dbOrganizers = Beasiswa::where('status_aktif', 1)
+                ->whereNotNull('penyelenggara_beasiswa')
+                ->distinct()
+                ->pluck('penyelenggara_beasiswa');
+
+            $knownLower = implode(' | ', array_map('strtolower', $baseUniversities));
+            foreach ($dbOrganizers as $org) {
+                $orgTrim = trim((string) $org);
+                if ($orgTrim === '') {
+                    continue;
+                }
+                if (preg_match('/\b(universitas|institut|politeknik|sekolah tinggi|stikom|uin|iain|upn)\b/i', $orgTrim)) {
+                    $orgClean = strtolower(preg_replace('/\s*\([^)]*\)/', '', $orgTrim));
+                    if (!str_contains($knownLower, $orgClean)) {
+                        $universities[] = $orgTrim;
+                        $knownLower .= ' | ' . $orgClean;
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+            // Gunakan daftar universitas bawaan jika database belum siap
+        }
+
+        natcasesort($universities);
+        $universities = array_values($universities);
+
+        return view('questionnaire.index', compact('universities'));
     }
 
     public function store(Request $request)
     {
+        $minBirthDate = '1950-01-01';
+        $maxBirthDate = date('Y-m-d', strtotime('-12 years'));
+
         $request->validate([
-            'tanggal_lahir' => 'required|date',
+            'tanggal_lahir' => "required|date|after_or_equal:{$minBirthDate}|before_or_equal:{$maxBirthDate}",
             'kota_asal' => 'required|string|max:255',
             'pendidikan_terakhir' => 'nullable|string|max:255',
             'asal_pendidikan' => 'required|string|max:255',
@@ -35,6 +95,9 @@ class QuestionnaireController extends Controller
             'peminatan' => 'required|string',
             'prestasi_diraih' => 'nullable|string',
             'pengalaman_organisasi' => 'nullable|string',
+        ], [
+            'tanggal_lahir.before_or_equal' => 'Tanggal lahir tidak valid (minimal berusia 12 tahun dan tidak boleh hari ini).',
+            'tanggal_lahir.after_or_equal' => 'Tanggal lahir tidak valid.',
         ]);
 
         $user = Auth::user();

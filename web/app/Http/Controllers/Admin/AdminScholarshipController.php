@@ -7,6 +7,7 @@ use App\Models\Beasiswa;
 use App\Models\Rekomendasi;
 use App\Services\RetrainService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 
 class AdminScholarshipController extends Controller
 {
@@ -73,6 +74,10 @@ class AdminScholarshipController extends Controller
             ->orderBy('penyelenggara_beasiswa', 'asc')
             ->pluck('penyelenggara_beasiswa');
 
+        $request->session()->put('admin_scholarships_return_url', $request->fullUrl());
+
+        $retrainStatus = $this->fetchRetrainStatus();
+
         return view('admin.scholarships.index', compact(
             'scholarships',
             'search',
@@ -80,7 +85,8 @@ class AdminScholarshipController extends Controller
             'penyelenggara',
             'deadline',
             'categories',
-            'organizers'
+            'organizers',
+            'retrainStatus'
         ));
     }
 
@@ -131,10 +137,11 @@ class AdminScholarshipController extends Controller
     /**
      * Formulir Edit Beasiswa
      */
-    public function edit($id)
+    public function edit(Request $request, $id)
     {
         $beasiswa = Beasiswa::findOrFail($id);
-        return view('admin.scholarships.edit', compact('beasiswa'));
+        $returnUrl = $this->getReturnUrl($request);
+        return view('admin.scholarships.edit', compact('beasiswa', 'returnUrl'));
     }
 
     /**
@@ -172,7 +179,7 @@ class AdminScholarshipController extends Controller
         // Sinkronisasikan pembaruan ke row dataset CSV (tanpa auto-retrain berat per-item)
         $this->retrainService->syncBeasiswaToCsv($beasiswa);
 
-        return redirect()->route('admin.scholarships.index')->with(
+        return redirect($this->getReturnUrl($request))->with(
             'success', 
             "Data beasiswa '{$beasiswa->nama_beasiswa}' berhasil diperbarui di database dan disinkronkan ke dataset CSV! Jika seluruh dataset yang ingin diedit telah selesai, silakan klik tombol 'Retrain Model AI' di pojok kanan atas tabel."
         );
@@ -184,29 +191,100 @@ class AdminScholarshipController extends Controller
      */
     public function retrainAll(Request $request)
     {
-        $retrainResult = $this->retrainService->retrainAll();
+        $retrainResult = $this->retrainService->retrainAll(true);
 
         $total = $retrainResult['total_dataset'] ?? Beasiswa::count();
+        $status = $retrainResult['status'] ?? null;
         $acc = $retrainResult['val_accuracy'] ?? null;
         $f1 = $retrainResult['val_f1'] ?? null;
         $syncInfo = $retrainResult['sync_info'] ?? [];
         $newRows = $syncInfo['new_rows_added'] ?? 0;
 
-        $msg = "Retraining seluruh dataset selesai! Sebanyak {$total} program beasiswa telah disinkronkan ke dataset model IndoBERT.";
-        if ($newRows > 0) {
-            $msg .= " ({$newRows} program baru berhasil ditambahkan sebagai row dataset baru).";
+        if ($status === 'already_running') {
+            return redirect($this->getReturnUrl($request))
+                ->with('retrain_started', true)
+                ->with('warning', 'Proses pelatihan ulang model sebelumnya masih berjalan di latar belakang. Mohon tunggu hingga selesai sebelum memulai ulang.');
         }
+
+        if ($status === 'background_started') {
+            $msg = "Dataset CSV telah disinkronkan ({$total} program beasiswa). Proses pelatihan ulang model sedang berjalan di latar belakang, Anda tetap dapat menggunakan aplikasi seperti biasa.";
+            if ($newRows > 0) {
+                $msg .= " ({$newRows} program baru berhasil ditambahkan sebagai baris dataset baru).";
+            }
+            return redirect($this->getReturnUrl($request))
+                ->with('retrain_started', true)
+                ->with('success', $msg);
+        }
+
+        $msg = "Retraining seluruh dataset selesai! Sebanyak {$total} program beasiswa telah disinkronkan.";
         if ($acc !== null) {
             $msg .= " Akurasi validasi model: {$acc}%, F1-Score: {$f1}%.";
         }
+        if ($newRows > 0) {
+            $msg .= " ({$newRows} program baru berhasil ditambahkan sebagai baris dataset baru).";
+        }
 
-        return redirect()->route('admin.scholarships.index')->with('success', $msg);
+        return redirect($this->getReturnUrl($request))->with('success', $msg);
+    }
+
+    /**
+     * Endpoint JSON untuk memantau status pelatihan ulang model di latar belakang.
+     */
+    public function retrainStatus()
+    {
+        return response()->json($this->fetchRetrainStatus());
+    }
+
+    /**
+     * Tutup / reset penanda status retraining setelah selesai atau gagal.
+     */
+    public function dismissRetrainStatus()
+    {
+        $statusFile = base_path('../recsys/retrain_status.json');
+        if (file_exists($statusFile)) {
+            $data = json_decode((string) @file_get_contents($statusFile), true);
+            if (is_array($data) && ($data['status'] ?? '') !== 'running') {
+                $data['status'] = 'idle';
+                $data['message'] = '';
+                @file_put_contents($statusFile, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+            }
+        }
+
+        return response()->json(['status' => 'idle']);
+    }
+
+    /**
+     * Ambil status retraining langsung dari file recsys/retrain_status.json agar instan
+     * dan tidak pernah timeout meski CPU sedang sibuk melatih model.
+     */
+    private function fetchRetrainStatus(): array
+    {
+        $statusFile = base_path('../recsys/retrain_status.json');
+        if (file_exists($statusFile)) {
+            $raw = @file_get_contents($statusFile);
+            $decoded = json_decode((string) $raw, true);
+            if (is_array($decoded) && !empty($decoded['status'])) {
+                return $decoded;
+            }
+        }
+
+        $apiUrl = config('services.recsys.url', env('RECSYS_API_URL', 'http://127.0.0.1:8001'));
+        try {
+            $resp = Http::timeout(2)->get("{$apiUrl}/retrain/status");
+            if ($resp->successful()) {
+                return $resp->json() ?? ['status' => 'idle'];
+            }
+        } catch (\Throwable $e) {
+            // FastAPI offline atau sibuk
+        }
+
+        return ['status' => 'idle'];
     }
 
     /**
      * Hapus Beasiswa dari Database
      */
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
         $beasiswa = Beasiswa::findOrFail($id);
 
@@ -215,6 +293,21 @@ class AdminScholarshipController extends Controller
 
         $beasiswa->delete();
 
-        return redirect()->route('admin.scholarships.index')->with('success', 'Program beasiswa berhasil dihapus dari database.');
+        return redirect($this->getReturnUrl($request))->with('success', 'Program beasiswa berhasil dihapus dari database.');
+    }
+
+    /**
+     * Ambil URL daftar beasiswa sebelumnya (termasuk halaman paginasi & filter) secara aman.
+     */
+    private function getReturnUrl(Request $request): string
+    {
+        $defaultUrl = route('admin.scholarships.index');
+        $candidate = $request->input('return_url') ?: $request->session()->get('admin_scholarships_return_url');
+
+        if (is_string($candidate) && str_starts_with($candidate, $defaultUrl)) {
+            return $candidate;
+        }
+
+        return $defaultUrl;
     }
 }

@@ -50,6 +50,8 @@ Route::middleware('auth')->group(function () {
 // Admin Panel Protected Routes
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('scholarships/retrain-status', [AdminScholarshipController::class, 'retrainStatus'])->name('scholarships.retrain-status');
+    Route::post('scholarships/retrain-status/dismiss', [AdminScholarshipController::class, 'dismissRetrainStatus'])->name('scholarships.retrain-dismiss');
     Route::resource('scholarships', AdminScholarshipController::class)->names('scholarships');
     Route::post('scholarships/retrain-all', [AdminScholarshipController::class, 'retrainAll'])->name('scholarships.retrain-all');
     

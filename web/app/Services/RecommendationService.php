@@ -14,7 +14,8 @@ class RecommendationService
      * Batas skor minimum dan jumlah maksimum rekomendasi yang ditampilkan
      */
     private const MIN_SCORE_THRESHOLD = 60.0;
-    private const MAX_RECOMMENDATIONS = 1000;
+    private const MAX_RECOMMENDATIONS = 20;
+    private const MAX_SAME_SCORE = 2;
 
     /**
      * Kamus alias kampus dan domain resminya untuk deteksi & filtering kampus
@@ -80,8 +81,8 @@ class RecommendationService
         // 2. TAHAP PRE-FILTERING: Saring kandidat beasiswa berdasarkan jawaban kuesioner siswa
         $filteredScholarships = $this->filterCandidateScholarships($user, $allScholarships);
 
-        // Fallback aman jika filter terlalu ketat sehingga kandidat kurang dari 5
-        if ($filteredScholarships->count() < 5) {
+        // Fallback aman hanya jika filter benar-benar menghasilkan 0 kandidat
+        if ($filteredScholarships->isEmpty()) {
             $filteredScholarships = $allScholarships;
         }
 
@@ -155,6 +156,7 @@ class RecommendationService
 
             $evaluatedList[] = [
                 'beasiswa_id' => $b->idbeasiswa,
+                'base_score' => round((float) $baseScore, 1),
                 'final_score' => $matchResult['final_score'],
                 'reasons' => $matchResult['reasons'],
                 'is_kampus' => $matchResult['is_kampus'],
@@ -193,18 +195,46 @@ class RecommendationService
             return count($b['reasons']) <=> count($a['reasons']);
         });
 
-        // 7. TAHAP POST-FILTERING: Terapkan ambang skor minimum (Threshold >= 60%) dan batasi Top-N
+        // 7. TAHAP POST-FILTERING: Terapkan ambang skor minimum (Threshold >= 60%)
         $qualifiedList = array_values(array_filter($evaluatedList, function ($item) {
             return $item['final_score'] >= self::MIN_SCORE_THRESHOLD;
         }));
 
-        // Jika yang memenuhi threshold >= 60% kurang dari 5, ambil minimal 5 teratas
-        if (count($qualifiedList) < 5) {
-            $qualifiedList = array_slice($evaluatedList, 0, max(5, count($evaluatedList)));
+        // Jika tidak ada yang memenuhi threshold, ambil 5 teratas agar halaman tidak kosong
+        if (empty($qualifiedList)) {
+            $qualifiedList = array_slice($evaluatedList, 0, min(5, count($evaluatedList)));
         }
 
-        // Batasi jumlah hasil akhir maksimal Top 25 rekomendasi terbaik
-        $finalRecommendations = array_slice($qualifiedList, 0, self::MAX_RECOMMENDATIONS);
+        // Urutkan kandidat lolos dari skor kecocokan (cosine similarity) tertinggi ke terendah
+        usort($qualifiedList, function ($a, $b) {
+            if ($b['base_score'] != $a['base_score']) {
+                return $b['base_score'] <=> $a['base_score'];
+            }
+            if ($b['final_score'] != $a['final_score']) {
+                return $b['final_score'] <=> $a['final_score'];
+            }
+            return count($b['reasons']) <=> count($a['reasons']);
+        });
+
+        // Batasi maksimal MAX_SAME_SCORE (2) beasiswa dengan angka skor akurasi yang persis sama, serta maksimal MAX_RECOMMENDATIONS
+        $finalRecommendations = [];
+        $scoreCounts = [];
+        foreach ($qualifiedList as $item) {
+            $scoreKey = number_format((float) $item['base_score'], 1, '.', '');
+            $scoreCounts[$scoreKey] = ($scoreCounts[$scoreKey] ?? 0) + 1;
+            if ($scoreCounts[$scoreKey] > self::MAX_SAME_SCORE) {
+                continue;
+            }
+            $finalRecommendations[] = $item;
+            if (count($finalRecommendations) >= self::MAX_RECOMMENDATIONS) {
+                break;
+            }
+        }
+
+        // Fallback jika pembatasan skor sama menghasilkan < 3 hasil
+        if (count($finalRecommendations) < 3) {
+            $finalRecommendations = array_slice($qualifiedList, 0, self::MAX_RECOMMENDATIONS);
+        }
 
         // 8. Hapus record rekomendasi lama milik user agar beasiswa yang ter-filter tidak ikut tampil lagi
         Rekomendasi::where('users_id', $user->idusers)->delete();
@@ -214,7 +244,7 @@ class RecommendationService
             Rekomendasi::create([
                 'users_id' => $user->idusers,
                 'beasiswa_id' => $item['beasiswa_id'],
-                'similarity_score' => $item['final_score'],
+                'similarity_score' => $item['base_score'],
                 'ranking' => $idx + 1,
                 'match_reasons' => $item['reasons'],
             ]);
@@ -231,7 +261,7 @@ class RecommendationService
         $isEconomicHardship = ($user->kekurangan_ekonomi === 'ya');
         $hasAchievements = !empty(trim($user->prestasi_diraih ?? ''));
 
-        return $scholarships->filter(function (Beasiswa $b) use ($user, $isEconomicHardship, $hasAchievements) {
+        $baseFiltered = $scholarships->filter(function (Beasiswa $b) use ($user, $isEconomicHardship, $hasAchievements) {
             $nama = strtolower($b->nama_beasiswa ?? '');
             $organizer = strtolower($b->penyelenggara_beasiswa ?? '');
             $deskripsi = strtolower($b->deskripsi_beasiswa ?? '');
@@ -247,6 +277,11 @@ class RecommendationService
 
             // 2. Eliminasi Beasiswa Pemda Daerah Lain (yang bukan kota asal dan bukan kota tujuan studi siswa)
             if ($this->isForeignPemdaScholarship($b, $user->kota_asal, $user->kota_tujuan_studi)) {
+                return false;
+            }
+
+            // 2b. Eliminasi beasiswa perusahaan/swasta/daerah yang mensyaratkan domisili/KTP/asal daerah tertentu di luar kota asal siswa
+            if ($this->isForeignRegionalDomicileScholarship($fullText, $user->kota_asal)) {
                 return false;
             }
 
@@ -289,6 +324,24 @@ class RecommendationService
 
             return true;
         })->values();
+
+        // Jika siswa sudah menginputkan prestasi, utamakan beasiswa jalur prestasi/ekonomi dan kecualikan kategori "umum"
+        if ($hasAchievements) {
+            $withoutGenericUmum = $baseFiltered->filter(function (Beasiswa $b) {
+                $kategori = strtolower(trim($b->kategori ?? ''));
+                if ($kategori !== 'umum') {
+                    return true;
+                }
+                $fullText = strtolower(($b->nama_beasiswa ?? '') . ' ' . ($b->deskripsi_beasiswa ?? '') . ' ' . ($b->kriteria_persyaratan ?? ''));
+                return $this->isStrictMeritScholarship($fullText);
+            })->values();
+
+            if ($withoutGenericUmum->isNotEmpty()) {
+                return $withoutGenericUmum;
+            }
+        }
+
+        return $baseFiltered;
     }
 
     /**
@@ -489,6 +542,41 @@ class RecommendationService
         }
 
         return true;
+    }
+
+    /**
+     * Cek apakah beasiswa perusahaan/swasta/yayasan mensyaratkan asal/KTP/domisili kota/kabupaten/provinsi tertentu
+     * yang bukan merupakan kota asal siswa.
+     */
+    public function isForeignRegionalDomicileScholarship(string $fullText, ?string $kotaAsal): bool
+    {
+        if (empty(trim($kotaAsal ?? ''))) {
+            return false;
+        }
+
+        // Jika siswa berasal dari daerah yang memang disebut di teks beasiswa, jangan disaring
+        if ($this->matchCity($fullText, $kotaAsal)) {
+            return false;
+        }
+
+        $pattern = '/\b(?:asal|berasal dari|warga|penduduk|domisili|berdomisili di|ber-?ktp|ktp|kartu keluarga|putra(?:\s*\/\s*putri)?(?:\s+daerah)?)\s+(?:kota|kabupaten|kab\.?|provinsi)\s+([a-z]{3,}(?:\s+[a-z]{3,})?)/i';
+        if (!preg_match_all($pattern, $fullText, $matches)) {
+            return false;
+        }
+
+        $ignoredWords = [
+            'indonesia', 'setempat', 'sekitar', 'tertentu', 'masing',
+            'tersebut', 'wilayah', 'negara', 'di', 'atau', 'dan', 'yang', 'mana', 'asal'
+        ];
+
+        foreach ($matches[1] as $candidate) {
+            $firstWord = explode(' ', trim(strtolower($candidate)))[0] ?? '';
+            if ($firstWord !== '' && !in_array($firstWord, $ignoredWords, true)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

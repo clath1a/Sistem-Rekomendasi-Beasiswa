@@ -84,7 +84,6 @@
         try {
             hidden = localStorage.getItem(STORAGE_KEY) === '1' || sessionStorage.getItem(STORAGE_KEY) === '1';
         } catch (e) { }
-        if (hidden) return;
 
         function open() {
             modal.classList.remove('hidden');
@@ -106,11 +105,15 @@
             }, 250);
         }
 
+        window.openWelcomeGuide = open;
+
         modal.querySelectorAll('[data-welcome-close]').forEach(el => el.addEventListener('click', close));
         document.addEventListener('keydown', e => {
             if (e.key === 'Escape' && !modal.classList.contains('hidden')) close();
         });
 
-        setTimeout(open, 400);
+        if (!hidden) {
+            setTimeout(open, 400);
+        }
     })();
 </script>

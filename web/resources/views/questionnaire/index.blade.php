@@ -4,9 +4,19 @@
 
 @section('content')
     @php
-        $keluargaDefault = old('ada_keluarga_di_tujuan', Auth::user()?->ada_keluarga_di_tujuan ?? 'tidak');
-        $ekonomiDefault = old('kekurangan_ekonomi', Auth::user()?->kekurangan_ekonomi ?? 'tidak');
-        $penyebabDefault = old('penyebab_ekonomi', Auth::user()?->penyebab_ekonomi ?? 'kurang_mampu');
+        $user = Auth::user();
+        $hasCompletedProfile = !empty($user?->kota_asal);
+        $maxBirthDate = date('Y-m-d', strtotime('-12 years'));
+        $minBirthDate = '1950-01-01';
+        $currentKampus = old('kampus_tujuan', $user?->kampus_tujuan ?? '');
+        $universities = $universities ?? [];
+        if ($currentKampus !== '' && !in_array($currentKampus, $universities, true)) {
+            array_unshift($universities, $currentKampus);
+        }
+
+        $keluargaDefault = old('ada_keluarga_di_tujuan', $user?->ada_keluarga_di_tujuan ?? 'tidak');
+        $ekonomiDefault = old('kekurangan_ekonomi', $user?->kekurangan_ekonomi ?? 'tidak');
+        $penyebabDefault = old('penyebab_ekonomi', $user?->penyebab_ekonomi ?? 'kurang_mampu');
 
         $penyebabList = [
             'kurang_mampu' => 'Keluarga Kurang Mampu / Prasejahtera',
@@ -16,6 +26,30 @@
     @endphp
 
     <div class="page-container-sm">
+        <!-- Top Actions: Back to Recommendations & Re-open Guide Popup -->
+        <div class="mb-4 flex items-center justify-between gap-3">
+            <div>
+                @if($hasCompletedProfile)
+                    <a href="{{ route('recommendation.index') }}"
+                        class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-gray-600 hover:text-primary transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                        </svg>
+                        Kembali ke Rekomendasi
+                    </a>
+                @endif
+            </div>
+
+            <button type="button" onclick="window.openWelcomeGuide && window.openWelcomeGuide()"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary-subtle text-primary-dark border border-primary/20 text-xs font-bold hover:bg-primary/15 transition-colors cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Panduan Pengisian
+            </button>
+        </div>
+
         <!-- Progress Indicator -->
         <div class="mb-6">
             <div class="flex items-center justify-between text-xs sm:text-sm font-semibold text-gray-500 mb-2">
@@ -61,8 +95,10 @@
                                 Tanggal Lahir <span class="text-rose-500">*</span>
                             </label>
                             <input type="date" name="tanggal_lahir" id="input_tanggal_lahir"
+                                min="{{ $minBirthDate }}" max="{{ $maxBirthDate }}"
                                 value="{{ old('tanggal_lahir', Auth::user()?->tanggal_lahir) }}" required
                                 class="form-input-lg">
+                            <p class="text-[11px] text-gray-500 mt-1">Minimal berusia 12 tahun (tidak dapat memilih tanggal hari ini atau masa depan).</p>
                         </div>
 
                         <div>
@@ -148,17 +184,18 @@
 
                         <div>
                             <label for="input_kampus_tujuan" class="form-label">Kampus Tujuan</label>
-                            <input type="text" name="kampus_tujuan" id="input_kampus_tujuan"
-                                value="{{ old('kampus_tujuan', Auth::user()?->kampus_tujuan) }}"
-                                placeholder="Contoh: Institut Teknologi Bandung (ITB), Universitas Airlangga (UNAIR), UGM..."
-                                class="form-input-lg">
-                            <div class="flex flex-wrap items-center gap-1.5 pt-2">
-                                @foreach(['ITB', 'UNAIR', 'ITS', 'UGM', 'UI', 'UB', 'Telkom University'] as $kmp)
-                                    <button type="button" onclick="setKampusTujuan('{{ $kmp }}')" class="quick-chip-primary">
-                                        {{ $kmp }}
-                                    </button>
+                            <input type="text" id="search_kampus_tujuan" oninput="filterKampusOptions(this.value)"
+                                placeholder="Ketik untuk mencari nama kampus (opsional)..."
+                                class="w-full px-3.5 py-2.5 mb-2 rounded-xl border border-gray-200 text-xs sm:text-sm focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/15 bg-white">
+                            <select name="kampus_tujuan" id="input_kampus_tujuan" class="form-input-lg cursor-pointer">
+                                <option value="">-- Bebas / Belum Menentukan Kampus --</option>
+                                @foreach($universities as $univ)
+                                    <option value="{{ $univ }}" {{ $currentKampus === $univ ? 'selected' : '' }}>
+                                        {{ $univ }}
+                                    </option>
                                 @endforeach
-                            </div>
+                            </select>
+                            <p class="text-[11px] text-gray-500 mt-1">Pilih dari daftar untuk menghindari salah ketik, atau biarkan bebas jika terbuka ke kampus mana saja.</p>
                         </div>
 
                         <div>
@@ -384,8 +421,12 @@
             };
 
             if (currentStep === 1) {
-                if (!document.getElementById('input_tanggal_lahir').value) {
+                const dobVal = document.getElementById('input_tanggal_lahir').value;
+                if (!dobVal) {
                     return warn('Mohon pilih tanggal lahir Anda.', 'input_tanggal_lahir');
+                }
+                if (dobVal > @json($maxBirthDate) || dobVal < @json($minBirthDate)) {
+                    return warn('Tanggal lahir tidak valid (minimal berusia 12 tahun, tidak boleh tanggal hari ini atau masa depan).', 'input_tanggal_lahir');
                 }
                 if (!document.getElementById('input_kota_asal').value.trim()) {
                     return warn('Mohon isi kota atau kabupaten asal lahir/domisili Anda.', 'input_kota_asal');
@@ -429,8 +470,17 @@
             document.getElementById('input_kota_tujuan_studi').value = kota;
         }
 
-        function setKampusTujuan(kampus) {
-            document.getElementById('input_kampus_tujuan').value = kampus;
+        function filterKampusOptions(keyword) {
+            const select = document.getElementById('input_kampus_tujuan');
+            if (!select) return;
+            const q = keyword.trim().toLowerCase();
+            Array.from(select.options).forEach((opt, idx) => {
+                if (idx === 0) {
+                    opt.hidden = false;
+                    return;
+                }
+                opt.hidden = q !== '' && !opt.text.toLowerCase().includes(q);
+            });
         }
 
         function setAsal(nama) {

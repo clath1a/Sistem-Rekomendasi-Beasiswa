@@ -246,7 +246,7 @@ class RetrainService
 
         if (($handle = fopen($csvPath, 'r')) !== false) {
             $rowIndex = 0;
-            while (($data = fgetcsv($handle, 0, ',')) !== false) {
+            while (($data = fgetcsv($handle, 0, ',', '"', '')) !== false) {
                 if ($rowIndex === 0) {
                     $header = $data;
                 } else {
@@ -305,7 +305,7 @@ class RetrainService
 
         if (file_exists($csvPath) && ($handle = fopen($csvPath, 'r')) !== false) {
             $rowIndex = 0;
-            while (($data = fgetcsv($handle, 0, ',')) !== false) {
+            while (($data = fgetcsv($handle, 0, ',', '"', '')) !== false) {
                 if ($rowIndex === 0) {
                     $header = $data;
                 } else {
@@ -365,9 +365,9 @@ class RetrainService
         }
 
         if (($handle = fopen($csvPath, 'w')) !== false) {
-            fputcsv($handle, $header);
+            fputcsv($handle, $header, ',', '"', '');
             foreach ($existingRows as $r) {
-                fputcsv($handle, $r);
+                fputcsv($handle, $r, ',', '"', '');
             }
             fclose($handle);
         }
@@ -425,7 +425,7 @@ class RetrainService
 
         if ($isFastApiAvailable) {
             try {
-                $resp = Http::timeout(60)->post("{$this->apiUrl}/retrain", $payload);
+                $resp = Http::timeout(10)->post("{$this->apiUrl}/retrain", $payload);
                 if ($resp->successful()) {
                     $res = $resp->json();
                     $res['sync_info'] = $syncResult;
