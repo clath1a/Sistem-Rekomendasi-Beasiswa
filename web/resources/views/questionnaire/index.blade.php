@@ -3,28 +3,6 @@
 @section('title', 'Kuesioner Rekomendasi Beasiswa - Bertsi')
 
 @section('content')
-    @php
-        $user = Auth::user();
-        $hasCompletedProfile = !empty($user?->kota_asal);
-        $maxBirthDate = date('Y-m-d', strtotime('-12 years'));
-        $minBirthDate = '1950-01-01';
-        $currentKampus = old('kampus_tujuan', $user?->kampus_tujuan ?? '');
-        $universities = $universities ?? [];
-        if ($currentKampus !== '' && !in_array($currentKampus, $universities, true)) {
-            array_unshift($universities, $currentKampus);
-        }
-
-        $keluargaDefault = old('ada_keluarga_di_tujuan', $user?->ada_keluarga_di_tujuan ?? 'tidak');
-        $ekonomiDefault = old('kekurangan_ekonomi', $user?->kekurangan_ekonomi ?? 'tidak');
-        $penyebabDefault = old('penyebab_ekonomi', $user?->penyebab_ekonomi ?? 'kurang_mampu');
-
-        $penyebabList = [
-            'kurang_mampu' => 'Keluarga Kurang Mampu / Prasejahtera',
-            'bencana_alam' => 'Terdampak Bencana Alam',
-            'tidak_ada'    => 'Keterbatasan Finansial Lainnya',
-        ];
-    @endphp
-
     <div class="page-container-sm">
         <!-- Top Actions: Back to Recommendations & Re-open Guide Popup -->
         <div class="mb-4 flex items-center justify-between gap-3">
@@ -186,7 +164,7 @@
                             <label for="input_kampus_tujuan" class="form-label">Kampus Tujuan</label>
                             <input type="text" id="search_kampus_tujuan" oninput="filterKampusOptions(this.value)"
                                 placeholder="Ketik untuk mencari nama kampus (opsional)..."
-                                class="w-full px-3.5 py-2.5 mb-2 rounded-xl border border-gray-200 text-xs sm:text-sm focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/15 bg-white">
+                                class="form-input-lg !py-2.5 !text-xs sm:!text-sm mb-2">
                             <select name="kampus_tujuan" id="input_kampus_tujuan" class="form-input-lg cursor-pointer">
                                 <option value="">-- Bebas / Belum Menentukan Kampus --</option>
                                 @foreach($universities as $univ)
@@ -355,8 +333,8 @@
 
                 <!-- Wizard Navigation Footer -->
                 <div class="mt-8 pt-6 border-t border-gray-100 flex items-center justify-between gap-4">
-                    <div>
-                        <x-button type="button" id="btnPrev" onclick="prevStep()" variant="outline" size="md" class="font-semibold" style="display: none;">
+                    <div id="wrapBtnPrev" class="hidden">
+                        <x-button type="button" id="btnPrev" onclick="prevStep()" variant="outline" size="md" class="font-semibold">
                             <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                             </svg>
@@ -365,19 +343,23 @@
                     </div>
 
                     <div class="ml-auto flex items-center gap-3">
-                        <x-button type="button" id="btnNext" onclick="nextStep()" variant="primary" size="md" class="font-bold">
-                            Selanjutnya
-                            <svg class="w-4 h-4 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                            </svg>
-                        </x-button>
+                        <div id="wrapBtnNext">
+                            <x-button type="button" id="btnNext" onclick="nextStep()" variant="primary" size="md" class="font-bold">
+                                Selanjutnya
+                                <svg class="w-4 h-4 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                </svg>
+                            </x-button>
+                        </div>
 
-                        <x-button type="submit" id="btnSubmit" variant="primary" size="md" class="font-bold" style="display: none;">
-                            Selesai
-                            <svg class="w-4 h-4 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                            </svg>
-                        </x-button>
+                        <div id="wrapBtnSubmit" class="hidden">
+                            <x-button type="submit" id="btnSubmit" variant="primary" size="md" class="font-bold">
+                                Selesai
+                                <svg class="w-4 h-4 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                                </svg>
+                            </x-button>
+                        </div>
                     </div>
                 </div>
             </form>
@@ -401,14 +383,9 @@
             document.getElementById('stepCounterText').innerText = `Pertanyaan ${currentStep} dari ${totalSteps}`;
             document.getElementById('stepPercentText').innerText = `${progressPercent}%`;
 
-            // Gunakan display inline + !important agar tidak tertimpa class inline-flex milik komponen tombol
-            const setVisible = (id, visible) => {
-                const el = document.getElementById(id);
-                if (el) el.style.setProperty('display', visible ? 'inline-flex' : 'none', 'important');
-            };
-            setVisible('btnPrev', currentStep > 1);
-            setVisible('btnNext', currentStep < totalSteps);
-            setVisible('btnSubmit', currentStep === totalSteps); // "Selesai" hanya di pertanyaan terakhir (no. 6)
+            document.getElementById('wrapBtnPrev')?.classList.toggle('hidden', currentStep === 1);
+            document.getElementById('wrapBtnNext')?.classList.toggle('hidden', currentStep === totalSteps);
+            document.getElementById('wrapBtnSubmit')?.classList.toggle('hidden', currentStep !== totalSteps); // "Selesai" hanya di pertanyaan terakhir (no. 6)
 
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }

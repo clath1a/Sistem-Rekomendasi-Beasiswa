@@ -21,7 +21,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <x-input label="Nama Lengkap Siswa *" name="nama_lengkap" value="{{ old('nama_lengkap', $account->nama_lengkap) }}" required />
                     <x-input label="Email Siswa *" name="email" type="email" value="{{ old('email', $account->email) }}" required />
-                    <x-input label="Password Baru (Kosongkan jika tidak diubah)" name="password" type="password" placeholder="Minimal 6 karakter" />
+                    <x-input label="Password Baru (Kosongkan jika tidak diubah)" name="password" type="password" placeholder="Minimal 8 karakter" />
                     <x-input label="Nama Asal Sekolah (SMA/SMK/MA)" name="asal_pendidikan" value="{{ old('asal_pendidikan', $account->asal_pendidikan) }}" />
                     <x-input label="Kota / Asal Kelahiran" name="kota_asal" value="{{ old('kota_asal', $account->kota_asal) }}" placeholder="Contoh: Surabaya / Malang" />
                     <x-input label="Kota Tujuan Studi Lanjut" name="kota_tujuan_studi" value="{{ old('kota_tujuan_studi', $account->kota_tujuan_studi) }}" placeholder="Contoh: Bandung / Yogyakarta" />

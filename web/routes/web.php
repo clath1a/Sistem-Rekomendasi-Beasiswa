@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ForgotPasswordController;
+use App\Http\Controllers\GuideController;
 use App\Http\Controllers\QuestionnaireController;
 use App\Http\Controllers\RecommendationController;
 use App\Http\Controllers\ScholarshipController;
@@ -37,7 +38,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/kuisioner', [QuestionnaireController::class, 'store'])->name('questionnaire.store');
 
     // Panduan Penggunaan Aplikasi
-    Route::view('/panduan', 'guide.index')->name('guide.index');
+    Route::get('/panduan', [GuideController::class, 'index'])->name('guide.index');
 
     // Requires questionnaire to be filled (for students)
     Route::middleware('has_filled_questionnaire')->group(function () {

@@ -162,7 +162,9 @@ class CrawlingPipelineService
             }
         }
 
-        usort($baseDomains, fn($a, $b) => strcasecmp($a['nama_kampus'] ?? '', $b['nama_kampus'] ?? ''));
+        usort($baseDomains, function ($a, $b) {
+            return strcasecmp($a['nama_kampus'] ?? '', $b['nama_kampus'] ?? '');
+        });
         return $baseDomains;
     }
 

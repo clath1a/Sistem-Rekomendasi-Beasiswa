@@ -18,7 +18,7 @@
 
                 <x-input label="Nama Administrator *" name="nama" value="{{ old('nama', $account->nama_lengkap) }}" required />
                 <x-input label="Email Administrator *" name="email" type="email" value="{{ old('email', $account->email) }}" required />
-                <x-input label="Password Baru (Kosongkan jika tidak diubah)" name="password" type="password" placeholder="Minimal 6 karakter" />
+                <x-input label="Password Baru (Kosongkan jika tidak diubah)" name="password" type="password" placeholder="Minimal 8 karakter" />
 
                 <div class="pt-4 border-t border-gray-100 flex items-center justify-end gap-3">
                     <x-button href="{{ route('admin.users.index', ['role' => 'admin']) }}" variant="outline" size="md">

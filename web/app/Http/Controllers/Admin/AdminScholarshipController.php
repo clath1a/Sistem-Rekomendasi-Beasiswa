@@ -268,7 +268,7 @@ class AdminScholarshipController extends Controller
             }
         }
 
-        $apiUrl = config('services.recsys.url', env('RECSYS_API_URL', 'http://127.0.0.1:8001'));
+        $apiUrl = config('services.recsys.url', 'http://127.0.0.1:8001');
         try {
             $resp = Http::timeout(2)->get("{$apiUrl}/retrain/status");
             if ($resp->successful()) {

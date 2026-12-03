@@ -74,7 +74,36 @@ class QuestionnaireController extends Controller
         natcasesort($universities);
         $universities = array_values($universities);
 
-        return view('questionnaire.index', compact('universities'));
+        $user = Auth::user();
+        $hasCompletedProfile = !empty($user?->kota_asal);
+        $maxBirthDate = date('Y-m-d', strtotime('-12 years'));
+        $minBirthDate = '1950-01-01';
+        $currentKampus = old('kampus_tujuan', $user?->kampus_tujuan ?? '');
+        if ($currentKampus !== '' && !in_array($currentKampus, $universities, true)) {
+            array_unshift($universities, $currentKampus);
+        }
+
+        $keluargaDefault = old('ada_keluarga_di_tujuan', $user?->ada_keluarga_di_tujuan ?? 'tidak');
+        $ekonomiDefault = old('kekurangan_ekonomi', $user?->kekurangan_ekonomi ?? 'tidak');
+        $penyebabDefault = old('penyebab_ekonomi', $user?->penyebab_ekonomi ?? 'kurang_mampu');
+
+        $penyebabList = [
+            'kurang_mampu' => 'Keluarga Kurang Mampu / Prasejahtera',
+            'bencana_alam' => 'Terdampak Bencana Alam',
+            'tidak_ada'    => 'Keterbatasan Finansial Lainnya',
+        ];
+
+        return view('questionnaire.index', compact(
+            'universities',
+            'hasCompletedProfile',
+            'maxBirthDate',
+            'minBirthDate',
+            'currentKampus',
+            'keluargaDefault',
+            'ekonomiDefault',
+            'penyebabDefault',
+            'penyebabList'
+        ));
     }
 
     public function store(Request $request)
@@ -103,7 +132,7 @@ class QuestionnaireController extends Controller
         $user = Auth::user();
         $jenjangPendidikan = 'SMA/SMK';
         
-        // Buat narasi profil terstruktur dalam bahasa Indonesia untuk embedding model Deep Learning IndoBERT
+        // Susun narasi profil terstruktur dalam bahasa Indonesia untuk pencocokan rekomendasi
         $penyebabEkonomi = $request->kekurangan_ekonomi === 'ya' 
             ? ($request->penyebab_ekonomi ?: 'kurang_mampu') 
             : 'tidak_ada';

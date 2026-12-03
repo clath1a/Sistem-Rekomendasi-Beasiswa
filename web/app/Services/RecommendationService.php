@@ -100,10 +100,11 @@ class RecommendationService
             ]));
         }
 
-        $apiUrl = config('services.recsys.url', env('RECSYS_API_URL', 'http://127.0.0.1:8001'));
+        $apiUrl = config('services.recsys.url', 'http://127.0.0.1:8001');
 
         // 3. Siapkan payload data kandidat beasiswa yang lolos filter untuk dikirim ke FastAPI
-        $scholarshipsPayload = $filteredScholarships->map(function ($b) {
+        $scholarshipsPayload = [];
+        foreach ($filteredScholarships as $b) {
             $combined = $b->text_kriteria_combined;
             if (empty($combined)) {
                 $combined = implode(' ', array_filter([
@@ -115,12 +116,12 @@ class RecommendationService
                 ]));
             }
 
-            return [
+            $scholarshipsPayload[] = [
                 'id' => (int) $b->idbeasiswa,
                 'title' => (string) $b->nama_beasiswa,
                 'text_kriteria' => (string) $combined,
             ];
-        })->values()->toArray();
+        }
 
         $payload = [
             'user_id' => (int) $user->idusers,
@@ -287,7 +288,7 @@ class RecommendationService
 
             // 3. Eliminasi Beasiswa Internal Kampus Lain jika siswa telah mengisi kampus tujuan
             if (!empty(trim($user->kampus_tujuan ?? ''))) {
-                if ($this->isForeignCampusScholarship($b, $fullText, $user->kampus_tujuan, $user->kota_tujuan_studi)) {
+                if ($this->isForeignCampusScholarship($b, $fullText, $user->kampus_tujuan)) {
                     return false;
                 }
             }
@@ -582,7 +583,7 @@ class RecommendationService
     /**
      * Cek apakah beasiswa adalah beasiswa internal kampus spesifik yang BUKAN kampus tujuan siswa
      */
-    public function isForeignCampusScholarship(Beasiswa $b, string $fullText, ?string $kampusTujuan, ?string $kotaTujuan): bool
+    public function isForeignCampusScholarship(Beasiswa $b, string $fullText, ?string $kampusTujuan): bool
     {
         if (empty($kampusTujuan)) {
             return false;

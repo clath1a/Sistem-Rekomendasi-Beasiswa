@@ -19,8 +19,8 @@ class AdminDashboardController extends Controller
             'total_rekomendasi' => Rekomendasi::count(),
         ];
 
-        $recentScholarships = Beasiswa::orderBy('created_at', 'desc')->limit(5)->get();
-        $recentUsers = User::where('role', 'siswa')->orderBy('created_at', 'desc')->limit(5)->get();
+        $recentScholarships = Beasiswa::orderBy('idbeasiswa', 'desc')->limit(5)->get();
+        $recentUsers = User::where('role', 'siswa')->orderBy('idusers', 'desc')->limit(5)->get();
 
         return view('admin.dashboard', compact('stats', 'recentScholarships', 'recentUsers'));
     }

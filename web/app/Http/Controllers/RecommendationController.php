@@ -16,7 +16,7 @@ class RecommendationController extends Controller
         $this->recommendationService = $recommendationService;
     }
 
-    public function index(Request $request)
+    public function index()
     {
         // 1. Jika login sebagai Admin, tampilkan katalog seluruh beasiswa
         $user = Auth::user();
@@ -32,8 +32,8 @@ class RecommendationController extends Controller
         // Cek apakah user sudah memiliki catatan rekomendasi di MySQL
         $recommendations = $this->recommendationService->getUserRecommendations($user);
 
-        // Jika belum ada rekomendasi yang tercatat atau ada request refresh, hitung ulang via FastAPI
-        if ($recommendations->isEmpty() || $request->has('refresh')) {
+        // Jika belum ada rekomendasi yang tercatat, hitung otomatis
+        if ($recommendations->isEmpty()) {
             $recommendations = $this->recommendationService->generateRecommendationsForUser($user);
         }
 
@@ -43,7 +43,7 @@ class RecommendationController extends Controller
     /**
      * Hitung ulang rekomendasi berdasarkan data profil siswa yang tersimpan saat ini.
      */
-    public function refresh(Request $request)
+    public function refresh()
     {
         $user = Auth::user();
 

@@ -16,7 +16,10 @@ class AdminUserController extends Controller
     public function index(Request $request)
     {
         $search = $request->input('search');
-        $role = $request->input('role', 'siswa'); // 'siswa' atau 'admin'
+        $role = $request->input('role', 'siswa');
+        if (!in_array($role, ['siswa', 'admin'], true)) {
+            $role = 'siswa';
+        }
 
         if ($role === 'admin') {
             $query = User::where('role', 'admin');
@@ -66,7 +69,7 @@ class AdminUserController extends Controller
             $validated = $request->validate([
                 'nama' => 'required|string|max:255',
                 'email' => 'required|email|max:255|unique:users,email',
-                'password' => 'required|string|min:6',
+                'password' => 'required|string|min:8',
             ]);
 
             User::create([
@@ -81,7 +84,7 @@ class AdminUserController extends Controller
             $validated = $request->validate([
                 'nama_lengkap' => 'required|string|max:255',
                 'email' => 'required|email|max:255|unique:users,email',
-                'password' => 'required|string|min:6',
+                'password' => 'required|string|min:8',
                 'asal_pendidikan' => 'nullable|string|max:255',
                 'pendidikan_terakhir' => 'nullable|string|max:255',
                 'kota_asal' => 'nullable|string|max:255',
@@ -112,7 +115,7 @@ class AdminUserController extends Controller
                 'password' => Hash::make($validated['password']),
                 'role' => 'siswa',
                 'asal_pendidikan' => $validated['asal_pendidikan'] ?? null,
-                'pendidikan_terakhir' => $validated['pendidikan_terakhir'] ?? 'SMA/SMK Sederajat',
+                'pendidikan_terakhir' => $validated['pendidikan_terakhir'] ?? 'SMA/SMK',
                 'kota_asal' => $validated['kota_asal'] ?? null,
                 'kota_tujuan_studi' => $validated['kota_tujuan_studi'] ?? null,
                 'kampus_tujuan' => $validated['kampus_tujuan'] ?? null,
@@ -155,7 +158,7 @@ class AdminUserController extends Controller
         $validated = $request->validate([
             'nama_lengkap' => 'required|string|max:255',
             'email' => "required|email|max:255|unique:users,email,{$id},idusers",
-            'password' => 'nullable|string|min:6',
+            'password' => 'nullable|string|min:8',
             'asal_pendidikan' => 'nullable|string|max:255',
             'pendidikan_terakhir' => 'nullable|string|max:255',
             'kota_asal' => 'nullable|string|max:255',
@@ -217,7 +220,7 @@ class AdminUserController extends Controller
         $validated = $request->validate([
             'nama' => 'required|string|max:255',
             'email' => "required|email|max:255|unique:users,email,{$id},idusers",
-            'password' => 'nullable|string|min:6',
+            'password' => 'nullable|string|min:8',
         ]);
 
         $updateData = [
@@ -240,6 +243,9 @@ class AdminUserController extends Controller
     public function destroy(Request $request, $id)
     {
         $role = $request->input('role', 'siswa');
+        if (!in_array($role, ['siswa', 'admin'], true)) {
+            $role = 'siswa';
+        }
 
         if ($role === 'admin') {
             // Hindari menghapus semua admin

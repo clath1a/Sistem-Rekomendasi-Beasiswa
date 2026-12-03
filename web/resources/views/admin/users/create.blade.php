@@ -73,7 +73,7 @@
                     </div>
                     <x-input label="Nama Lengkap Administrator *" name="nama" value="{{ old('nama') }}" placeholder="Contoh: Administrator Utama" />
                     <x-input label="Email Administrator *" name="email" type="email" value="{{ old('email') }}" placeholder="admin@beasiswa.id" />
-                    <x-input label="Password *" name="password" type="password" placeholder="Minimal 6 karakter" />
+                    <x-input label="Password *" name="password" type="password" placeholder="Minimal 8 karakter" />
                 </div>
 
                 <!-- Fields for Siswa / User Section -->
@@ -81,7 +81,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <x-input label="Nama Lengkap Siswa *" name="nama_lengkap" value="{{ old('nama_lengkap') }}" placeholder="Contoh: Budi Santoso" />
                         <x-input label="Email Siswa *" name="email" type="email" value="{{ old('email') }}" placeholder="budi@example.com" />
-                        <x-input label="Password *" name="password" type="password" placeholder="Minimal 6 karakter" />
+                        <x-input label="Password *" name="password" type="password" placeholder="Minimal 8 karakter" />
                         <x-input label="Nama Asal Sekolah (SMA/SMK/MA)" name="asal_pendidikan" value="{{ old('asal_pendidikan') }}" placeholder="Contoh: SMAN 1 Surabaya" />
                         <x-input label="Kota Asal Kelahiran / Domisili" name="kota_asal" value="{{ old('kota_asal') }}" placeholder="Contoh: Surabaya / Kediri" />
                         <x-input label="Kota Tujuan Kuliah" name="kota_tujuan_studi" value="{{ old('kota_tujuan_studi') }}" placeholder="Contoh: Bandung / Yogyakarta" />
