@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DocsController;
 use App\Http\Controllers\ForgotPasswordController;
 use App\Http\Controllers\GuideController;
 use App\Http\Controllers\QuestionnaireController;
@@ -67,4 +68,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::put('users/student/{id}', [AdminUserController::class, 'updateUser'])->name('users.update-student');
     Route::put('users/admin/{id}', [AdminUserController::class, 'updateAdmin'])->name('users.update-admin');
 });
+
+// Panduan Belajar Source Code (dapat dibuka langsung di browser via /docs/panduan-belajar/)
+Route::get('/docs/panduan-belajar', [DocsController::class, 'index'])->name('docs.index');
+Route::get('/docs/panduan-belajar/{path}', [DocsController::class, 'show'])
+    ->where('path', '.*')
+    ->name('docs.show');
 

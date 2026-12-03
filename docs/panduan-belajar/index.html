@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panduan Belajar & Bedah Source Code — Bertsi</title>
+  <style>
+    :root {
+      --primary: #9B8EC7;
+      --primary-dark: #7E6EB2;
+      --primary-subtle: #F3F1F9;
+      --accent: #B4D3D9;
+      --accent-subtle: #F0F7F9;
+      --cream: #F8F5F0;
+      --surface: #FFFFFF;
+      --text: #1F2937;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --success: #059669;
+      --success-bg: #ECFDF5;
+      --warn: #B45309;
+      --warn-bg: #FFFBEB;
+      --danger: #BE123C;
+      --danger-bg: #FFF1F2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container { max-width: 1160px; margin: 0 auto; padding: 32px 20px 64px; }
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 20px rgba(126, 110, 178, 0.08);
+    }
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary-dark);
+      background: var(--primary-subtle);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 10px; font-size: 28px; color: #111827; }
+    .hero p { margin: 0 0 18px; color: var(--muted); max-width: 820px; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .stat-box {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .stat-box strong { display: block; font-size: 20px; color: var(--primary-dark); }
+    .stat-box span { font-size: 12px; color: var(--muted); }
+    .progress-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+    }
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .progress-bar-bg {
+      height: 12px;
+      background: #EDE9FE;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+      transition: width 0.25s ease;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .filter-btn:hover { border-color: var(--primary); color: var(--primary-dark); }
+    .filter-btn.active { background: var(--primary-dark); color: #fff; border-color: var(--primary-dark); }
+    .reset-btn {
+      border: 1px solid #FECDD3;
+      background: var(--danger-bg);
+      color: var(--danger);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .phase-section { margin-bottom: 28px; }
+    .phase-title {
+      font-size: 18px;
+      margin: 0 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--primary-subtle);
+      color: #111827;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .card:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .card.done { background: #FAFDFB; border-color: #A7F3D0; }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .b-pemula { background: var(--success-bg); color: var(--success); }
+    .b-menengah { background: var(--accent-subtle); color: #0E7490; }
+    .b-lanjut { background: var(--primary-subtle); color: var(--primary-dark); }
+    .b-sidang { background: var(--warn-bg); color: var(--warn); }
+    .b-audit { background: var(--danger-bg); color: var(--danger); }
+    .card h3 { margin: 4px 0 6px; font-size: 15px; color: #111827; }
+    .card p { margin: 0; font-size: 13px; color: var(--muted); }
+    .prereq { font-size: 11px; color: #6B7280; margin-top: 6px; }
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid #F3F4F6;
+    }
+    .open-link {
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+    .open-link:hover { text-decoration: underline; }
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .check-label input { width: 16px; height: 16px; accent-color: var(--primary-dark); cursor: pointer; }
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 32px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <span class="tag">Dokumentasi Pembelajaran Source Code Aktual</span>
+      <h1>Bertsi — Sistem Rekomendasi Beasiswa S1 Terpersonalisasi</h1>
+      <p>
+        Buku panduan modular dari nol hingga siap sidang tugas akhir. Seluruh materi dibedah langsung dari
+        source code aktual <strong>Laravel 12 (PHP 8.2)</strong>, <strong>MySQL</strong>, dan
+        <strong>Python 3.10 FastAPI + IndoBERT (<code>indobert_base_48_combination</code>)</strong>.
+      </p>
+      <div class="stats">
+        <div class="stat-box"><strong>29 File</strong><span>28 Markdown + 1 Dashboard HTML</span></div>
+        <div class="stat-box"><strong>Fase A – G</strong><span>Kurikulum Bertahap Pemula &rarr; Sidang</span></div>
+        <div class="stat-box"><strong>38 Routes</strong><span>11 Controllers, 3 Services, 3 Models</span></div>
+        <div class="stat-box"><strong>IndoBERT 768-D</strong><span>[CLS] L2-Norm + Cosine Similarity</span></div>
+      </div>
+    </header>
+
+    <section class="progress-card">
+      <div class="progress-header">
+        <div>
+          <strong>Progres Belajar Anda:</strong>
+          <span id="progressText">0 dari 27 modul selesai (0%)</span>
+        </div>
+        <button type="button" class="reset-btn" onclick="resetProgress()">Reset Progres</button>
+      </div>
+      <div class="progress-bar-bg">
+        <div id="progressFill" class="progress-bar-fill"></div>
+      </div>
+    </section>
+
+    <nav class="controls" aria-label="Filter Fase Belajar">
+      <button class="filter-btn active" onclick="filterPhase('all', this)">Semua Modul</button>
+      <button class="filter-btn" onclick="filterPhase('fase-a', this)">Fase A: Fondasi</button>
+      <button class="filter-btn" onclick="filterPhase('fase-bc', this)">Fase B–C: Arsitektur & Alur</button>
+      <button class="filter-btn" onclick="filterPhase('fase-d', this)">Fase D: Fitur End-to-End</button>
+      <button class="filter-btn" onclick="filterPhase('fase-e', this)">Fase E: Bedah Kode & AI</button>
+      <button class="filter-btn" onclick="filterPhase('fase-fg', this)">Fase F–G: Debug, Deploy & Sidang</button>
+      <button class="filter-btn" onclick="filterPhase('ref', this)">Referensi & Laporan Audit</button>
+    </nav>
+
+    <main id="modulesRoot"></main>
+
+    <footer>
+      Panduan Belajar Bertsi • Dibuka langsung di browser tanpa server tambahan • Sumber kebenaran utama: file Markdown di <code>docs/panduan-belajar/</code>
+    </footer>
+  </div>
+
+  <script>
+    const PHASES = [
+      {
+        id: 'fase-a',
+        title: 'Fase A — Mulai & Fondasi Pemrograman',
+        items: [
+          { id: 'readme', file: 'README.md', title: 'Pengantar & Cara Pakai Panduan', level: 'Pemula', cls: 'b-pemula', desc: 'Cara memanfaatkan dokumentasi, membuka source code berdampingan, dan daftar modul.', prereq: 'Mulai di sini' },
+          { id: '00', file: '00-peta-pembelajaran.md', title: 'Bab 00 — Peta Pembelajaran (Kurikulum)', level: 'Pemula', cls: 'b-pemula', desc: 'Urutan kurikulum Fase A–G, jalur belajar penuh 7 hari, dan jalur kilat menjelang sidang.', prereq: 'Tidak ada' },
+          { id: '01', file: '01-pengenalan-proyek.md', title: 'Bab 01 — Pengenalan Proyek Bertsi', level: 'Pemula', cls: 'b-pemula', desc: 'Tujuan aplikasi, peran Siswa vs Admin, contoh kasus nyata, dan daftar fitur aktual.', prereq: 'Bab 00' },
+          { id: '02', file: '02-fondasi-pemrograman.md', title: 'Bab 02 — Fondasi Pemrograman & AI', level: 'Pemula', cls: 'b-pemula', desc: 'HTTP, MVC + Service, ORM, JSON, REST API, serta NLP, Embedding 768-D, dan Cosine Similarity.', prereq: 'Bab 01' },
+          { id: '03', file: '03-teknologi-yang-digunakan.md', title: 'Bab 03 — Teknologi & Versi Aktual', level: 'Pemula', cls: 'b-pemula', desc: 'Inventaris terverifikasi PHP 8.2, Laravel 12.66, Tailwind v4, Python 3.10, FastAPI, PyTorch.', prereq: 'Bab 02' }
+        ]
+      },
+      {
+        id: 'fase-bc',
+        title: 'Fase B & C — Arsitektur, Database, & Alur Eksekusi',
+        items: [
+          { id: '04', file: '04-arsitektur-dan-struktur-proyek.md', title: 'Bab 04 — Arsitektur & Struktur Folder', level: 'Pemula', cls: 'b-pemula', desc: 'Arsitektur 2-service (web :8000 + recsys :8001), fallback CLI, dan konfigurasi penting.', prereq: 'Bab 02–03' },
+          { id: '05', file: '05-database-dan-relasi.md', title: 'Bab 05 — Database, ERD, & Model Eloquent', level: 'Menengah', cls: 'b-menengah', desc: 'ERD Mermaid aktual (users, beasiswa, rekomendasi), 8 migrasi, Model, dan Seeder CSV.', prereq: 'Bab 04' },
+          { id: '06', file: '06-alur-kerja-aplikasi.md', title: 'Bab 06 — Alur Eksekusi End-to-End', level: 'Menengah', cls: 'b-menengah', desc: 'Sequence diagram perjalanan klik Kuesioner -> FastAPI -> MySQL dan Retrain background.', prereq: 'Bab 04–05' }
+        ]
+      },
+      {
+        id: 'fase-d',
+        title: 'Fase D — Bedah Fitur End-to-End (fitur/)',
+        items: [
+          { id: 'f-idx', file: 'fitur/index.md', title: 'Indeks Modul Fitur', level: 'Menengah', cls: 'b-menengah', desc: 'Ringkasan 5 modul fitur end-to-end dan file utama yang terlibat.', prereq: 'Bab 06' },
+          { id: 'f-01', file: 'fitur/autentikasi-dan-role.md', title: 'Fitur 01 — Autentikasi & Manajemen Role', level: 'Menengah', cls: 'b-menengah', desc: 'Login, Register, Logout, Forgot Password, dan catatan keamanan audit.', prereq: 'Bab 06' },
+          { id: 'f-02', file: 'fitur/kuesioner-profil-siswa.md', title: 'Fitur 02 — Kuesioner Profil 6 Langkah', level: 'Menengah', cls: 'b-menengah', desc: 'Validasi 6 step, pre-filled edit, dan pembentukan narasi text_profile_combined.', prereq: 'Fitur 01' },
+          { id: 'f-03', file: 'fitur/rekomendasi-dan-detail-beasiswa.md', title: 'Fitur 03 — Rekomendasi & Detail Beasiswa', level: 'Lanjut', cls: 'b-lanjut', desc: 'Spotlight #1, tombol Rekomendasi Ulang, halaman Detail, dan reason badges.', prereq: 'Fitur 02' },
+          { id: 'f-04', file: 'fitur/manajemen-beasiswa-dan-retrain.md', title: 'Fitur 04 — Manajemen Beasiswa & Retrain AI', level: 'Lanjut', cls: 'b-lanjut', desc: 'Filter admin, sinkronisasi CSV, background Retrain IndoBERT, dan polling 3 detik.', prereq: 'Bab 06' },
+          { id: 'f-05', file: 'fitur/crawling-beasiswa-dan-manajemen-akun.md', title: 'Fitur 05 — Crawling & Manajemen Akun', level: 'Lanjut', cls: 'b-lanjut', desc: 'Crawler domain & manual, Live Selector Test fast-path, custom domain, dan Admin User CRUD.', prereq: 'Bab 06' }
+        ]
+      },
+      {
+        id: 'fase-e',
+        title: 'Fase E — Bedah Source Code Mendalam (Backend, Frontend, AI)',
+        items: [
+          { id: '07', file: '07-backend-dan-routing.md', title: 'Bab 07 — Backend, Routing, & Middleware', level: 'Menengah', cls: 'b-menengah', desc: 'Bedah routes/web.php (38 routes), AdminMiddleware, CheckQuestionnaire, dan Dependency Injection.', prereq: 'Bab 05–06' },
+          { id: '08', file: '08-frontend-dan-interaksi.md', title: 'Bab 08 — Frontend: Blade, app.css, & Vanilla JS', level: 'Menengah', cls: 'b-menengah', desc: 'Layout induk, 18 komponen <x-...>, Tailwind v4 @theme, wizard JS, modal global, & polling.', prereq: 'Bab 07' },
+          { id: '09', file: '09-engine-ai-indobert-dan-rekomendasi.md', title: 'Bab 09 — Engine AI IndoBERT & Hybrid Filtering', level: 'Lanjut', cls: 'b-lanjut', desc: 'Bedah mendalam 6 aturan Pre-Filter, [CLS] 768-D, L2-Norm, Cosine Similarity, Boost/Penalty, & Retrain.', prereq: 'Bab 06–07' }
+        ]
+      },
+      {
+        id: 'fase-fg',
+        title: 'Fase F & G — Library, Debugging, Deployment, Latihan & Sidang',
+        items: [
+          { id: '10', file: '10-integrasi-library.md', title: 'Bab 10 — Integrasi Library & Package', level: 'Menengah', cls: 'b-menengah', desc: 'Fungsi dan risiko setiap package di composer.json, package.json, dan requirements.txt.', prereq: 'Bab 03' },
+          { id: '11', file: '11-testing-dan-debugging.md', title: 'Bab 11 — Testing & Panduan Debugging', level: 'Menengah', cls: 'b-menengah', desc: 'Membaca laravel.log, retrain_debug.log, DevTools, dan solusi 6 masalah paling sering muncul.', prereq: 'Bab 07–09' },
+          { id: '12', file: '12-deployment-dan-server.md', title: 'Bab 12 — Development & Deployment', level: 'Menengah', cls: 'b-menengah', desc: 'Menjalankan lokal lewat run_all.bat, setup komputer baru, dan checklist server produksi.', prereq: 'Bab 04' },
+          { id: '13', file: '13-latihan-praktik.md', title: 'Bab 13 — Latihan Praktik Bertingkat', level: 'Lanjut', cls: 'b-lanjut', desc: 'Latihan hands-on Level Dasar hingga Tantangan lintas file lengkap dengan kunci jawaban.', prereq: 'Bab 07–09' },
+          { id: '14', file: '14-persiapan-sidang.md', title: 'Bab 14 — Persiapan Sidang & Pengujian Dosen', level: 'Sidang', cls: 'b-sidang', desc: '20 pertanyaan sidang (A–E) + 4 simulasi Live Coding + jawaban jujur kelemahan sistem.', prereq: 'Bab 01–12' }
+        ]
+      },
+      {
+        id: 'ref',
+        title: 'Referensi Cepat & Laporan Audit',
+        items: [
+          { id: '15', file: '15-glosarium.md', title: 'Bab 15 — Glosarium Istilah Teknis', level: 'Pemula', cls: 'b-pemula', desc: 'Kamus istilah pemrograman, Laravel, dan Deep Learning yang muncul di Bertsi.', prereq: 'Referensi' },
+          { id: '16', file: '16-indeks-file-dan-function.md', title: 'Bab 16 — Indeks File & Function Aktual', level: 'Menengah', cls: 'b-menengah', desc: 'Contekan cepat lokasi file, parameter/return method, dan peta relasi antarfile.', prereq: 'Referensi' },
+          { id: '17', file: '17-perbandingan-spesifikasi.md', title: 'Bab 17 — Perbandingan Spesifikasi vs Kode', level: 'Audit', cls: 'b-audit', desc: 'Matriks jujur PRD.md, AGENT.md, DESIGN.md, web/AGENTS.md, recsys/README.md vs kode aktual.', prereq: 'Audit' },
+          { id: 'lap-1', file: 'laporan/audit-source-code.md', title: 'Laporan Audit Source Code', level: 'Audit', cls: 'b-audit', desc: '7 temuan audit teknis & keamanan (termasuk temuan yang menunggu persetujuan pengguna).', prereq: 'Audit' },
+          { id: 'lap-2', file: 'laporan/daftar-perbaikan.md', title: 'Laporan Perbaikan Terkontrol', level: 'Audit', cls: 'b-audit', desc: 'Catatan perbaikan bug berisiko rendah (AdminSeeder.php & recsys/main.py).', prereq: 'Audit' },
+          { id: 'lap-3', file: 'laporan/hasil-pengujian.md', title: 'Laporan Hasil Pengujian', level: 'Audit', cls: 'b-audit', desc: 'Hasil verifikasi php -l, py_compile, route:list, dan catatan PHPUnit.', prereq: 'Audit' }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = 'bertsi_learning_progress_v1';
+    let progress = {};
+    try { progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) {}
+    let activePhase = 'all';
+
+    function render() {
+      const root = document.getElementById('modulesRoot');
+      root.innerHTML = '';
+      let total = 0, doneCount = 0;
+
+      PHASES.forEach(phase => {
+        phase.items.forEach(item => {
+          total++;
+          if (progress[item.id]) doneCount++;
+        });
+      });
+
+      const pct = total ? Math.round((doneCount / total) * 100) : 0;
+      document.getElementById('progressText').textContent = `${doneCount} dari ${total} modul selesai (${pct}%)`;
+      document.getElementById('progressFill').style.width = pct + '%';
+
+      PHASES.filter(p => activePhase === 'all' || p.id === activePhase).forEach(phase => {
+        const sec = document.createElement('section');
+        sec.className = 'phase-section';
+        sec.innerHTML = `<h2 class="phase-title">${phase.title}</h2>`;
+        const grid = document.createElement('div');
+        grid.className = 'grid';
+
+        phase.items.forEach(item => {
+          const isDone = !!progress[item.id];
+          const card = document.createElement('article');
+          card.className = 'card' + (isDone ? ' done' : '');
+          card.innerHTML = `
+            <div>
+              <div class="card-top">
+                <span class="badge ${item.cls}">${item.level}</span>
+                <span style="font-size:11px;color:#9CA3AF;font-family:monospace;">${item.file}</span>
+              </div>
+              <h3>${item.title}</h3>
+              <p>${item.desc}</p>
+              <div class="prereq">Prasyarat: ${item.prereq}</div>
+            </div>
+            <div class="card-footer">
+              <a class="open-link" href="${item.file}">Buka Materi &rarr;</a>
+              <label class="check-label">
+                <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleDone('${item.id}', this.checked)">
+                Selesai
+              </label>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+
+        sec.appendChild(grid);
+        root.appendChild(sec);
+      });
+    }
+
+    function toggleDone(id, checked) {
+      if (checked) progress[id] = true; else delete progress[id];
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (e) {}
+      render();
+    }
+
+    function resetProgress() {
+      if (confirm('Reset seluruh checklist progres belajar?')) {
+        progress = {};
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        render();
+      }
+    }
+
+    function filterPhase(phaseId, btnEl) {
+      activePhase = phaseId;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>

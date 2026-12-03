@@ -283,7 +283,7 @@ def domains():
 def crawl(req: CrawlRequest):
     try:
         from pipeline_manager import process_crawling
-        return process_crawling(req.dict())
+        return process_crawling(req.model_dump())
     except Exception as e:
         logger.error(f"Error during crawl pipeline: {e}")
         raise HTTPException(status_code=400, detail=str(e))
