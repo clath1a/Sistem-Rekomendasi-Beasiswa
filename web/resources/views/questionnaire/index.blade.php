@@ -17,15 +17,6 @@
                     </a>
                 @endif
             </div>
-
-            <button type="button" onclick="window.openWelcomeGuide && window.openWelcomeGuide()"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary-subtle text-primary-dark border border-primary/20 text-xs font-bold hover:bg-primary/15 transition-colors cursor-pointer">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                Panduan Pengisian
-            </button>
         </div>
 
         <!-- Progress Indicator -->
@@ -160,20 +151,28 @@
                             </div>
                         </div>
 
-                        <div>
-                            <label for="input_kampus_tujuan" class="form-label">Kampus Tujuan</label>
-                            <input type="text" id="search_kampus_tujuan" oninput="filterKampusOptions(this.value)"
-                                placeholder="Ketik untuk mencari nama kampus (opsional)..."
-                                class="form-input-lg !py-2.5 !text-xs sm:!text-sm mb-2">
-                            <select name="kampus_tujuan" id="input_kampus_tujuan" class="form-input-lg cursor-pointer">
-                                <option value="">-- Bebas / Belum Menentukan Kampus --</option>
+                        <div class="relative" id="kampus_autocomplete_wrapper">
+                            <label for="input_kampus_tujuan" class="form-label">
+                                Kampus Tujuan <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="text" name="kampus_tujuan" id="input_kampus_tujuan" required autocomplete="off"
+                                value="{{ $currentKampus }}"
+                                oninput="filterKampusOptions(this.value)"
+                                onfocus="showKampusDropdown()"
+                                placeholder="Ketik nama kampus tujuan (contoh: Universitas Indonesia)..."
+                                class="form-input-lg">
+                            <div id="kampus_dropdown"
+                                class="hidden absolute z-30 left-0 right-0 mt-1.5 max-h-56 overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-lg py-1">
                                 @foreach($universities as $univ)
-                                    <option value="{{ $univ }}" {{ $currentKampus === $univ ? 'selected' : '' }}>
+                                    <button type="button"
+                                        data-univ="{{ $univ }}"
+                                        onclick="selectKampus(this.dataset.univ)"
+                                        class="kampus-option w-full text-left px-3.5 py-2 text-xs sm:text-sm text-gray-800 hover:bg-primary/10 hover:text-primary-dark transition-colors cursor-pointer">
                                         {{ $univ }}
-                                    </option>
+                                    </button>
                                 @endforeach
-                            </select>
-                            <p class="text-[11px] text-gray-500 mt-1">Pilih dari daftar untuk menghindari salah ketik, atau biarkan bebas jika terbuka ke kampus mana saja.</p>
+                            </div>
+                            <p class="text-[11px] text-gray-500 mt-1">Ketik untuk memunculkan daftar kampus secara otomatis, atau ketik nama kampus tujuan Anda.</p>
                         </div>
 
                         <div>
@@ -311,7 +310,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
                             </svg>
                         </div>
-                        <h2 class="step-heading">Apa prestasi atau pengalaman organisasi yang kamu miliki?</h2>
+                        <h2 class="step-heading">Apa prestasi atau pengalaman organisasi yang kamu miliki? (Opsional)</h2>
                     </div>
 
                     <div class="space-y-5">
@@ -327,6 +326,7 @@
                             <textarea name="pengalaman_organisasi" id="input_pengalaman_organisasi" rows="3"
                                 placeholder="Contoh: Pengurus OSIS, Divisi IT Himpunan Mahasiswa, Relawan Sosial..."
                                 class="form-textarea-lg">{{ old('pengalaman_organisasi', Auth::user()?->pengalaman_organisasi) }}</textarea>
+                            <p class="text-[11px] text-gray-500 mt-1">Catatan: Mengisi bagian ini dengan detail akan membantu menghasilkan rekomendasi beasiswa yang lebih baik lagi.</p>
                         </div>
                     </div>
                 </div>
@@ -447,18 +447,50 @@
             document.getElementById('input_kota_tujuan_studi').value = kota;
         }
 
-        function filterKampusOptions(keyword) {
-            const select = document.getElementById('input_kampus_tujuan');
-            if (!select) return;
-            const q = keyword.trim().toLowerCase();
-            Array.from(select.options).forEach((opt, idx) => {
-                if (idx === 0) {
-                    opt.hidden = false;
-                    return;
-                }
-                opt.hidden = q !== '' && !opt.text.toLowerCase().includes(q);
-            });
+        function showKampusDropdown() {
+            const dropdown = document.getElementById('kampus_dropdown');
+            const input = document.getElementById('input_kampus_tujuan');
+            if (!dropdown || !input) return;
+            filterKampusOptions(input.value, true);
         }
+
+        function filterKampusOptions(keyword, forceOpen = false) {
+            const dropdown = document.getElementById('kampus_dropdown');
+            if (!dropdown) return;
+            const q = keyword.trim().toLowerCase();
+            let visibleCount = 0;
+
+            dropdown.querySelectorAll('.kampus-option').forEach((btn) => {
+                const name = (btn.dataset.univ || '').toLowerCase();
+                const match = q === '' || name.includes(q);
+                btn.classList.toggle('hidden', !match);
+                if (match) visibleCount++;
+            });
+
+            if (visibleCount > 0 && (forceOpen || q !== '')) {
+                dropdown.classList.remove('hidden');
+            } else {
+                dropdown.classList.add('hidden');
+            }
+        }
+
+        function selectKampus(nama) {
+            const input = document.getElementById('input_kampus_tujuan');
+            const dropdown = document.getElementById('kampus_dropdown');
+            if (input) {
+                input.value = nama;
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+            if (dropdown) dropdown.classList.add('hidden');
+        }
+
+        document.addEventListener('click', function (e) {
+            const wrapper = document.getElementById('kampus_autocomplete_wrapper');
+            const dropdown = document.getElementById('kampus_dropdown');
+            if (wrapper && dropdown && !wrapper.contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
 
         function setAsal(nama) {
             document.getElementById('input_asal_pendidikan').value = nama;

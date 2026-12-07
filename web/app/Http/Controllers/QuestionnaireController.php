@@ -117,7 +117,7 @@ class QuestionnaireController extends Controller
             'pendidikan_terakhir' => 'nullable|string|max:255',
             'asal_pendidikan' => 'required|string|max:255',
             'kota_tujuan_studi' => 'required|string|max:255',
-            'kampus_tujuan' => 'nullable|string|max:255',
+            'kampus_tujuan' => 'required|string|max:255',
             'ada_keluarga_di_tujuan' => 'required|in:ya,tidak',
             'kekurangan_ekonomi' => 'required|in:ya,tidak',
             'penyebab_ekonomi' => 'nullable|string|max:50',
@@ -125,6 +125,7 @@ class QuestionnaireController extends Controller
             'prestasi_diraih' => 'nullable|string',
             'pengalaman_organisasi' => 'nullable|string',
         ], [
+            'kampus_tujuan.required' => 'Kampus tujuan wajib diisi.',
             'tanggal_lahir.before_or_equal' => 'Tanggal lahir tidak valid (minimal berusia 12 tahun dan tidak boleh hari ini).',
             'tanggal_lahir.after_or_equal' => 'Tanggal lahir tidak valid.',
         ]);

@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('beasiswa', function (Blueprint $table) {
-            $table->id('idbeasiswa');
+            $table->integer('idbeasiswa', true);
             $table->string('nama_beasiswa', 255);
             $table->string('penyelenggara_beasiswa', 255)->nullable();
             $table->string('kategori')->nullable(); // Using string since ENUM values are not fully visible in ERD

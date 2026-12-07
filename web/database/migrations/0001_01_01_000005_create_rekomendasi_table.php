@@ -12,9 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('rekomendasi', function (Blueprint $table) {
-            $table->id('idrekomendasi');
-            $table->unsignedBigInteger('beasiswa_id');
-            $table->unsignedBigInteger('users_id');
+            $table->integer('idrekomendasi', true);
+            $table->integer('beasiswa_id');
+            $table->integer('users_id');
             $table->float('similarity_score')->nullable();
             $table->integer('ranking')->nullable();
             $table->timestamp('created_at')->useCurrent();
