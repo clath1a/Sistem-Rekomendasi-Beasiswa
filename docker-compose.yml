@@ -1,0 +1,63 @@
+services:
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    container_name: bertsi-web
+    restart: unless-stopped
+    ports:
+      # Default 8080 di lokal agar tidak bentrok dengan Apache XAMPP (port 80).
+      # Di server production (DigitalOcean/Azure), ubah WEB_PORT=80 di .env root.
+      - "${WEB_PORT:-8080}:80"
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      APP_DEBUG: ${APP_DEBUG:-false}
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: ${DB_DATABASE:-bertsi_db}
+      DB_USERNAME: ${DB_USERNAME:-bertsi_user}
+      DB_PASSWORD: ${DB_PASSWORD:-bertsi_pass}
+      RECSYS_URL: http://recsys:8001
+    volumes:
+      - ./web/storage:/var/www/html/storage
+      - ./recsys:/var/www/recsys
+    depends_on:
+      db:
+        condition: service_healthy
+      recsys:
+        condition: service_started
+
+  recsys:
+    build:
+      context: ./recsys
+      dockerfile: Dockerfile
+    container_name: bertsi-recsys
+    restart: unless-stopped
+    expose:
+      - "8001"
+    volumes:
+      - ./recsys/models:/app/models
+
+  db:
+    image: mysql:8.0
+    container_name: bertsi-db
+    restart: unless-stopped
+    ports:
+      # Default 3307 di lokal agar tidak bentrok dengan MySQL XAMPP (port 3306).
+      - "${DB_PORT:-3307}:3306"
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-bertsi_db}
+      MYSQL_USER: ${DB_USERNAME:-bertsi_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-bertsi_pass}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_pass}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mysql_data:
