@@ -46,6 +46,17 @@ class RecommendationService
         'umm' => ['umm', 'universitas muhammadiyah malang', 'umm.ac.id'],
         'um' => ['universitas negeri malang', 'um.ac.id'],
         'unej' => ['unej', 'universitas jember', 'unej.ac.id'],
+        'uny' => ['uny', 'universitas negeri yogyakarta', 'uny.ac.id'],
+        'umy' => ['umy', 'universitas muhammadiyah yogyakarta', 'umy.ac.id'],
+        'uii' => ['uii', 'universitas islam indonesia', 'uii.ac.id'],
+        'uad' => ['uad', 'universitas ahmad dahlan', 'ahmad dahlan', 'uad.ac.id'],
+        'uajy' => ['uajy', 'universitas atma jaya yogyakarta', 'universitas katolik atma jaya yogyakarta', 'uajy.ac.id'],
+        'unisa' => ['unisa', 'universitas aisyiyah yogyakarta', 'universitas aisyiyah yogayakarta', 'unisayogya.ac.id'],
+        'ukdw' => ['ukdw', 'universitas kristen duta wacana', 'duta wacana', 'ukdw.ac.id'],
+        'usd' => ['usd', 'universitas sanata dharma', 'sanata dharma', 'usd.ac.id'],
+        'stim ykpn' => ['stim ykpn', 'stie ykpn', 'sekolah tinggi ilmu ekonomi ykpn', 'stimykpn.ac.id'],
+        'amikom' => ['amikom', 'universitas amikom yogyakarta', 'amikom.ac.id'],
+        'alma ata' => ['alma ata', 'universitas alma ata', 'almaata.ac.id'],
     ];
 
     /**
@@ -610,6 +621,15 @@ class RecommendationService
                     return true;
                 }
             }
+        }
+
+        // Deteksi penyelenggara atau judul yang menyebut institusi perguruan tinggi spesifik
+        // (tetap menyaring beasiswa internal kampus lain walau link pendaftarannya Instagram/non-.ac.id)
+        $cleanNama = preg_replace('/https?:\/\/\S+/i', '', $nama);
+        $institutionPattern = '/\b(?:universitas|universiras|university|institut|politeknik|sekolah\s+tinggi|stie|stikom|stim|amikom|akademi|uin|iain)\b/i';
+
+        if (preg_match($institutionPattern, $organizer) || preg_match($institutionPattern, $cleanNama)) {
+            return true;
         }
 
         return false;

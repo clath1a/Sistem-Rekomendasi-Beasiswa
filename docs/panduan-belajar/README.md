@@ -36,6 +36,7 @@ Panduan ini disusun khusus untuk membantu pemilik aplikasi yang membangun sistem
 | **Fase F** | [`12-deployment-dan-server.md`](./12-deployment-dan-server.md) | Menjalankan lokal (`run_all.bat`) hingga persiapan server produksi |
 | **Fase G** | [`13-latihan-praktik.md`](./13-latihan-praktik.md) | Latihan bertingkat (Dasar–Tantangan) + kunci jawaban |
 | **Fase G** | [`14-persiapan-sidang.md`](./14-persiapan-sidang.md) | Simulasi pertanyaan dosen penguji (Teori, Kode, Live Coding, Kritis) |
+| **Fase G** | [`18-perhitungan-manual-dan-cara-kerja-library.md`](./18-perhitungan-manual-dan-cara-kerja-library.md) | Perhitungan manual & cara kerja library (Scraping, Fine-Tuning, Embedding, Cosine Similarity) |
 | **Referensi** | [`15-glosarium.md`](./15-glosarium.md) | Kamus istilah teknis proyek |
 | **Referensi** | [`16-indeks-file-dan-function.md`](./16-indeks-file-dan-function.md) | Indeks file, method/function aktual, dan peta relasi |
 | **Audit** | [`17-perbandingan-spesifikasi.md`](./17-perbandingan-spesifikasi.md) | Matriks perbandingan dokumen spesifikasi vs source code aktual |

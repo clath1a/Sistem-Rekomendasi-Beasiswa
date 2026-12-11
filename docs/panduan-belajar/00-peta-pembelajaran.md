@@ -58,6 +58,7 @@ flowchart LR
 ### Fase G — Praktik, Evaluasi, & Sidang
 14. **[Bab 13 — Latihan Praktik](./13-latihan-praktik.md)**: Latihan coding nyata pada proyek Bertsi beserta kunci jawabannya.
 15. **[Bab 14 — Persiapan Sidang & Pengujian Dosen](./14-persiapan-sidang.md)**: Bank soal sidang A–E (Pemahaman Dasar, Implementasi, Analisis Kode, Live Coding, dan Pertanyaan Kritis).
+16. **[Bab 18 — Perhitungan Manual & Cara Kerja Library](./18-perhitungan-manual-dan-cara-kerja-library.md)**: Simulasi hitungan tangan lengkap sisi Beasiswa & sisi User (Scraping, Fine-Tuning, `[CLS]` 768-D, L2-Norm, Cosine Similarity, Boost/Penalty, & Evaluasi).
 
 ### Referensi Cepat & Laporan Audit
 - **[Bab 15 — Glosarium](./15-glosarium.md)**
